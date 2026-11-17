@@ -1,0 +1,72 @@
+package com.apisouq.backend.features.seller.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "api_projects")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ApiProjectEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "seller_id", nullable = false)
+    private SellerEntity seller;
+
+    @Column(name = "title", nullable = false, length = 255)
+    private String title;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "hosting_type", length = 50)
+    private String hostingType;  //later must use Enum     EXTERNAL , HOSTED
+
+    @Column(name = "external_base_url", length = 500)
+    private String externalBaseUrl;
+
+    @Column(name = "slug", unique = true, length = 255)
+    private String slug;               //SLUG AND BASEURL ARE THE SAME
+
+    @Column(name = "gateway_secret", length = 255)
+    private String gatewaySecret;
+
+    @Builder.Default
+    @Column(name = "total_revenue", precision = 12, scale = 2)
+    private BigDecimal totalRevenue = BigDecimal.ZERO;
+
+    @Column(name = "status", length = 50)
+    private String status;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
+
+    @Column(name = "thumbnail_url", length = 500)
+    private String thumbnailUrl;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ApiProjectEntity other)) return false;
+        return id != null && id.equals(other.id);
+    }
+
+
+}
