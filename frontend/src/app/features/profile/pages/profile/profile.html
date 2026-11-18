@@ -1,1 +1,85 @@
-<p>profile works!</p>
+<div class="profile-page">
+  <h1>Edit Profile</h1>
+
+  <div *ngIf="loading" class="state">Loading...</div>
+  <div *ngIf="loadError" class="alert error">{{ loadError }}</div>
+
+  <ng-container *ngIf="user && !loading">
+    <!-- Name -->
+    <section class="card">
+      <h2>Personal information</h2>
+      <form [formGroup]="nameForm" (ngSubmit)="saveName()" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" formControlName="firstName" />
+            <small class="error-text" *ngIf="showError(nameForm, 'firstName')">First name is required.</small>
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" formControlName="lastName" />
+            <small class="error-text" *ngIf="showError(nameForm, 'lastName')">Last name is required.</small>
+          </div>
+        </div>
+        <div class="alert" *ngIf="nameFeedback" [ngClass]="nameFeedback.type">{{ nameFeedback.text }}</div>
+        <button type="submit" class="btn" [disabled]="savingName">
+          {{ savingName ? 'Saving...' : 'Save changes' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Email -->
+    <section class="card">
+      <h2>Email</h2>
+      <form [formGroup]="emailForm" (ngSubmit)="saveEmail()" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" formControlName="email" />
+          <small class="error-text" *ngIf="showError(emailForm, 'email')">Enter a valid email address.</small>
+          <small class="hint">
+            Status: {{ user.emailVerified ? 'Verified' : 'Not verified' }}
+          </small>
+        </div>
+        <div class="alert" *ngIf="emailFeedback" [ngClass]="emailFeedback.type">{{ emailFeedback.text }}</div>
+        <button type="submit" class="btn" [disabled]="savingEmail">
+          {{ savingEmail ? 'Saving...' : 'Update email' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Password (only for LOCAL accounts) -->
+    <section class="card" *ngIf="isLocalUser; else externalNote">
+      <h2>Change password</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+        <div class="field">
+          <label for="oldPassword">Current password</label>
+          <input id="oldPassword" type="password" formControlName="oldPassword" autocomplete="current-password" />
+          <small class="error-text" *ngIf="showError(passwordForm, 'oldPassword')">Current password is required.</small>
+        </div>
+        <div class="field">
+          <label for="newPassword">New password</label>
+          <input id="newPassword" type="password" formControlName="newPassword" autocomplete="new-password" />
+          <small class="error-text" *ngIf="showError(passwordForm, 'newPassword')">At least 8 characters.</small>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm new password</label>
+          <input id="confirmPassword" type="password" formControlName="confirmPassword" autocomplete="new-password" />
+          <small class="error-text" *ngIf="passwordForm.hasError('mismatch') && passwordForm.get('confirmPassword')?.touched">
+            Passwords do not match.
+          </small>
+        </div>
+        <div class="alert" *ngIf="passwordFeedback" [ngClass]="passwordFeedback.type">{{ passwordFeedback.text }}</div>
+        <button type="submit" class="btn" [disabled]="savingPassword">
+          {{ savingPassword ? 'Saving...' : 'Change password' }}
+        </button>
+      </form>
+    </section>
+
+    <ng-template #externalNote>
+      <section class="card">
+        <h2>Password</h2>
+        <p class="hint">Your account uses an external login provider, so the password is managed there.</p>
+      </section>
+    </ng-template>
+  </ng-container>
+</div>
