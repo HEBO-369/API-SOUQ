@@ -1,0 +1,33 @@
+<section class="wanted" id="wanted">
+  <div class="wrap">
+    <div class="head">
+      <h2>Can’t find it? Post a bounty.</h2>
+      <p>Describe the API you need and set the reward. The first developer whose code is approved gets paid.</p>
+    </div>
+    <div class="flyers">
+      @if (isLoading) {
+        <div class="loading-state">Loading bounties...</div>
+      } @else {
+        @for (b of bounties; track b.id) {
+          <article class="flyer">
+            <h3>Wanted</h3>
+            <p class="need"><a class="flyer-link" href="#" (click)="openBounty($event, b.id)">{{ b.title }}</a></p>
+            <div class="reward">{{ b.rewardAmount | number }} USD<small>reward on approval</small></div>
+            <div class="st">
+              <span [class.mid]="b.status === 'in_review'">{{ statusLabels[b.status] }}</span>
+              {{ b.submissionsCount }} {{ b.submissionsCount === 1 ? 'submission' : 'submissions' }}
+            </div>
+          </article>
+        } @empty {
+          <div class="loading-state">No bounties yet. Be the first to post one.</div>
+        }
+      }
+    </div>
+    <div class="actions">
+      <!-- TODO: routerLink="/bounties/new" (buyers only - login first if needed) -->
+      <a class="btn" href="#" (click)="postBounty($event)">Post a bounty</a>
+      <!-- TODO: routerLink="/bounties" -->
+      <a class="btn ghost" href="#" (click)="browseAll($event)">Browse all bounties</a>
+    </div>
+  </div>
+</section>

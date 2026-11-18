@@ -1,13 +1,17 @@
 import { Routes } from '@angular/router';
 import { Shell } from './layout/shell/shell';
 import { loggedInGuard, roleGuard } from './core/guards/role.guard';
+import { AppComponent } from './layout/landing-page/app';
 
 export const routes: Routes = [
   {
     path: '',
     component: Shell,
     children: [
-      { path: '', redirectTo: 'marketplace', pathMatch: 'full' }, // TEMP: remove when the landing branch is merged
+
+      { path: '', component: AppComponent
+       },
+      { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
       {
         path: 'auth',
         loadChildren: () =>

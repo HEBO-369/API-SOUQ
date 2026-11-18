@@ -1,0 +1,41 @@
+<div class="search-box">
+  <form class="search" role="search" (submit)="onSubmit($event)">
+    <input
+      type="search"
+      role="combobox"
+      autocomplete="off"
+      aria-label="Search APIs"
+      aria-autocomplete="list"
+      aria-controls="search-listbox"
+      [attr.aria-expanded]="isOpen"
+      [attr.aria-activedescendant]="activeIndex >= 0 ? 'opt-' + activeIndex : null"
+      placeholder="receipt OCR, EGP rates, Arabic sentiment…"
+      [value]="query"
+      (input)="onInput($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      (focus)="onFocus()">
+    <button type="submit" (mousedown)="activeIndex = -1">Search APIs</button>
+  </form>
+
+  @if (isOpen) {
+    <ul class="dropdown" id="search-listbox" role="listbox">
+      @for (o of options; track o.label; let i = $index) {
+        @if (o.group && (i === 0 || options[i - 1].group !== o.group)) {
+          <li class="group" role="presentation">{{ o.group }}</li>
+        }
+        <li
+          role="option"
+          [id]="'opt-' + i"
+          [class.active]="i === activeIndex"
+          [class.all]="o.kind === 'all'"
+          [attr.aria-selected]="i === activeIndex"
+          (mouseenter)="activeIndex = i"
+          (mousedown)="$event.preventDefault()"
+          (click)="select(o)">
+          <span>{{ o.label }}</span>
+          @if (o.hint) { <span class="hint">{{ o.hint }}</span> }
+        </li>
+      }
+    </ul>
+  }
+</div>
