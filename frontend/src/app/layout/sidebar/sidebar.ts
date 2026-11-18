@@ -13,6 +13,10 @@ export class Sidebar {
   readonly auth = inject(Auth);
   readonly open = input(false);
 
+  logout(): void {
+    this.auth.logout();
+  }
+
   readonly sidebarItems = computed(() => {
     const user = this.auth.currentUser();
     if (!user) {

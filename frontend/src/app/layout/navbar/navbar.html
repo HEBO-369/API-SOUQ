@@ -25,9 +25,6 @@
           } @if (u.role === 'buyer') {
             <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
           }
-
-          <a routerLink="/profile" routerLinkActive="active">Edit Profile</a>
-          <button type="button" class="btn" (click)="logout()">Logout</button>
         } @else {
           <a routerLink="/auth/login" routerLinkActive="active">Log in</a>
           <a class="btn" routerLink="/auth/sign-up" routerLinkActive="active">Sign up</a>

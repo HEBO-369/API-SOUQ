@@ -13,8 +13,4 @@ export class Navbar {
   readonly auth = inject(Auth);
   readonly sidebarOpen = input(false);
   readonly toggleSidebar = output<void>();
-
-  logout(): void {
-    this.auth.logout();
-  }
 }

@@ -5,6 +5,7 @@
         @for (item of items; track item.route) {
           <a [routerLink]="item.route" routerLinkActive="active">{{ item.label }}</a>
         }
+        <button type="button" class="btn" (click)="logout()">Logout</button>
       </nav>
     }
   }
