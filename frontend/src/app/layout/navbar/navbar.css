@@ -1,7 +1,10 @@
 :host {
   display: block
 }
-
+.site-header {
+  background: var(--lapis);
+  color: #fff;
+}
 nav {
   display: flex;
   align-items: center;
