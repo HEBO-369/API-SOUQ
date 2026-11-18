@@ -1,0 +1,119 @@
+:host {
+  display: block
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 22px 0 42px
+}
+
+nav .links {
+  display: flex;
+  gap: 26px;
+  margin-left: auto;
+  align-items: center
+}
+
+nav .links a {
+  text-decoration: none;
+  font-weight: 400
+}
+
+nav .links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px
+}
+
+.sign {
+  position: relative;
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin: -42px 0 0 -6px;
+  padding-top: 54px;
+  transform: rotate(-2deg);
+  transform-origin: 50% 0;
+  animation: swing 6s ease-in-out infinite alternate
+}
+
+.sign::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 56px;
+  height: 50px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom right, #0000 calc(50% - 1px), #fff 0 calc(50% + 1px), #0000 0) left/50% 100% no-repeat,
+    linear-gradient(to bottom left, #0000 calc(50% - 1px), #fff 0 calc(50% + 1px), #0000 0) right/50% 100% no-repeat
+}
+
+.sign::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--sun);
+  border: 2px solid var(--ink)
+}
+
+.sign .board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 14px 7px;
+  background: var(--sun);
+  color: var(--ink);
+  border: 3px solid var(--ink)
+}
+
+.sign b {
+  font: 600 1.05rem/1 var(--sans)
+}
+
+.sign small {
+  font: 500 .625rem/1 var(--mono);
+  letter-spacing: .14em
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-3deg)
+  }
+
+  to {
+    transform: rotate(2.5deg)
+  }
+}
+
+@media (max-width:900px) {
+  nav .links a:not(.btn) {
+    display: none
+  }
+}
+
+@media (max-width:520px) {
+  .sign {
+    display: none
+  }
+
+  nav {
+    padding-bottom: 56px
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .sign {
+    animation: none
+  }
+}
+
+.user {
+  font-weight: 600
+}
