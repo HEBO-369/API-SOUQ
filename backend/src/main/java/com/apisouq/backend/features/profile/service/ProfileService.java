@@ -56,7 +56,7 @@ public class ProfileService {
     public String updateLastName(Long id ,String lastName){
         UserEntity user=userEntityRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("this user not exist"));
-        user.setFirstName(lastName);
+        user.setLastName(lastName);
         user.setUpdatedAt(LocalDateTime.now());
 
         userEntityRepository.save(user);
