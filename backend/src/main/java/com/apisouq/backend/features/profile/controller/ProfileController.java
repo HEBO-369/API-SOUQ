@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.profile.controller;
 
 import com.apisouq.backend.features.auth.entity.UserEntity;
+import com.apisouq.backend.features.profile.dto.User;
 import com.apisouq.backend.features.profile.service.ProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -48,4 +49,8 @@ Boolean updatePassword(@RequestParam Long id, @RequestParam String oldPassword,@
         return profileService.getALlUsers();
     }
 
+    @GetMapping("getUser")
+   public User getUser(@RequestParam Long id){
+return profileService.getUserById(id);
+    }
 }

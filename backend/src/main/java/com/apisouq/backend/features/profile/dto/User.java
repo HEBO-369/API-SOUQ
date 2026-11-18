@@ -2,18 +2,21 @@ package com.apisouq.backend.features.profile.dto;
 
 import com.apisouq.backend.features.auth.entity.AuthenticationProvider;
 import jakarta.persistence.*;
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-
+@Getter
+@Setter
+@Data
 public class User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Integer id;
 
-    private String password;
 
     private String email;
 

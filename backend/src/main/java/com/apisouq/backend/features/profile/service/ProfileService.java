@@ -3,7 +3,8 @@ package com.apisouq.backend.features.profile.service;
 import com.apisouq.backend.features.auth.entity.AuthenticationProvider;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
-import org.apache.catalina.User;
+import com.apisouq.backend.features.profile.dto.User;
+import com.apisouq.backend.features.profile.mapper.MapperFromUserEntityToUserDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,6 +18,8 @@ import java.util.List;
 public class ProfileService {
 @Autowired
     UserEntityRepository userEntityRepository;
+
+    MapperFromUserEntityToUserDTO mapper=new MapperFromUserEntityToUserDTO();
 
     PasswordEncoder passwordEncoder=new BCryptPasswordEncoder();
  public String updateEmail(Long id ,String newEmail){
@@ -84,6 +87,10 @@ public class ProfileService {
    public List<UserEntity> getALlUsers(){
      return userEntityRepository.findAll();
    }
+   public User getUserById(Long id){
+     UserEntity user=userEntityRepository.findById(id).orElseThrow();
+     return MapperFromUserEntityToUserDTO.fromEntityToDTO(user);
 
+}
 
 }
