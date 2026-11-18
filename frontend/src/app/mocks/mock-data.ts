@@ -45,6 +45,7 @@ export const MOCK_BOUNTIES: Bounty[] = [
   { id: 2, title: 'Egyptian addresses to map coordinates.', requirements: '', rewardAmount: 50, status: 'in_review', submissionsCount: 1, createdAt: '2026-11-12T09:00:00Z' },
   { id: 3, title: 'Detect profanity in Franco-Arab chat messages.', requirements: '', rewardAmount: 150, status: 'open', submissionsCount: 0, createdAt: '2026-11-15T09:00:00Z' },
 ];
+export const MOCK_IS_LOGGED_IN = true;
 export const MOCK_CURRENT_USER: CurrentUser = {
   id: 1,
   username: 'mohamed3li',

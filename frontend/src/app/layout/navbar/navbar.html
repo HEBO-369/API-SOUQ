@@ -1,0 +1,35 @@
+<header class="site-header">
+  <div class="canopy" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="sidebar-toggle" (click)="toggleSidebar.emit()"
+          [attr.aria-expanded]="sidebarOpen()" aria-label="Toggle sidebar">
+          {{ sidebarOpen() ? '<' : '>' }}
+        </button>
+      }
+      <a class="logo" routerLink="/">API<span lang="ar">SOUQ</span></a>
+      
+      <span class="sign" aria-hidden="true">
+        <span class="board"><b>LIVE</b><small>99.9% UPTIME</small></span>
+      </span>
+
+      <div class="links">
+        <a routerLink="/marketplace" routerLinkActive="active">Marketplace</a>
+        <a routerLink="/bounties" routerLinkActive="active">Bounties</a>
+        <a routerLink="/docs" routerLinkActive="active">Docs</a>
+
+        @if (auth.currentUser(); as u) {
+          @if (u.role === 'seller') {
+            <a class="btn" routerLink="/publish">Publish an API</a>
+          } @if (u.role === 'buyer') {
+            <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
+          }
+        } @else {
+          <a routerLink="/auth/login" routerLinkActive="active">Log in</a>
+          <a class="btn" routerLink="/auth/sign-up" routerLinkActive="active">Sign up</a>
+        }
+      </div>
+    </nav>
+  </div>
+</header>
