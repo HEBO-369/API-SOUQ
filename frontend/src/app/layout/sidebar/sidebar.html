@@ -1,1 +1,11 @@
-<p>sidebar works!</p>
+<aside class="sidebar" [class.open]="open()">
+  @if (open()) {
+    @if (sidebarItems(); as items) {
+      <nav aria-label="Role navigation">
+        @for (item of items; track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="active">{{ item.label }}</a>
+        }
+      </nav>
+    }
+  }
+</aside>

@@ -1,34 +1,38 @@
 <header class="site-header">
-<div class="wrap">
-<nav aria-label="Main">
-  <a class="logo" href="#">API<span lang="ar">SOUQ</span></a>
-  <span class="sign" aria-hidden="true">
-    <span class="board"><b>LIVE</b><small>99.9% UPTIME</small></span>
-  </span>
-  <div class="links">
-    <!-- TODO: routerLink="/marketplace"  -->
-    <a href="#shelves">Marketplace</a>
-    <!-- TODO: routerLink="/bounties" -->
-    <a href="#wanted">Bounties</a>
-    <!-- TODO: routerLink="/docs" -->
-    <a href="#convert">Docs</a>
-
-    @if (!isAuthLoading) {
-      @if (user; as u) {
-        <!-- Logged in -->
-        <span class="user">{{ u.firstName }}</span>
-        <!-- TODO: routerLink depends on u.role → buyer / seller / admin dashboard -->
-        <a href="#">Dashboard</a>
-        <button type="button" class="btn" (click)="logout()">Log out</button>
-      } @else {
-        <!-- Logged out -->
-        <!-- TODO: routerLink="/login" -->
-        <a href="#">Log in</a>
-        <!-- TODO: routerLink="/signup" -->
-        <a class="btn" href="#">Sign up</a>
+  <div class="canopy" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="sidebar-toggle" (click)="toggleSidebar.emit()"
+          [attr.aria-expanded]="sidebarOpen()" aria-label="Toggle sidebar">
+          {{ sidebarOpen() ? '<' : '>' }}
+        </button>
       }
-    }
+      <a class="logo" routerLink="/">API<span lang="ar">SOUQ</span></a>
+      
+      <span class="sign" aria-hidden="true">
+        <span class="board"><b>LIVE</b><small>99.9% UPTIME</small></span>
+      </span>
+
+      <div class="links">
+        <a routerLink="/marketplace" routerLinkActive="active">Marketplace</a>
+        <a routerLink="/bounties" routerLinkActive="active">Bounties</a>
+        <a routerLink="/docs" routerLinkActive="active">Docs</a>
+
+        @if (auth.currentUser(); as u) {
+          @if (u.role === 'seller') {
+            <a class="btn" routerLink="/publish">Publish an API</a>
+          } @if (u.role === 'buyer') {
+            <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
+          }
+
+          <a routerLink="/profile" routerLinkActive="active">Edit Profile</a>
+          <button type="button" class="btn" (click)="logout()">Logout</button>
+        } @else {
+          <a routerLink="/auth/login" routerLinkActive="active">Log in</a>
+          <a class="btn" routerLink="/auth/sign-up" routerLinkActive="active">Sign up</a>
+        }
+      </div>
+    </nav>
   </div>
-</nav>
-</div>
 </header>

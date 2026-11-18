@@ -5,20 +5,21 @@
 footer {
     background: var(--ink);
     color: #fff;
-    padding: 44px 0;
+    padding: 22px 0;
+    font-size: 0.875rem;
     font-weight: 300
 }
 
 footer .wrap {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px 48px;
+    gap: 12px 32px;
     justify-content: space-between;
     align-items: center
 }
 
 footer .logo {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     color: var(--sun)
 }
 
