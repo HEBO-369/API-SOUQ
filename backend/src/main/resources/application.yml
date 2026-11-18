@@ -1,0 +1,13 @@
+# required configuration for the Oauth2 resource server
+spring:
+  # should be removed later when DB is integrated.
+  autoconfigure:
+      exclude:
+        - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+        - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Note the trailing slash is important!
+          issuer-uri: https://dev-u7jzllwh45tpe3l5.us.auth0.com/

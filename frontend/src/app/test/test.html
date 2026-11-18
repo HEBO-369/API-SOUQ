@@ -1,0 +1,16 @@
+@if (auth.isAuthenticated$ | async) {
+  <button (click)="auth.logout({ logoutParams: { returnTo: origin } })">
+    Log out
+  </button>
+  <button (click)="callPrivateApi()">
+    Test Private API
+  </button>
+
+  @if (apiResponse) {
+    <pre>{{ apiResponse | json }}</pre>
+  }
+} @else {
+  <button (click)="auth.loginWithRedirect()">
+    Log in
+  </button>
+}
