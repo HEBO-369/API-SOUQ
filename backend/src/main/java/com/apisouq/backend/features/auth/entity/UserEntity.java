@@ -20,8 +20,8 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "username", nullable = false, unique = true, length = 150)
-    private String username;
+    @Column(name="password" ,length = 255)
+    private String password;
 
     @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
@@ -35,6 +35,11 @@ public class UserEntity {
     @Column(name = "last_name", length = 100)
     private String lastName;
 
+    @Column(name="emailVerified")
+    private Boolean emailVerified;
+    @Column(name="authProvider")
+    @Enumerated(EnumType.STRING)
+    private AuthenticationProvider authenticationProvider;
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
