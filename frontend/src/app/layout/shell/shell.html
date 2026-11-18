@@ -1,1 +1,11 @@
-<main><router-outlet /></main>
+<div class="app-wrapper">
+
+    <app-navbar></app-navbar>
+    <div class="main-container">
+        <app-sidebar></app-sidebar>
+        <main class="main-content">
+            <router-outlet></router-outlet>
+        </main>
+    </div>
+    <app-footer></app-footer>
+</div>
