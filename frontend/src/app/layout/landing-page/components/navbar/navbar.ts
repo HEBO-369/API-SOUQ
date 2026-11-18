@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CurrentUser } from '../../../../models/user';
 import { MOCK_CURRENT_USER } from '../../../../mocks/mock-data';
-// TODO: import { RouterLink } from '@angular/router'; 
+import { RouterLink } from '@angular/router';
 
 //just a mock flag to simulate whether a user is logged in or not. The real login state will come from an auth service
 const MOCK_IS_LOGGED_IN = false; 
@@ -9,7 +9,7 @@ const MOCK_IS_LOGGED_IN = false;
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  // TODO: imports: [RouterLink],
+  imports: [RouterLink],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })

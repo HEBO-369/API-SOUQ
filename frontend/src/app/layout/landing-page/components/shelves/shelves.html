@@ -2,8 +2,7 @@
   <div class="wrap">
     <div class="top">
       <h2>On the shelves today</h2>
-      <!-- TODO: replace the (click) handler with routerLink="/marketplace" once routing is ready -->
-      <a class="btn" href="#" (click)="browseAll($event)">Browse all APIs</a>
+      <a class="btn" routerLink="/marketplace">Browse all APIs</a>
     </div>
     <div class="board">
       @if (isLoading) {
@@ -12,7 +11,7 @@
         @for (api of apis; track api.id) {
           <article class="item">
             <div class="nm">
-              <a class="item-link" href="#" (click)="openApi($event, api.slug)"><b>{{ api.title }}</b></a>
+              <a class="item-link" [routerLink]="['/marketplace', api.slug]"><b>{{ api.title }}</b></a>
               <i></i>
             </div>
             <div class="pr">{{ api.startingPrice | number:'1.2-2' }} <small>USD / month</small></div>

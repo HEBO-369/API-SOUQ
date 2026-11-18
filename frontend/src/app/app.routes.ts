@@ -11,7 +11,6 @@ export const routes: Routes = [
 
       { path: '', component: AppComponent
        },
-      { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
       {
         path: 'auth',
         loadChildren: () =>
@@ -33,6 +32,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/bounty/pages/bounty/bounty').then(m => m.Bounty),
       },
+      // TODO(other-task): add the bounty details route for /bounties/:id
       {
         path: 'bounties/submit',
         canActivate: [roleGuard(['buyer'])],

@@ -6,7 +6,6 @@ import { ShelvesComponent } from './components/shelves/shelves';
 import { ConvertComponent } from './components/convert/convert';
 import { TrustComponent } from './components/trust/trust';
 import { CtaCloseComponent } from './components/cta-close/cta-close';
-import { FooterComponent } from './components/footer/footer';
 import { BountiesComponent } from './components/bounties/bounties';
 
 @Component({
@@ -14,8 +13,9 @@ import { BountiesComponent } from './components/bounties/bounties';
   standalone: true,
   imports: [
     HeroComponent, CategoryStripComponent, HowItWorksComponent, ShelvesComponent,
-    ConvertComponent, BountiesComponent, TrustComponent, CtaCloseComponent, FooterComponent,
+    ConvertComponent, BountiesComponent, TrustComponent, CtaCloseComponent,
   ],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class AppComponent {}

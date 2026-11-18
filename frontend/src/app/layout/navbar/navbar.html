@@ -2,7 +2,7 @@
   <div class="canopy" aria-hidden="true"></div>
   <div class="wrap">
     <nav aria-label="Main">
-      @if (auth.isLoggedIn()) {
+      @if (auth.isLoggedIn() && showSidebarToggle()) {
         <button type="button" class="sidebar-toggle" (click)="toggleSidebar.emit()"
           [attr.aria-expanded]="sidebarOpen()" aria-label="Toggle sidebar">
           {{ sidebarOpen() ? '<' : '>' }}
@@ -22,8 +22,10 @@
         @if (auth.currentUser(); as u) {
           @if (u.role === 'seller') {
             <a class="btn" routerLink="/publish">Publish an API</a>
-          } @if (u.role === 'buyer') {
+          } @else if (u.role === 'buyer') {
             <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
+          } @else if (u.role === 'admin') {
+            <a class="btn" routerLink="/admin/code-review">Admin review</a>
           }
         } @else {
           <a routerLink="/auth/login" routerLinkActive="active">Log in</a>

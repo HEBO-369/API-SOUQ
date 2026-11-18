@@ -1,29 +1,29 @@
 <nav aria-label="Main">
-  <a class="logo" href="#">API<span lang="ar">SOUQ</span></a>
+  <a class="logo" routerLink="/">API<span lang="ar">SOUQ</span></a>
   <span class="sign" aria-hidden="true">
     <span class="board"><b>LIVE</b><small>99.9% UPTIME</small></span>
   </span>
   <div class="links">
-    <!-- TODO: routerLink="/marketplace"  -->
-    <a href="#shelves">Marketplace</a>
-    <!-- TODO: routerLink="/bounties" -->
-    <a href="#wanted">Bounties</a>
-    <!-- TODO: routerLink="/docs" -->
-    <a href="#convert">Docs</a>
+    <a routerLink="/marketplace">Marketplace</a>
+    <a routerLink="/bounties">Bounties</a>
+    <a routerLink="/docs">Docs</a>
 
     @if (!isAuthLoading) {
       @if (user; as u) {
         <!-- Logged in -->
         <span class="user">{{ u.firstName }}</span>
-        <!-- TODO: routerLink depends on u.role → buyer / seller / admin dashboard -->
-        <a href="#">Dashboard</a>
+        @if (u.role === 'buyer') {
+          <a routerLink="/consumer/dashboard">Dashboard</a>
+        } @else if (u.role === 'seller') {
+          <a routerLink="/seller/dashboard">Dashboard</a>
+        } @else if (u.role === 'admin') {
+          <a routerLink="/admin/code-review">Dashboard</a>
+        }
         <button type="button" class="btn" (click)="logout()">Log out</button>
       } @else {
         <!-- Logged out -->
-        <!-- TODO: routerLink="/login" -->
-        <a href="#">Log in</a>
-        <!-- TODO: routerLink="/signup" -->
-        <a class="btn" href="#">Sign up</a>
+        <a routerLink="/auth/login">Log in</a>
+        <a class="btn" routerLink="/auth/sign-up">Sign up</a>
       }
     }
   </div>

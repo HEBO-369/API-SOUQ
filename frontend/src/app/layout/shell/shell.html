@@ -1,8 +1,8 @@
 <div class="app-wrapper">
 
-    <app-navbar [sidebarOpen]="sidebarOpen()" (toggleSidebar)="toggleSidebar()"></app-navbar>
+    <app-navbar [sidebarOpen]="sidebarOpen()" [showSidebarToggle]="!isLanding()" (toggleSidebar)="toggleSidebar()"></app-navbar>
     <div class="main-container">
-        @if (auth.isLoggedIn()) {
+        @if (auth.isLoggedIn() && !isLanding()) {
             <app-sidebar [open]="sidebarOpen()"></app-sidebar>
         }
         <main class="main-content">
