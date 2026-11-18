@@ -1,0 +1,24 @@
+<section class="convert" id="convert">
+  <div class="wrap">
+    <div class="head">
+      <h2>Paste a function. Get an endpoint.</h2>
+      <p>You write the logic. We wrap it, run it in a sandbox, put it behind the gateway and check every request for a valid subscription.</p>
+    </div>
+    <div class="pair">
+      <div class="code">
+        <h4>What you upload</h4>
+<pre><span class="k">def</span> convert(amount, rate):
+    <span class="c"># your algorithm, unchanged</span>
+    <span class="k">return</span> round(amount * rate, 2)</pre>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="code">
+        <h4>What buyers call</h4>
+<pre><span class="k">POST</span> https://api.souq.dev/v1/convert
+<span class="c">x-souq-key:</span> <span class="s">sk_live_••••9f2a</span>
+&#123; <span class="s">"amount"</span>: 500, <span class="s">"rate"</span>: 48.7 &#125;</pre>
+      </div>
+    </div>
+    <p class="foot">Your code is only ever run to serve your API. We don’t host apps, sites or pipelines.</p>
+  </div>
+</section>

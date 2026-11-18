@@ -1,0 +1,21 @@
+:host {
+    display: block
+}
+
+.close {
+    background: var(--sun);
+    border-top: 3px solid var(--ink);
+    padding: 110px 0;
+    text-align: center
+}
+
+.close h2 {
+    font-size: clamp(2.6rem, 7vw, 6rem);
+    margin-bottom: 22px
+}
+
+.close p {
+    max-width: 32rem;
+    margin: 0 auto 30px;
+    font-size: 1.2rem
+}
