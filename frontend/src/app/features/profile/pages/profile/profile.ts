@@ -21,7 +21,7 @@ interface Feedback { type: 'success' | 'error'; text: string; }
   styleUrls: ['./profile.css']
 })
 export class Profile implements OnInit {
-  userId: number=19;
+  userId: number=25;
   user: User | null = null;
   loading = true;
   loadError = '';
