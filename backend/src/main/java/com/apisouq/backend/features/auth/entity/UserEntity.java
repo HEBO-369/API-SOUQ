@@ -26,7 +26,7 @@ public class UserEntity {
     @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(name = "auth0_user_id", nullable = false, unique = true, length = 255)
+    @Column(name = "auth0_user_id", nullable = true, unique = true, length = 255)
     private String auth0UserId;
 
     @Column(name = "first_name", length = 100)

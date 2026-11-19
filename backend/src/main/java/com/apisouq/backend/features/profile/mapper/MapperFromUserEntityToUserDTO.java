@@ -1,8 +1,13 @@
 package com.apisouq.backend.features.profile.mapper;
 
+import com.apisouq.backend.features.auth.entity.AuthenticationProvider;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.profile.dto.User;
 import lombok.Data;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.LocalDateTime;
 
 @Data
   public class MapperFromUserEntityToUserDTO {
@@ -18,6 +23,17 @@ import lombok.Data;
         user.setFirstName(userEntity.getFirstName());
         user.setLastName(userEntity.getLastName());
      return  user;
+    }
+    public static UserEntity fromDTOToEntity(User user){
+        UserEntity userEntity=new UserEntity();
+        userEntity.setEmail(user.getEmail());
+        userEntity.setAuth0UserId(user.getAuth0UserId());
+        userEntity.setFirstName(user.getFirstName());
+        userEntity.setLastName(user.getLastName());
+        userEntity.setAuthenticationProvider(AuthenticationProvider.LOCAL);
+        userEntity.setUpdatedAt(user.getUpdatedAt());
+        userEntity.setCreatedAt(user.getCreatedAt());
+        return  userEntity;
     }
 
 
