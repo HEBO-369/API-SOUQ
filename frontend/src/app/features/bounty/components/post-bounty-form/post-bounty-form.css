@@ -1,0 +1,159 @@
+:host {
+  display: block;
+}
+
+form,
+.form-success {
+  color: var(--ink);
+}
+
+form h2,
+.form-success h2 {
+  margin: 0 0 18px;
+  text-align: center;
+  color: var(--lapis);
+  font-size: 2rem;
+}
+
+.form-error {
+  margin: 0 0 14px;
+  border-left: 4px solid #b42318;
+  background: rgba(180, 35, 24, 0.08);
+  padding: 8px 10px;
+  font-size: 0.875rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.field-heading span {
+  color: #555;
+  font: 400 0.75rem var(--mono);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+  font: 400 0.95rem var(--sans);
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 150px;
+  max-height: 320px;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.field-error {
+  color: #a51d12;
+  font: 700 0.78rem var(--sans);
+}
+
+.reward-input {
+  display: flex;
+  align-items: stretch;
+}
+
+.reward-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.reward-input span {
+  border: 3px solid var(--ink);
+  border-left: 0;
+  background: var(--lapis);
+  color: #fff;
+  padding: 10px 12px;
+  font: 700 0.875rem var(--sans);
+}
+
+.primary-button,
+.outline-button {
+  min-height: 42px;
+  border: 3px solid var(--ink);
+  padding: 9px 16px;
+  font: 700 0.95rem var(--sans);
+  cursor: pointer;
+}
+
+.primary-button {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.primary-button:not(:disabled):hover {
+  background: #fff;
+}
+
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.outline-button {
+  background: transparent;
+  color: var(--ink);
+}
+
+.success-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.form-actions .primary-button,
+.form-actions .outline-button {
+  min-width: 160px;
+}
+
+.form-success p {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .form-actions,
+  .success-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button,
+  .success-actions button {
+    width: 100%;
+  }
+}

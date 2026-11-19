@@ -5,8 +5,12 @@
         <h1>Bounty Board</h1>
         <p>Describe the API you need, set the reward, and the first developer whose code is approved gets paid.</p>
       </div>
-      <!-- TODO: open the add-bounty form (not built yet). -->
-      <button type="button" class="post-bounty-button">Post a bounty</button>
+      @if (auth.currentUser()?.role === 'buyer') {
+        <div class="header-actions">
+          <button type="button" class="post-bounty-button" (click)="openCreateForm()">Post a bounty</button>
+          <button type="button" class="my-bounties-button" (click)="openMyBounties()">My bounties</button>
+        </div>
+      }
     </header>
 
     <div class="board-controls">
@@ -94,6 +98,7 @@
               type="button"
               class="apply-button"
               [disabled]="bounty.status === 'FULFILLED' || bounty.status === 'CLOSED'"
+              (click)="openApplyForm(bounty, $event)"
             >
               Apply
             </button>
@@ -161,6 +166,7 @@
           type="button"
           class="apply-button detail-apply-button"
           [disabled]="bounty.status === 'FULFILLED' || bounty.status === 'CLOSED'"
+          (click)="openApplyForm(bounty, $event)"
         >
           Apply
         </button>
@@ -168,4 +174,46 @@
       </div>
     </section>
   </div>
+}
+
+@if (buyerModal() === 'form') {
+  <app-modal-shell
+    [title]="formMode() === 'edit' ? 'Edit bounty' : 'Post a bounty'"
+    [showCloseButton]="false"
+    (closed)="closeBuyerModal()"
+  >
+    <app-post-bounty-form
+      [mode]="formMode()"
+      [bounty]="editingBounty()"
+      (saved)="onBountySaved()"
+      (closed)="closeBuyerModal()"
+      (conflict)="onBountyConflict()"
+      (viewMine)="openMyBounties()"
+    />
+  </app-modal-shell>
+}
+
+@if (buyerModal() === 'mine') {
+  <app-modal-shell title="My bounties" (closed)="closeBuyerModal()">
+    <app-my-bounties
+      (closed)="closeBuyerModal()"
+      (edit)="openEditForm($event)"
+      (post)="openCreateForm()"
+    />
+  </app-modal-shell>
+}
+
+@if (buyerModal() === 'apply') {
+  @if (applyingBounty(); as bounty) {
+    <app-modal-shell
+      [title]="'Submit solution for ' + bounty.title"
+      [showCloseButton]="false"
+      (closed)="closeBuyerModal()"
+    >
+      <app-apply-bounty
+        [bounty]="bounty"
+        (closed)="closeBuyerModal()"
+      />
+    </app-modal-shell>
+  }
 }

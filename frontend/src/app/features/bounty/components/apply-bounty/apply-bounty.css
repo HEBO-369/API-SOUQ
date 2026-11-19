@@ -1,0 +1,155 @@
+:host {
+  display: block;
+  color: var(--ink);
+}
+
+form h2,
+.success-state h2 {
+  margin: 0 0 18px;
+  text-align: center;
+  color: var(--lapis);
+  font-size: 2rem;
+}
+
+.bounty-summary {
+  margin-bottom: 16px;
+  border: 2px solid var(--ink);
+  background: #f7f7f7;
+  padding: 14px;
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.summary-label {
+  color: #555;
+  font: 700 0.72rem var(--mono);
+  text-transform: uppercase;
+}
+
+.bounty-summary h3 {
+  margin: 4px 0 8px;
+  font: 700 1.05rem/1.35 var(--sans);
+}
+
+.summary-requirements {
+  max-height: 140px;
+  overflow-y: auto;
+  white-space: pre-line;
+  line-height: 1.5;
+  font-size: 0.875rem;
+}
+
+.summary-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+  color: var(--lapis);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.field-heading span {
+  color: #555;
+  font: 400 0.72rem var(--mono);
+}
+
+.field textarea {
+  width: 100%;
+  min-height: 220px;
+  max-height: 360px;
+  resize: vertical;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  padding: 12px;
+  font: 400 0.9rem var(--mono);
+}
+
+.field textarea:focus {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.field textarea[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.field-error,
+.form-error {
+  color: #a51d12;
+  font: 700 0.78rem var(--sans);
+}
+
+.form-error {
+  border-left: 4px solid #b42318;
+  background: rgba(180, 35, 24, 0.08);
+  padding: 8px 10px;
+}
+
+.form-actions,
+.success-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.success-state {
+  flex-direction: column;
+  min-height: 180px;
+  text-align: center;
+}
+
+.primary-button,
+.outline-button {
+  min-height: 42px;
+  border: 3px solid var(--ink);
+  padding: 9px 16px;
+  font: 700 0.95rem var(--sans);
+  cursor: pointer;
+}
+
+.primary-button {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.primary-button:not(:disabled):hover,
+.outline-button:hover {
+  background: #fff;
+}
+
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.outline-button {
+  background: transparent;
+  color: var(--ink);
+}
+
+@media (max-width: 620px) {
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}

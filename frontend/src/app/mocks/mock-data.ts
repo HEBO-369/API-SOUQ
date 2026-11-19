@@ -51,5 +51,5 @@ export const MOCK_CURRENT_USER: CurrentUser = {
   username: 'mohamed3li',
   firstName: 'Mohamed',
   lastName: 'Ali',
-  role: 'seller',
+  role: 'buyer',
 };
