@@ -1,0 +1,157 @@
+<div class="details-page">
+  @if (loading) {
+    <div class="state-card">Loading API details...</div>
+  } @else if (errorMessage) {
+    <div class="state-card error">{{ errorMessage }}</div>
+  } @else if (api) {
+    <header class="card header-card">
+      <div class="header-top">
+        @if (api.thumbnailUrl) {
+          <img class="thumb" [src]="api.thumbnailUrl" [alt]="api.title" />
+        } @else {
+          <div class="thumb placeholder">{{ api.title.charAt(0).toUpperCase() }}</div>
+        }
+
+        <div class="header-info">
+          <div class="title-row">
+            <h1>{{ api.title }}</h1>
+            @if (api.hostingType) {
+              <span class="badge hosting">{{ api.hostingType }}</span>
+            }
+            @if (api.status) {
+              <span class="badge status">{{ api.status }}</span>
+            }
+          </div>
+          <p class="meta">
+            By <strong>{{ api.seller.name }}</strong>
+            @if (api.updatedAt) {
+              · Updated {{ api.updatedAt | date: 'mediumDate' }}
+            }
+          </p>
+          @if (api.slug) {
+            <code class="slug">/api/{{ api.slug }}</code>
+          }
+        </div>
+      </div>
+
+      @if (api.categories.length || api.languages.length || api.frameworks.length) {
+        <div class="tags">
+          @for (cat of api.categories; track cat) {
+            <span class="tag tag-cat">{{ cat }}</span>
+          }
+          @for (lang of api.languages; track lang) {
+            <span class="tag tag-lang">{{ lang }}</span>
+          }
+          @for (fw of api.frameworks; track fw) {
+            <span class="tag tag-fw">{{ fw }}</span>
+          }
+        </div>
+      }
+    </header>
+
+    <nav class="tabs" aria-label="API details sections">
+      <button type="button" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
+        Overview
+      </button>
+      <button type="button" [class.active]="activeTab === 'endpoints'" (click)="setTab('endpoints')">
+        Endpoints ({{ api.endpoints.length }})
+      </button>
+      <button type="button" [class.active]="activeTab === 'pricing'" (click)="setTab('pricing')">
+        Pricing ({{ api.plans.length }})
+      </button>
+    </nav>
+
+    @if (activeTab === 'overview') {
+      <section class="card">
+        <h2>About this API</h2>
+        <p class="description">
+          {{ api.description || 'No description provided yet.' }}
+        </p>
+
+        @if (api.media.length) {
+          <h3 class="sub-heading">Media</h3>
+          <div class="media-grid">
+            @for (item of api.media; track item.id) {
+              <a class="media-item" [href]="item.mediaUrl" target="_blank" rel="noopener">
+                <img [src]="item.mediaUrl" [alt]="item.mediaType || 'API media'" />
+              </a>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeTab === 'endpoints') {
+      <section class="card">
+        <h2>Endpoints (Read-Only)</h2>
+        @if (!api.endpoints.length) {
+          <p class="empty">No endpoints documented for this API yet.</p>
+        } @else {
+          <div class="endpoint-list">
+            @for (ep of api.endpoints; track ep.id) {
+              <article class="endpoint-card">
+                <div class="endpoint-header">
+                  <span class="method-badge" [ngClass]="methodClass(ep.httpMethod)">
+                    {{ ep.httpMethod }}
+                  </span>
+                  <code class="endpoint-path">{{ ep.path }}</code>
+                </div>
+
+                <div class="endpoint-schemas">
+                  @if (ep.dummyInputData) {
+                    <div>
+                      <h4>Sample Input</h4>
+                      <pre>{{ ep.dummyInputData | json }}</pre>
+                    </div>
+                  }
+                  @if (ep.ioSchema) {
+                    <div>
+                      <h4>I/O Schema</h4>
+                      <pre>{{ ep.ioSchema | json }}</pre>
+                    </div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeTab === 'pricing') {
+      <section class="card">
+        <h2>Subscription Plans</h2>
+        @if (!api.plans.length) {
+          <p class="empty">No active plans available yet.</p>
+        } @else {
+          <div class="plans-grid">
+            @for (plan of api.plans; track plan.id) {
+              <article class="plan-card">
+                <h3>{{ plan.name }}</h3>
+                <div class="price">
+                  @if (plan.price === 0) {
+                    Free
+                  } @else {
+                    ${{ plan.price | number: '1.2-2' }}
+                    <span class="period">/ {{ plan.durationDays || 30 }} days</span>
+                  }
+                </div>
+                <ul class="plan-limits">
+                  <li>
+                    Quota:
+                    <strong>{{ plan.requestLimit ? (plan.requestLimit | number) + ' reqs' : 'Unlimited' }}</strong>
+                  </li>
+                  @if (plan.rateLimitPerMinute) {
+                    <li>
+                      Rate limit: <strong>{{ plan.rateLimitPerMinute }} req/min</strong>
+                    </li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

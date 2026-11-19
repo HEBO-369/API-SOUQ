@@ -1,5 +1,8 @@
 package com.apisouq.backend.features.seller.entity;
 
+import com.apisouq.backend.features.marktplace.entity.CategoryEntity;
+import com.apisouq.backend.features.marktplace.entity.FrameworkEntity;
+import com.apisouq.backend.features.marktplace.entity.ProgrammingLanguageEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -7,6 +10,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "api_projects")
@@ -67,6 +72,33 @@ public class ApiProjectEntity {
         if (!(o instanceof ApiProjectEntity other)) return false;
         return id != null && id.equals(other.id);
     }
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "api_categories",
+            joinColumns = @JoinColumn(name = "api_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    @Builder.Default
+    private Set<CategoryEntity> categories = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "api_languages",
+            joinColumns = @JoinColumn(name = "api_id"),
+            inverseJoinColumns = @JoinColumn(name = "language_id")
+    )
+    @Builder.Default
+    private Set<ProgrammingLanguageEntity> languages = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "api_frameworks",
+            joinColumns = @JoinColumn(name = "api_id"),
+            inverseJoinColumns = @JoinColumn(name = "framework_id")
+    )
+    @Builder.Default
+    private Set<FrameworkEntity> frameworks = new HashSet<>();
 
 
 }
