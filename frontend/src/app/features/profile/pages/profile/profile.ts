@@ -1,14 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule,
-  ValidationErrors, Validators
+  AbstractControl, FormBuilder, FormControl, FormGroup,
+  ReactiveFormsModule, ValidationErrors, Validators
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { User } from '../../model/user';
 import { ProfileService } from '../../service/ProfileService';
 
-
+ 
+type TextField = 'firstName' | 'lastName' | 'email';
+type EditField = TextField | 'password';
 interface Feedback { type: 'success' | 'error'; text: string; }
 
 @Component({
@@ -19,39 +21,46 @@ interface Feedback { type: 'success' | 'error'; text: string; }
   styleUrls: ['./profile.css']
 })
 export class Profile implements OnInit {
-  userId: number=3;
+  userId: number=19;
   user: User | null = null;
   loading = true;
   loadError = '';
-
-  nameForm!: FormGroup;
-  emailForm!: FormGroup;
+ 
+  // modal state
+  editing: EditField | null = null;
+  saving = false;
+  modalError = '';
+  pageSuccess = '';
+  show = { old: false, new: false, confirm: false };
+ 
+  textControl = new FormControl('', { nonNullable: true });
   passwordForm!: FormGroup;
-
-  savingName = false;
-  savingEmail = false;
-  savingPassword = false;
-
-  nameFeedback: Feedback | null = null;
-  emailFeedback: Feedback | null = null;
-  passwordFeedback: Feedback | null = null;
-
+ 
+  readonly configs: Record<TextField, TextFieldConfig> = {
+    firstName: {
+      title: 'Update First Name',
+      description: 'Update your first name. This change will be reflected across your account.',
+      label: 'First name', inputType: 'text', maxLength: 100
+    },
+    lastName: {
+      title: 'Update Last Name',
+      description: 'Update your last name. This change will be reflected across your account.',
+      label: 'Last name', inputType: 'text', maxLength: 100
+    },
+    email: {
+      title: 'Update Email Address',
+      description: 'Enter the new email address you want to use for your account.',
+      label: 'Email address', inputType: 'email', maxLength: 255
+    }
+  };
+ 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private profileService: ProfileService
   ) {}
-
+ 
   ngOnInit(): void {
-    this.nameForm = this.fb.group({
-      firstName: ['', [Validators.required, Validators.maxLength(100)]],
-      lastName: ['', [Validators.required, Validators.maxLength(100)]]
-    });
-
-    this.emailForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]]
-    });
-
     this.passwordForm = this.fb.group(
       {
         oldPassword: ['', Validators.required],
@@ -60,123 +69,125 @@ export class Profile implements OnInit {
       },
       { validators: this.passwordsMatch }
     );
-
-    // Route example: { path: 'profile/:id', component: EditProfileComponent }
-    // Replace with the logged-in user's id from your auth service if you have one.
+ 
+    // Route: { path: 'profile/:id', component: EditProfileComponent }
     // this.userId = Number(this.route.snapshot.paramMap.get('id'));
-    //i use hard-coded one now 
     this.loadUser();
   }
-
+ 
+  get fullName(): string {
+    return [this.user?.firstName, this.user?.lastName].filter(Boolean).join(' ') || this.user?.email || '';
+  }
+ 
+  get initial(): string {
+    return (this.fullName.charAt(0) || '?').toUpperCase();
+  }
+ 
   get isLocalUser(): boolean {
     return this.user?.authenticationProvider === 'LOCAL';
   }
-
-  private passwordsMatch(group: AbstractControl): ValidationErrors | null {
-    const np = group.get('newPassword')?.value;
-    const cp = group.get('confirmPassword')?.value;
-    return np === cp ? null : { mismatch: true };
+ 
+  get currentConfig(): TextFieldConfig | null {
+    return this.editing && this.editing !== 'password' ? this.configs[this.editing] : null;
   }
-
+ 
+  get modalTitle(): string {
+    return this.editing === 'password' ? 'Change Password' : this.currentConfig?.title ?? '';
+  }
+ 
+  get modalDescription(): string {
+    return this.editing === 'password'
+      ? 'Enter your current password, then choose a new one of at least 8 characters.'
+      : this.currentConfig?.description ?? '';
+  }
+ 
+  /** Save is enabled only when the value is valid AND actually changed */
+  get canSave(): boolean {
+    if (this.saving || !this.editing) return false;
+    if (this.editing === 'password') return this.passwordForm.valid;
+    const original = (this.user?.[this.editing] ?? '') as string;
+    const value = this.textControl.value.trim();
+    return this.textControl.valid && value.length > 0 && value !== original;
+  }
+ 
+  private passwordsMatch(group: AbstractControl): ValidationErrors | null {
+    return group.get('newPassword')?.value === group.get('confirmPassword')?.value
+      ? null : { mismatch: true };
+  }
+ 
   loadUser(): void {
-    this.loading = true;
     this.profileService.getUser(this.userId).subscribe({
-      next: (user) => {
-        this.user = user;
-        this.nameForm.patchValue({ firstName: user.firstName ?? '', lastName: user.lastName ?? '' });
-        this.emailForm.patchValue({ email: user.email });
-        this.loading = false;
-      },
-      error: () => {
-        this.loadError = 'Could not load your profile. Please try again.';
-        this.loading = false;
-      }
+      next: (user) => { this.user = user; this.loading = false; },
+      error: () => { this.loadError = 'Could not load your profile. Please try again.'; this.loading = false; }
     });
   }
-
-  saveName(): void {
-    if (this.nameForm.invalid) { this.nameForm.markAllAsTouched(); return; }
-    const { firstName, lastName } = this.nameForm.value;
-    this.savingName = true;
-    this.nameFeedback = null;
-
-    // Two endpoints: only call the ones whose value changed
-    const calls = [];
-    if (firstName !== (this.user?.firstName ?? '')) {
-      calls.push(this.profileService.updateFirstName(this.userId, firstName));
+ 
+  // ---------- modal ----------
+  openEdit(field: EditField): void {
+    this.editing = field;
+    this.modalError = '';
+    this.pageSuccess = '';
+    this.saving = false;
+    this.show = { old: false, new: false, confirm: false };
+ 
+    if (field === 'password') {
+      this.passwordForm.reset();
+    } else {
+      const cfg = this.configs[field];
+      this.textControl.setValidators([
+        Validators.required, Validators.maxLength(cfg.maxLength),
+        ...(field === 'email' ? [Validators.email] : [])
+      ]);
+      this.textControl.setValue((this.user?.[field] ?? '') as string);
+      this.textControl.updateValueAndValidity();
     }
-    if (lastName !== (this.user?.lastName ?? '')) {
-      calls.push(this.profileService.updateLastName(this.userId, lastName));
-    }
-    if (calls.length === 0) {
-      this.savingName = false;
-      this.nameFeedback = { type: 'success', text: 'Nothing to update.' };
+    setTimeout(() => document.getElementById('modal-first-input')?.focus());
+  }
+ 
+  @HostListener('document:keydown.escape')
+  closeModal(): void {
+    if (this.saving) return;
+    this.editing = null;
+    this.modalError = '';
+  }
+ 
+  save(): void {
+    if (!this.canSave || !this.editing) return;
+    this.saving = true;
+    this.modalError = '';
+ 
+    if (this.editing === 'password') {
+      const { oldPassword, newPassword } = this.passwordForm.value;
+      this.profileService.updatePassword(this.userId, oldPassword, newPassword).subscribe({
+        next: (ok) => ok
+          ? this.onSuccess('Password changed successfully.')
+          : this.onFail('Current password is incorrect.'),
+        error: () => this.onFail('Failed to change password.')
+      });
       return;
     }
-
-    let done = 0;
-    let failed = false;
-    calls.forEach((call) =>
-      call.subscribe({
-        next: () => {},
-        error: () => { failed = true; this.finishName(++done, calls.length, failed); },
-        complete: () => { this.finishName(++done, calls.length, failed); }
-      })
-    );
-  }
-
-  private finishName(done: number, total: number, failed: boolean): void {
-    if (done < total) return;
-    this.savingName = false;
-    if (failed) {
-      this.nameFeedback = { type: 'error', text: 'Failed to update name.' };
-    } else {
-      this.nameFeedback = { type: 'success', text: 'Name updated successfully.' };
-      this.loadUser();
-    }
-  }
-
-  saveEmail(): void {
-    if (this.emailForm.invalid) { this.emailForm.markAllAsTouched(); return; }
-    this.savingEmail = true;
-    this.emailFeedback = null;
-    this.profileService.updateEmail(this.userId, this.emailForm.value.email).subscribe({
-      next: (msg) => {
-        this.savingEmail = false;
-        this.emailFeedback = { type: 'success', text: msg || 'Email updated successfully.' };
-        this.loadUser();
-      },
-      error: (err) => {
-        this.savingEmail = false;
-        this.emailFeedback = { type: 'error', text: err?.error || 'Failed to update email.' };
-      }
+ 
+    const value = this.textControl.value.trim();
+    const request$ =
+      this.editing === 'firstName' ? this.profileService.updateFirstName(this.userId, value) :
+      this.editing === 'lastName'  ? this.profileService.updateLastName(this.userId, value) :
+                                     this.profileService.updateEmail(this.userId, value);
+ 
+    request$.subscribe({
+      next: () => this.onSuccess(`${this.currentConfig?.label} updated successfully.`),
+      error: (err) => this.onFail(typeof err?.error === 'string' && err.error ? err.error : 'Update failed. Please try again.')
     });
   }
-
-  savePassword(): void {
-    if (this.passwordForm.invalid) { this.passwordForm.markAllAsTouched(); return; }
-    const { oldPassword, newPassword } = this.passwordForm.value;
-    this.savingPassword = true;
-    this.passwordFeedback = null;
-    this.profileService.updatePassword(this.userId, oldPassword, newPassword).subscribe({
-      next: (ok) => {
-        this.savingPassword = false;
-        if (ok) {
-          this.passwordFeedback = { type: 'success', text: 'Password changed successfully.' };
-          this.passwordForm.reset();
-        } else {
-          this.passwordFeedback = { type: 'error', text: 'Old password is incorrect.' };
-        }
-      },
-      error: () => {
-        this.savingPassword = false;
-        this.passwordFeedback = { type: 'error', text: 'Failed to change password.' };
-      }
-    });
+ 
+  private onSuccess(message: string): void {
+    this.saving = false;
+    this.editing = null;
+    this.pageSuccess = message;
+    this.loadUser();
   }
-
-  showError(form: FormGroup, field: string): boolean {
-    const c = form.get(field);
-    return !!c && c.invalid && (c.touched || c.dirty);
+ 
+  private onFail(message: string): void {
+    this.saving = false;
+    this.modalError = message;
   }
 }

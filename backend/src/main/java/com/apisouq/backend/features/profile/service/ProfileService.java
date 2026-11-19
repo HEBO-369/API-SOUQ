@@ -47,7 +47,7 @@ public class ProfileService {
                 .orElseThrow(()->new RuntimeException("this user not exist"));
         user.setFirstName(firstName);
         user.setUpdatedAt(LocalDateTime.now());
-
+System.out.println(firstName);
         userEntityRepository.save(user);
         return firstName;
     }
