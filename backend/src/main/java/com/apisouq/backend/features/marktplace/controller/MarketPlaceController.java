@@ -2,6 +2,8 @@ package com.apisouq.backend.features.marktplace.controller;
 
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
+import com.apisouq.backend.features.marktplace.dto.FilterOptionsDto;
+import com.apisouq.backend.features.marktplace.service.FilterOptionsService;
 import com.apisouq.backend.features.marktplace.service.MarketPlaceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,13 +21,16 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/v1/projects")
 @RequiredArgsConstructor
 public class MarketPlaceController {
 
     private final MarketPlaceService marketPlaceService;
+    private final FilterOptionsService filterOptionsService;
 
     @GetMapping
     public ResponseEntity<Page<ApiCardDto>> getProjects(
@@ -33,6 +38,11 @@ public class MarketPlaceController {
             @PageableDefault(size = 12, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ResponseEntity.ok(marketPlaceService.searchApis(filter, pageable));
+    }
+
+    @GetMapping("/filters")
+    public ResponseEntity<FilterOptionsDto> getFilterOptions() {
+        return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

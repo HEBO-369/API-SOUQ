@@ -8,6 +8,7 @@ import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,6 +78,23 @@ public final class ApiProjectSpecifications {
             subquery.select(cb.literal(1))
                     .where(predicates.toArray(new Predicate[0])); // SELECT 1 FROM ( ... JOIN ... ) WHERE (predicates)
             return cb.exists(subquery); // SELECT * WHERE EXISTS (subquery)
+        };
+    }
+
+    public static Specification<ApiProjectEntity> hasCreatedAtBetween(LocalDateTime from, LocalDateTime toExclusive) {
+        return (root, query, cb) -> {
+            if (from == null && toExclusive == null) {
+                return cb.conjunction();
+            }
+
+            List<Predicate> predicates = new ArrayList<>();
+            if (from != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), from));
+            }
+            if (toExclusive != null) {
+                predicates.add(cb.lessThan(root.get("createdAt"), toExclusive));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 

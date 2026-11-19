@@ -54,7 +54,9 @@ INSERT INTO subscription_plans (id, api_id, name, price, duration_days, is_activ
 (9004, 9002, 'Legacy', 5.00, 30, false),
 (9005, 9003, 'Standard', 40.00, 30, true),
 (9006, 9004, 'Basic', 10.00, 30, true),
-(9007, 9005, 'Basic', 15.00, 30, true);
+(9007, 9005, 'Basic', 15.00, 30, true),
+(9008, 9001, 'Enterprise', 100.00, 30, true);
+
 
 INSERT INTO api_analytics (id, api_id, total_requests, average_latency_ms) VALUES
 (9001, 9001, 500, 120.50),

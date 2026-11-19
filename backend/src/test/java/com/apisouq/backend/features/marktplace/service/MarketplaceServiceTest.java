@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -64,6 +65,19 @@ class MarketplaceServiceTest {
             assertThatThrownBy(() -> marketplaceService.searchApis(filter, PageRequest.of(0, 10)))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("minPrice");
+
+            verifyNoInteractions(apiProjectRepository);
+        }
+        @Test
+        void shouldThrowExceptionWhenCreatedFromIsAfterCreatedTo() {
+            ApiFilterRequest invalidFilter = ApiFilterRequest.builder()
+                    .createdFrom(LocalDate.of(2026, 5, 10))
+                    .createdTo(LocalDate.of(2026, 5, 1))
+                    .build();
+
+            assertThatThrownBy(() -> marketplaceService.searchApis(invalidFilter, PageRequest.of(0, 10)))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("createdFrom");
 
             verifyNoInteractions(apiProjectRepository);
         }
@@ -118,4 +132,5 @@ class MarketplaceServiceTest {
             assertThat(card.getStartingPrice()).isEqualByComparingTo("15.00");
         }
     }
+
 }

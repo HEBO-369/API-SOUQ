@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Service
@@ -46,16 +47,27 @@ public class MarketPlaceService {
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
             throw new IllegalArgumentException("minPrice cannot be greater than maxPrice");
         }
+        if (filter.getCreatedFrom() != null && filter.getCreatedTo() != null
+                && filter.getCreatedFrom().isAfter(filter.getCreatedTo())) {
+            throw new IllegalArgumentException("createdFrom cannot be after createdTo");
+        }
     }
 
     private Specification<ApiProjectEntity> buildSpecification(ApiFilterRequest filter) {
+        LocalDateTime from = (filter.getCreatedFrom() != null)
+                ? filter.getCreatedFrom().atStartOfDay() : null;
+        LocalDateTime toExclusive = (filter.getCreatedTo() != null)
+                ? filter.getCreatedTo().plusDays(1).atStartOfDay() : null;
+
         return ApiProjectSpecifications.isPublished()
                 .and(ApiProjectSpecifications.hasKeyword(filter.getQ()))
                 .and(ApiProjectSpecifications.hasCategories(filter.getCategoryIds()))
                 .and(ApiProjectSpecifications.hasLanguages(filter.getLanguageIds()))
                 .and(ApiProjectSpecifications.hasFrameworks(filter.getFrameworkIds()))
                 .and(ApiProjectSpecifications.hasHostingType(filter.getHostingType()))
-                .and(ApiProjectSpecifications.hasPriceBetween(filter.getMinPrice(), filter.getMaxPrice()));
+                .and(ApiProjectSpecifications.hasPriceBetween(filter.getMinPrice(), filter.getMaxPrice()))
+                .and(ApiProjectSpecifications.hasCreatedAtBetween(from, toExclusive));
+
     }
 
     private ApiCardDto mapToCardDto(ApiProjectEntity entity) {

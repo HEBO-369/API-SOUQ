@@ -2,6 +2,7 @@ package com.apisouq.backend.features.marktplace.controller;
 
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
+import com.apisouq.backend.features.marktplace.service.FilterOptionsService;
 import com.apisouq.backend.features.marktplace.service.MarketPlaceService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -30,6 +32,8 @@ class MarketplaceControllerTest {
 
     @MockitoBean
     private MarketPlaceService marketplaceService;
+    @MockitoBean
+    private FilterOptionsService filterOptionsService;
 
     // Unauthenticated request (no token/role) — must return 200 OK for public guest access
     @Test
@@ -65,5 +69,15 @@ class MarketplaceControllerTest {
 
         mockMvc.perform(get("/api/v1/projects").param("minPrice" , "100").param("maxPrice" , "10"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400WhenDateFormatIsInvalid() throws Exception {
+        mockMvc.perform(get("/api/v1/projects")
+                        .param("createdFrom", "not-a-date"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(marketplaceService);
     }
 }

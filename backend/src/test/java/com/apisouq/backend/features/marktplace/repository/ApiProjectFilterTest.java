@@ -13,6 +13,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -154,6 +156,86 @@ class ApiProjectFilterTest {
                     .extracting(ApiProjectEntity::getId)
                     .containsExactlyInAnyOrder(OCR_API_ID, SENTIMENT_API_ID)
                     .doesNotContain(CURRENCY_API_ID);
+        }
+    }
+
+    @Test
+    void shouldReturnApiOnceWhenSomeActivePlansMatchAndAnotherDoesNot() {
+        // 9001 active plans: 10.00 (match), 25.00 (match), 100.00 (does not match) but it still has some good plans
+        Specification<ApiProjectEntity> spec = testSellerOnly()
+                .and(ApiProjectSpecifications.isPublished())
+                .and(ApiProjectSpecifications.hasPriceBetween(
+                        new BigDecimal("5.00"),
+                        new BigDecimal("30.00")
+                ));
+
+        List<ApiProjectEntity> results = apiProjectRepository.findAll(spec);
+
+        // Excluded:
+        // - 9002: active price=50.00 (plan price=5.00 has isActive=false)
+        // - 9003: active price=40.00 (> 30.00)
+        // - 9004: status='pending_review'
+        // - 9005: status='rejected'
+        assertThat(results)
+                .extracting(ApiProjectEntity::getId)
+                .containsExactly(OCR_API_ID);
+    }
+
+    @Nested
+    @DisplayName("Created Date Filters")
+    class CreatedDateFilters {
+
+        @Test
+        void shouldFilterByCreatedAtRangeIncludingWholeEndDay() {
+            // User filters for only a single day: createdFrom=2026-10-02, createdTo=2026-10-02
+            LocalDateTime from = LocalDate.of(2026, 10, 2).atStartOfDay();                // 2026-10-02 00:00:00
+            LocalDateTime toExclusive = LocalDate.of(2026, 10, 2).plusDays(1).atStartOfDay(); // 2026-10-03 00:00:00
+
+            Specification<ApiProjectEntity> spec = testSellerOnly()
+                    .and(ApiProjectSpecifications.isPublished())
+                    .and(ApiProjectSpecifications.hasCreatedAtBetween(from, toExclusive));
+
+            List<ApiProjectEntity> results = apiProjectRepository.findAll(spec);
+
+            // Included: 9002 (2026-10-02 10:00:00)
+            // Excluded: 9001 (Oct 1), 9003 (Oct 3), 9004 & 9005 (not published + after range)
+            assertThat(results)
+                    .extracting(ApiProjectEntity::getId)
+                    .containsExactly(9002);
+        }
+
+        @Test
+        void shouldFilterByCreatedFromOnly() {
+            LocalDateTime from = LocalDate.of(2026, 10, 2).atStartOfDay(); // >= 2026-10-02 00:00:00
+
+            Specification<ApiProjectEntity> spec = testSellerOnly()
+                    .and(ApiProjectSpecifications.isPublished())
+                    .and(ApiProjectSpecifications.hasCreatedAtBetween(from, null));
+
+            List<ApiProjectEntity> results = apiProjectRepository.findAll(spec);
+
+            // Included: 9002 (Oct 2), 9003 (Oct 3)
+            // Excluded: 9001 (Oct 1), 9004 & 9005 (even though Oct 4 & 5, status != published)
+            assertThat(results)
+                    .extracting(ApiProjectEntity::getId)
+                    .containsExactlyInAnyOrder(9002, 9003);
+        }
+
+        @Test
+        void shouldFilterByCreatedToOnly() {
+            LocalDateTime toExclusive = LocalDate.of(2026, 10, 2).plusDays(1).atStartOfDay(); // < 2026-10-03 00:00:00
+
+            Specification<ApiProjectEntity> spec = testSellerOnly()
+                    .and(ApiProjectSpecifications.isPublished())
+                    .and(ApiProjectSpecifications.hasCreatedAtBetween(null, toExclusive));
+
+            List<ApiProjectEntity> results = apiProjectRepository.findAll(spec);
+
+            // Included: 9001 (Oct 1), 9002 (Oct 2)
+            // Excluded: 9003 (Oct 3), 9004 & 9005
+            assertThat(results)
+                    .extracting(ApiProjectEntity::getId)
+                    .containsExactlyInAnyOrder(9001, 9002);
         }
     }
 }
