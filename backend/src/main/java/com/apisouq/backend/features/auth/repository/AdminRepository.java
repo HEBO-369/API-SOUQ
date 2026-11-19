@@ -12,5 +12,4 @@ public interface AdminRepository extends JpaRepository<AdminEntity, Integer> {
 
     public Optional<AdminEntity> findByAdminLevel(AdminLevel adminLevel);
 
-
 }

@@ -2,13 +2,18 @@ package com.apisouq.backend.features.auth.service;
 
 
 import com.apisouq.backend.features.auth.entity.*;
+import com.apisouq.backend.features.auth.mapper.MapperFromUserEntityToDTO;
 import com.apisouq.backend.features.auth.repository.AdminRepository;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
+import com.apisouq.backend.features.profile.dto.User;
+import com.apisouq.backend.features.profile.mapper.MapperFromUserEntityToUserDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -47,5 +52,25 @@ public class AdminService  {
         admin1.setAdminStatus(AdminStatus.ACTIVE);
         adminRepository.save(admin1);
     }
+
+
+    public List<User>  retAllAdmins(){
+
+        List<AdminEntity>admins=adminRepository.findAll();
+        List<User>result=new ArrayList<>();
+        for(AdminEntity admin : admins){
+            UserEntity user=admin.getUser();
+            User userDto = MapperFromUserEntityToUserDTO.fromEntityToDTO(user);
+            result.add(userDto);
+        }
+        return  result;
+
+
+
+    }
+
+
+
+
 
 }
