@@ -1,6 +1,6 @@
 
 export type AdminLevel = 'SUPER_ADMIN' | 'NORMAL_ADMIN';
-export type AdminStatus = 'ACTIVE' | 'INACTIVE';
+export type AdminStatus = 'ACTIVE' | 'NOT_ACTIVE';
 
 export interface Admin {
   id: number;

@@ -75,13 +75,13 @@ export class AdminManagementComponent implements OnInit {
     this.errorMsg.set('');
 
     this.adminService.createAdmin(body).subscribe({
-      next: (created) => {
-        this.admins.update((list) => [created, ...list]);
-        this.saving.set(false);
-        this.showForm.set(false);
-        this.form.reset();
-        this.flashSuccess('Admin created successfully.');
-      },
+ next: () => {
+  this.saving.set(false);
+  this.showForm.set(false);
+  this.form.reset();
+  this.loadAdmins();          
+  this.flashSuccess('Admin created successfully.');
+},
       error: (err) => {
         this.saving.set(false);
         this.errorMsg.set(
@@ -104,7 +104,7 @@ export class AdminManagementComponent implements OnInit {
       next: () => {
         this.admins.update((list) =>
           list.map((a) =>
-            a.id === admin.id ? { ...a, adminStatus: 'INACTIVE' } : a
+            a.id === admin.id ? { ...a, adminStatus: 'NOT_ACTIVE' } : a
           )
         );
         this.flashSuccess('Admin deactivated.');
@@ -112,6 +112,19 @@ export class AdminManagementComponent implements OnInit {
       error: () => this.errorMsg.set('Could not deactivate admin.'),
     });
   }
+  activate(admin: Admin): void {
+  this.adminService.activateAdmin(admin.id).subscribe({
+    next: () => {
+      this.admins.update((list) =>
+        list.map((a) =>
+          a.id === admin.id ? { ...a, adminStatus: 'ACTIVE' } : a
+        )
+      );
+      this.flashSuccess('Admin activated.');
+    },
+    error: () => this.errorMsg.set('Could not activate admin.'),
+  });
+}
 
   trackById(_: number, a: Admin): number {
     return a.id;

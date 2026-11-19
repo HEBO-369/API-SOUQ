@@ -28,6 +28,10 @@ public class AdminController {
         adminService.deActiveAdmin(id);
    }
 
+   @PutMapping("activeAdmin")
+    public void activeAdmin(@RequestParam Integer id){
+        adminService.activeAdmin(id);
+   }
 
 
 

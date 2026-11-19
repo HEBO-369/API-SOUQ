@@ -23,4 +23,8 @@ export class AdminService {
     const params = new HttpParams().set('id', id);
     return this.http.delete<void>(`${this.baseUrl}/deActiveAdmin`, { params });
   }
+  activateAdmin(id: number): Observable<void> {
+  const params = new HttpParams().set('id', id);
+  return this.http.put<void>(`${this.baseUrl}/activeAdmin`, null, { params });
+}
 }

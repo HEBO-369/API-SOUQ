@@ -62,6 +62,9 @@ public class AdminService  {
         List<AdminEntity>admins=adminRepository.findAll();
         List<AdminDTO>result=new ArrayList<>();
         for(AdminEntity admin : admins){
+            if (admin.getAdminLevel()==AdminLevel.SUPPER_ADMIN){
+                continue;
+            }
            AdminDTO adminDTO= MapperForAdminEntityAndAdminDTO.fromEntityToDTO(admin);
 
             result.add(adminDTO);
@@ -99,6 +102,14 @@ adminRepository.save(adminEntity);
 return  admin;
 }
 
-
+public void activeAdmin(Integer adminId){
+    AdminEntity adminEntity=adminRepository.findById(adminId).orElseThrow(
+            ()->new RuntimeException("not admin with this id: "+adminId));
+    adminEntity.setAdminStatus(AdminStatus.ACTIVE);
+    UserEntity user=adminEntity.getUser();
+    user.setUpdatedAt(LocalDateTime.now());
+    userRepository.save(user);
+    adminRepository.save(adminEntity);
+}
 
 }

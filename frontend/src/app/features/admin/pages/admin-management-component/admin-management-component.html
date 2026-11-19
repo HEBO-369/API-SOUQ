@@ -84,31 +84,36 @@
           </thead>
           <tbody>
             @for (a of admins(); track a.id) {
-              <tr [class.inactive]="a.adminStatus === 'INACTIVE'">
-                <td class="strong">{{ a.firstName }} {{ a.lastName }}</td>
+                <tr [class.inactive]="a.adminStatus === 'NOT_ACTIVE'">
+                    <td class="strong">{{ a.firstName }} {{ a.lastName }}</td>
                 <td>{{ a.email }}</td>
                 <td>
-                  <span class="tag" [class.tag-super]="a.adminLevel === 'SUPER_ADMIN'">
-                    {{ a.adminLevel === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin' }}
-                  </span>
+            <span class="tag" [class.tag-super]="a.adminLevel === 'SUPER_ADMIN'">
+  {{ a.adminLevel === 'SUPER_ADMIN' ? 'Super Admin' : 'Normal Admin' }}
+              </span>
                 </td>
                 <td>
                   <span class="tag"
                         [class.tag-active]="a.adminStatus === 'ACTIVE'"
-                        [class.tag-off]="a.adminStatus === 'INACTIVE'">
+                        [class.tag-off]="a.adminStatus === 'NOT_ACTIVE'">
                     {{ a.adminStatus }}
                   </span>
                 </td>
                 <td class="mono">{{ a.createdAt | date: 'dd MMM yyyy' }}</td>
-                <td class="right">
-                  @if (a.adminLevel !== 'SUPER_ADMIN' && a.adminStatus === 'ACTIVE') {
-                    <button class="btn small dark" type="button" (click)="deactivate(a)">
-                      Deactivate
-                    </button>
-                  } @else {
-                    <span class="dash">—</span>
-                  }
-                </td>
+                
+               <td class="right">
+  @if (a.adminLevel === 'SUPER_ADMIN') {
+    <span class="dash">—</span>
+  } @else if (a.adminStatus === 'ACTIVE') {
+    <button class="btn small dark" type="button" (click)="deactivate(a)">
+      Deactivate
+    </button>
+  } @else {
+    <button class="btn small" type="button" (click)="activate(a)">
+      Activate
+    </button>
+  }
+</td>
               </tr>
             }
           </tbody>
