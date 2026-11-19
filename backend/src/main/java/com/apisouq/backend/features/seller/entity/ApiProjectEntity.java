@@ -8,6 +8,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.apisouq.backend.features.marktplace.entity.CategoryEntity;
+import com.apisouq.backend.features.marktplace.entity.FrameworkEntity;
+import com.apisouq.backend.features.marktplace.entity.ProgrammingLanguageEntity;
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "api_projects")
 @Getter
@@ -60,6 +66,40 @@ public class ApiProjectEntity {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @OneToOne(mappedBy = "apiProject", fetch = FetchType.LAZY)
+    private ApiAnalyticsEntity analytics;
+
+    @Builder.Default
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "api_categories",
+            joinColumns = @JoinColumn(name = "api_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    private Set<CategoryEntity> categories = new HashSet<>();
+
+    @Builder.Default
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "api_languages",
+            joinColumns = @JoinColumn(name = "api_id"),
+            inverseJoinColumns = @JoinColumn(name = "language_id")
+    )
+    private Set<ProgrammingLanguageEntity> languages = new HashSet<>();
+
+    @Builder.Default
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "api_frameworks",
+            joinColumns = @JoinColumn(name = "api_id"),
+            inverseJoinColumns = @JoinColumn(name = "framework_id")
+    )
+    private Set<FrameworkEntity> frameworks = new HashSet<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "apiProject", fetch = FetchType.LAZY)
+    private Set<SubscriptionPlanEntity> subscriptionPlans = new HashSet<>();
 
     @Override
     public boolean equals(Object o) {
