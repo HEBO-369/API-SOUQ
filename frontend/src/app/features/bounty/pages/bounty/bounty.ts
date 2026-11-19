@@ -1,11 +1,186 @@
-import { Component } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  HostListener,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Bounty as BountyListing, BountyStatus } from '../../models/bounty.model';
+import { BountyService } from '../../services/bounty.service';
+
+type BountyFilter = 'ALL' | 'OPEN' | 'IN_REVIEW' | 'FULFILLED';
+type BountySort = 'NEWEST' | 'REWARD';
 
 @Component({
   selector: 'app-bounty',
-  imports: [],
+  standalone: true,
+  imports: [DecimalPipe],
   templateUrl: './bounty.html',
   styleUrl: './bounty.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Bounty {
+  private readonly service = inject(BountyService);
+  private readonly destroyRef = inject(DestroyRef);
+  private cardToRestore: HTMLElement | null = null;
+  private previousBodyOverflow = '';
 
+  readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
+  readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
+  readonly activeFilter = signal<BountyFilter>('ALL');
+  readonly activeSort = signal<BountySort>('NEWEST');
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
+  readonly bounties = signal<BountyListing[]>([]);
+  readonly selectedBounty = signal<BountyListing | null>(null);
+
+  readonly filters: { value: BountyFilter; label: string }[] = [
+    { value: 'ALL', label: 'All' },
+    { value: 'OPEN', label: 'Open' },
+    { value: 'IN_REVIEW', label: 'In review' },
+    { value: 'FULFILLED', label: 'Fulfilled' },
+  ];
+
+  readonly statusLabels: Record<BountyStatus, string> = {
+    OPEN: 'Open',
+    IN_REVIEW: 'In review',
+    FULFILLED: 'Fulfilled',
+    CLOSED: 'Closed',
+  };
+
+  readonly sortedBounties = computed(() => {
+    const copy = [...this.bounties()];
+    if (this.activeSort() === 'REWARD') {
+      return copy.sort((a, b) => b.rewardAmount - a.rewardAmount);
+    }
+    return copy.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  });
+
+  readonly resultCount = computed(() => this.sortedBounties().length);
+
+  constructor() {
+    this.loadBounties();
+  }
+
+  setFilter(filter: BountyFilter): void {
+    if (this.activeFilter() !== filter) {
+      this.activeFilter.set(filter);
+      this.loadBounties();
+    }
+  }
+
+  setSort(event: Event): void {
+    this.activeSort.set(
+      (event.target as HTMLSelectElement).value === 'REWARD' ? 'REWARD' : 'NEWEST',
+    );
+  }
+
+  reload(): void {
+    this.loadBounties();
+  }
+
+  openDetails(bounty: BountyListing, event: Event): void {
+    this.cardToRestore = event.currentTarget as HTMLElement;
+    this.selectedBounty.set(bounty);
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    queueMicrotask(() => this.closeButton()?.nativeElement.focus());
+  }
+
+  closeDetails(): void {
+    if (!this.selectedBounty()) return;
+    this.selectedBounty.set(null);
+    document.body.style.overflow = this.previousBodyOverflow;
+    queueMicrotask(() => this.cardToRestore?.focus());
+  }
+
+  closeOnBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeDetails();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeydown(event: KeyboardEvent): void {
+    if (!this.selectedBounty()) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeDetails();
+      return;
+    }
+    if (event.key === 'Tab') this.trapFocus(event);
+  }
+
+  postedDate(createdAt: string): string {
+    const elapsed = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(createdAt).getTime()) / 86400000),
+    );
+    if (elapsed === 0) return 'posted today';
+    if (elapsed === 1) return 'posted 1 day ago';
+    return `posted ${elapsed} days ago`;
+  }
+
+  fullPostedDate(createdAt: string): string {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(createdAt));
+  }
+
+  emptyMessage(): string {
+    if (this.activeFilter() === 'OPEN') return 'No open bounties here yet';
+    if (this.activeFilter() === 'IN_REVIEW') return 'No bounties in review here yet';
+    if (this.activeFilter() === 'FULFILLED') return 'No fulfilled bounties here yet';
+    return 'No bounties here yet';
+  }
+
+  private trapFocus(event: KeyboardEvent): void {
+    const dialog = this.dialog()?.nativeElement;
+    if (!dialog) return;
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  private loadBounties(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    const filter = this.activeFilter();
+    const status: BountyStatus | undefined =
+      filter === 'ALL' ? undefined : filter;
+
+    this.service
+      .getBounties(status)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (bounties) => {
+          this.bounties.set(bounties);
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.bounties.set([]);
+          this.isLoading.set(false);
+          this.errorMessage.set('Could not load bounties. Please try again.');
+        },
+      });
+  }
 }
