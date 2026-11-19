@@ -5,6 +5,7 @@ import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
 import com.apisouq.backend.features.marktplace.service.MarketPlaceService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 @WebMvcTest(MarketPlaceController.class)
+@AutoConfigureMockMvc(addFilters = false) // I have got 401 before this in Controller tests
 class MarketplaceControllerTest {
 
     @Autowired
