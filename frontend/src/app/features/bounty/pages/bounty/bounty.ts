@@ -134,6 +134,37 @@ export class Bounty {
     }).format(new Date(createdAt));
   }
 
+  requirementSections(requirements: string): { title: string; text: string }[] {
+    const inputIndex = requirements.search(/\bInput:\s*/);
+    const outputIndex = requirements.search(/\bOutput:\s*/);
+
+    if (inputIndex < 0 && outputIndex < 0) {
+      return [{ title: '', text: requirements }];
+    }
+
+    const sections: { title: string; text: string }[] = [];
+    const firstIndex = inputIndex >= 0 ? inputIndex : outputIndex;
+    const intro = requirements.slice(0, firstIndex).trim();
+    if (intro) sections.push({ title: '', text: intro });
+
+    if (inputIndex >= 0) {
+      const end = outputIndex > inputIndex ? outputIndex : requirements.length;
+      sections.push({
+        title: 'Input',
+        text: requirements.slice(inputIndex + 'Input:'.length, end).trim(),
+      });
+    }
+
+    if (outputIndex >= 0) {
+      sections.push({
+        title: 'Output',
+        text: requirements.slice(outputIndex + 'Output:'.length).trim(),
+      });
+    }
+
+    return sections;
+  }
+
   emptyMessage(): string {
     if (this.activeFilter() === 'OPEN') return 'No open bounties here yet';
     if (this.activeFilter() === 'IN_REVIEW') return 'No bounties in review here yet';

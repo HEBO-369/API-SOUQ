@@ -124,7 +124,16 @@
 
       <div class="detail-body">
         <h4>Requirements</h4>
-        <p class="detail-requirements">{{ bounty.requirements }}</p>
+        <div class="detail-requirements">
+          @for (section of requirementSections(bounty.requirements); track $index) {
+            <p [class.requirement-input-output]="section.title">
+              @if (section.title) {
+                <strong>{{ section.title }}:</strong>
+              }
+              {{ section.text }}
+            </p>
+          }
+        </div>
       </div>
 
       <div class="detail-meta">
