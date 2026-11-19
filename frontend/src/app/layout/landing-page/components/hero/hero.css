@@ -1,0 +1,57 @@
+:host {
+  display: block
+}
+
+.canopy {
+  --r: 11px;
+  height: calc(var(--r)*2.5);
+  background: var(--sun);
+  -webkit-mask: radial-gradient(circle var(--r) at var(--r) calc(100% - var(--r)), #000 98%, #0000) bottom/calc(var(--r)*2) var(--r) repeat-x, linear-gradient(#000, #000) top/100% calc(100% - var(--r)) no-repeat;
+  mask: radial-gradient(circle var(--r) at var(--r) calc(100% - var(--r)), #000 98%, #0000) bottom/calc(var(--r)*2) var(--r) repeat-x, linear-gradient(#000, #000) top/100% calc(100% - var(--r)) no-repeat
+}
+
+.hero {
+  background: var(--lapis);
+  color: #fff;
+  padding-bottom: 96px
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 56px;
+  align-items: start
+}
+
+.hero h1 {
+  font-size: clamp(2.7rem, 6vw, 5.3rem);
+  color: var(--sun)
+}
+
+.hero h1 b {
+  display: block;
+  font-weight: 400;
+  color: #fff
+}
+
+.hero p.lead {
+  max-width: 34rem;
+  margin: 26px 0 30px;
+  font-size: 1.2rem;
+  font-weight: 300
+}
+
+.hero .or {
+  margin-top: 18px;
+  font-weight: 300
+}
+
+.hero .or a {
+  font-weight: 600
+}
+
+@media (max-width:900px) {
+  .hero-grid {
+    grid-template-columns: 1fr
+  }
+}
