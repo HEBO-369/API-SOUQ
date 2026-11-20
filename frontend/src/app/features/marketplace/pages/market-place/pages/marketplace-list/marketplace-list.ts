@@ -28,12 +28,16 @@ export class MarketplaceList implements OnInit {
   readonly pageSize = PAGE_SIZE;
   readonly skeletons = Array(6).fill(0);
 
-  readonly sortOptions = [
-    { value: 'createdAt,desc', label: 'Newest first' },
-    { value: 'createdAt,asc', label: 'Oldest first' },
-    { value: 'title,asc', label: 'Title A to Z' },
-    { value: 'title,desc', label: 'Title Z to A' },
-  ];
+readonly sortOptions = [
+  { value: 'createdAt,desc',   label: 'Newest first' },
+  { value: 'createdAt,asc',    label: 'Oldest first' },
+  { value: 'popularity,desc',  label: 'Most popular (requests)' },
+  { value: 'successRate,desc', label: 'Highest success rate' },
+  { value: 'latency,asc',      label: 'Fastest (lowest latency)' },
+  { value: 'updated,desc',     label: 'Recently updated' },
+  { value: 'title,asc',        label: 'Title A to Z' },
+  { value: 'title,desc',       label: 'Title Z to A' },
+];
   readonly hostingOptions = [
     { value: '', label: 'All' },
     { value: 'HOSTED', label: 'Hosted' },
