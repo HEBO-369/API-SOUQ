@@ -1,1 +1,43 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  /* Prussian Blue & Orange Theme Colors */
+  --lapis: #14213dff; /* Dark navy for backgrounds */
+  --sun: #fca311ff;   /* Orange for buttons and headings */
+  --paper: #e5e5e5ff; /* Light gray for site background */
+  --ink: #000000ff;   /* Black for text and borders */
+  --pink: #ffffffff;  /* White for sub-backgrounds */
+  --mint: #2a9d8f;    /* Green for success marks and tags */
+
+  --slab: "Alfa Slab One", "Rockwell", "Georgia", serif;
+  --sans: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* reset + base */
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.0625rem/1.6 var(--sans);color:var(--ink);background:var(--paper)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* typography */
+h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.05}
+h2{font-size:clamp(2rem,4.4vw,3.4rem)}
+
+/* buttons (used in navbar, shelves, cta-close) */
+.btn{display:inline-block;padding:.8rem 1.35rem;border:3px solid var(--ink);background:var(--sun);color:var(--ink);font:600 1rem var(--sans);text-decoration:none;cursor:pointer;transition:background .15s, transform .15s}
+.btn:hover{background:#fff;}
+.btn.ghost{background:transparent;color:#fff;border-color:#fff}
+.btn.ghost:hover{background:#fff;color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--sun)}
+.btn.dark:hover{background:var(--sun);color:var(--ink)}
+
+/* logo (used in navbar + footer) */
+.logo{font-family:var(--slab);font-size:1.7rem;text-decoration:none;color:var(--sun);display:flex;align-items:baseline;gap:10px}
+.logo span{font:600 1.35rem var(--sans);color:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
