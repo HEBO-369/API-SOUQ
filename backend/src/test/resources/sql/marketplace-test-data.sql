@@ -1,9 +1,28 @@
-INSERT INTO users (id, username, email, auth0_user_id, first_name, last_name)
-VALUES (9001, 'test_seller_9001', 'test_seller_9001@test.com', 'auth0|test_9001', 'Test', 'Seller');
+INSERT INTO users (
+    id,
+    password,
+    role,
+    authProvider,
+    username,
+    email,
+    auth0_user_id,
+    first_name,
+    last_name
+)
+VALUES (
+    9001,
+    'XXXXXXXXXXXXXXXXX',
+    'USER',
+    'LOCAL',
+    'test_seller_9001',
+    'test_seller_9001@test.com',
+    'auth0|test_9001',
+    'Test',
+    'Seller'
+);
 
 INSERT INTO sellers (user_id, total_revenue)
 VALUES (9001, 0.00);
-
 INSERT INTO categories (id, name, type) VALUES
 (9001, 'AI', 'industry'),
 (9002, 'Finance', 'industry'),
