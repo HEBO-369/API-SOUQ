@@ -85,6 +85,15 @@
         </div>
       }
 
+      @if (optionsError()) {
+        <div class="hints" role="status">
+          <p>
+            Couldn't load the category, language and framework filters.
+            <button type="button" class="btn text" (click)="loadOptions()">Retry</button>
+          </p>
+        </div>
+      }
+
       @if (rangeError) {
         <div class="hints" role="alert">
           <p>{{ rangeError }}</p>
@@ -126,10 +135,13 @@
       } @else if (result(); as r) {
         @if (r.content.length === 0) {
           <div class="state">
-            <h3>No APIs match your search</h3>
-            <p>Try a different keyword or widen the price range.</p>
             @if (hasFilters) {
+              <h3>No APIs match your search</h3>
+              <p>Try a different keyword or widen the price range.</p>
               <button type="button" class="btn outline" (click)="reset()">Clear filters</button>
+            } @else {
+              <h3>No APIs published yet</h3>
+              <p>Check back soon, new APIs are added regularly.</p>
             }
           </div>
         } @else {

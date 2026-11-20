@@ -26,8 +26,8 @@ export class MarketplaceList implements OnInit {
   private readonly api = inject(MarketplaceApi);
 
   readonly pageSize = PAGE_SIZE;
-  readonly skeletons = Array(6).fill(0);
-
+  readonly skeletons = Array(PAGE_SIZE).fill(0);
+readonly optionsError = signal(false);
 readonly sortOptions = [
   { value: 'createdAt,desc',   label: 'Newest first' },
   { value: 'createdAt,asc',    label: 'Oldest first' },
@@ -82,10 +82,17 @@ readonly sortOptions = [
     return null;
   }
 
-  ngOnInit(): void {
-    this.api.getFilterOptions().subscribe({ next: o => this.options.set(o), error: () => {} });
-    this.load();
-  }
+ ngOnInit(): void {
+  this.loadOptions();
+  this.load();
+}
+loadOptions(): void {
+  this.optionsError.set(false);
+  this.api.getFilterOptions().subscribe({
+    next: o => this.options.set(o),
+    error: () => this.optionsError.set(true),
+  });
+}
 
   load(): void {
     this.loading.set(true);
