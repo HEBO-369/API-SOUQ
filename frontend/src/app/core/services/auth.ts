@@ -93,4 +93,8 @@ export class Auth {
       return null;
     }
   }
+
+  get userId(): number | null {
+  return this.readUserId();
+}
 }

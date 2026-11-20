@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { User } from '../model/user';
+import { environment } from '../../../../enviroments/enviroment';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
   // Change to your backend URL (better: put it in environment.ts)
-  private readonly baseUrl = 'http://localhost:8080';
-
+  // private readonly baseUrl = 'http://localhost:8080';
+private readonly baseUrl = environment.apiBaseUrl;
   constructor(private http: HttpClient) {}
 
   getUser(id: number): Observable<User> {
