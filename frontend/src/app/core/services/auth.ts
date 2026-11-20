@@ -3,15 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 import { environment } from '../../../enviroments/enviroment';
 import {AuthResponse, LoginRequest, Role, Session, SignupRequest} from '../../models/auth.model';
+import { CurrentUser } from '../../models/user';
 
 const TOKEN_KEY = 'apihub_token';
 const SESSION_KEY = 'apihub_session';
-
-
-// import { Injectable, signal } from '@angular/core';
-import { MOCK_CURRENT_USER, MOCK_IS_LOGGED_IN } from '../../mocks/mock-data';
-import { CurrentUser } from '../../models/user';
-
 
 @Injectable({
   providedIn: 'root',
@@ -26,6 +21,22 @@ export class Auth {
   readonly isLoggedIn = computed(() => this._session() !== null);
   readonly role = computed(() => this._session()?.role ?? null);
   readonly isAdmin = computed(() => this._session()?.role === 'ADMIN');
+  readonly currentUser = computed<CurrentUser | null>(() => {
+    const session = this._session();
+    const userId = this.readUserId();
+
+    if (!session || userId === null) {
+      return null;
+    }
+
+    return {
+      id: userId,
+      username: session.email,
+      firstName: '',
+      lastName: '',
+      role: session.role === 'ADMIN' ? 'admin' : 'buyer',
+    };
+  });
 
 
   get token(): string | null {
@@ -64,15 +75,22 @@ export class Auth {
     } catch {
       return null;
     }
+  }
 
-//   readonly currentUser = signal<CurrentUser | null>(
-//     MOCK_IS_LOGGED_IN ? MOCK_CURRENT_USER : null,
-//   );
+  private readUserId(): number | null {
+    const token = this.token;
+    if (!token) {
+      return null;
+    }
 
-//   readonly isLoggedIn = signal<boolean>(MOCK_IS_LOGGED_IN);
-
-//   logout(): void {
-//     this.currentUser.set(null);
-//     this.isLoggedIn.set(false);
+    try {
+      const encodedPayload = token.split('.')[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+      const payload = JSON.parse(atob(encodedPayload)) as { userId?: number };
+      return typeof payload.userId === 'number' ? payload.userId : null;
+    } catch {
+      return null;
+    }
   }
 }
