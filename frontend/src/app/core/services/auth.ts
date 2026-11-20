@@ -1,19 +1,78 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs';
+import { environment } from '../../../enviroments/enviroment';
+import {AuthResponse, LoginRequest, Role, Session, SignupRequest} from '../../models/auth.model';
+
+const TOKEN_KEY = 'apihub_token';
+const SESSION_KEY = 'apihub_session';
+
+
+// import { Injectable, signal } from '@angular/core';
 import { MOCK_CURRENT_USER, MOCK_IS_LOGGED_IN } from '../../mocks/mock-data';
 import { CurrentUser } from '../../models/user';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class Auth {
-  readonly currentUser = signal<CurrentUser | null>(
-    MOCK_IS_LOGGED_IN ? MOCK_CURRENT_USER : null,
-  );
+  private http = inject(HttpClient);
+  private base = `${environment.apiBaseUrl}/auth`;
 
-  readonly isLoggedIn = signal<boolean>(MOCK_IS_LOGGED_IN);
+  private _session = signal<Session | null>(this.readSession());
+  readonly session = this._session.asReadonly();
 
-  logout(): void {
-    this.currentUser.set(null);
-    this.isLoggedIn.set(false);
+  readonly isLoggedIn = computed(() => this._session() !== null);
+  readonly role = computed(() => this._session()?.role ?? null);
+  readonly isAdmin = computed(() => this._session()?.role === 'ADMIN');
+
+
+  get token(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  login(body:LoginRequest) {
+    return this.http
+      .post<AuthResponse>(`${this.base}/login`, body)
+      .pipe(tap(res => this.save(res)));
+  }
+
+  register(body:SignupRequest) {
+    return this.http
+      .post<void>(`${this.base}/signup`, body);
+  }
+
+  logout() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    this._session.set(null);
+  }
+
+  private save(res: AuthResponse) {
+    const role = res.role.replace(/^ROLE_/, '') as Role;
+    const session: Session = { email: res.email, role };
+    localStorage.setItem(TOKEN_KEY, res.token);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    this._session.set(session);
+  }
+
+  private readSession(): Session | null {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? (JSON.parse(raw) as Session) : null;
+    } catch {
+      return null;
+    }
+
+//   readonly currentUser = signal<CurrentUser | null>(
+//     MOCK_IS_LOGGED_IN ? MOCK_CURRENT_USER : null,
+//   );
+
+//   readonly isLoggedIn = signal<boolean>(MOCK_IS_LOGGED_IN);
+
+//   logout(): void {
+//     this.currentUser.set(null);
+//     this.isLoggedIn.set(false);
   }
 }

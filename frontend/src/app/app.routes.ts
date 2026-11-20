@@ -8,6 +8,12 @@ export const routes: Routes = [
     path: '',
     component: Shell,
     children: [
+//       { path: '', redirectTo: 'marketplace', pathMatch: 'full' },
+//       {
+//         path: 'marketplace',
+//         loadChildren: () =>
+//           import('./features/marketplace/marketplace.routes').then(m => m.MARKETPLACE_ROUTES),
+//       },
 
       { path: '', component: AppComponent
        },
