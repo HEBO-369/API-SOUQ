@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  flex: 0 0 0;
+  min-width: 0;
+  width: 0;
+}
+
+:host:has(.sidebar.open) {
+  flex-basis: 240px;
+  min-width: 240px;
+  width: 240px;
+}
+
+.sidebar {
+  width: 0;
+  min-height: 100%;
+  overflow: visible;
+}
+
+.sidebar.open {
+  width: 240px;
+  background: var(--lapis);
+  border-right: 3px solid var(--ink);
+  color: #fff;
+  padding: 14px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 48px;
+}
+
+.sidebar nav a {
+  color: #fff;
+  text-decoration: none;
+  border: 2px solid transparent;
+  padding: 10px 12px;
+  font-weight: 600;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+  border-color: var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  :host:has(.sidebar.open) {
+    flex-basis: 220px;
+    min-width: 220px;
+  }
+
+  .sidebar.open {
+    width: 220px;
+  }
+}

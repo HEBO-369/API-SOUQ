@@ -1,0 +1,40 @@
+:host {
+  display: block
+}
+
+.trust {
+  padding: 100px 0;
+  background: var(--paper)
+}
+
+.trust h2 {
+  max-width: 38rem;
+  margin-bottom: 48px
+}
+
+.trust dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 56px
+}
+
+.trust div {
+  padding: 22px 0 26px;
+  border-top: 3px solid var(--ink)
+}
+
+.trust dt {
+  font: 400 1.45rem var(--slab);
+  margin-bottom: 6px
+}
+
+.trust dd {
+  font-weight: 300;
+  max-width: 30rem
+}
+
+@media (max-width:900px) {
+  .trust dl {
+    grid-template-columns: 1fr
+  }
+}

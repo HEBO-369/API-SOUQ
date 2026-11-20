@@ -1,0 +1,90 @@
+:host {
+  display: block
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr
+}
+
+.way {
+  padding: 84px 0
+}
+
+.way .in {
+  max-width: 520px;
+  padding: 0 24px
+}
+
+.way.buy {
+  background: var(--paper)
+}
+
+.way.buy .in {
+  margin-left: auto
+}
+
+.way.sell {
+  background: var(--ink);
+  color: #fff
+}
+
+.way h2 {
+  margin-bottom: 12px
+}
+
+.way.sell h2 {
+  color: var(--sun)
+}
+
+.way p.sub {
+  font-weight: 300;
+  margin-bottom: 28px
+}
+
+.way ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: s
+}
+
+.way li {
+  counter-increment: s;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  padding: 16px 0;
+  border-top: 3px solid currentColor
+}
+
+.way li::before {
+  content: counter(s);
+  font: 400 1.6rem/1 var(--slab);
+  color: var(--lapis)
+}
+
+.way.sell li::before {
+  color: var(--sun)
+}
+
+.way li strong {
+  display: block;
+  font-weight: 600
+}
+
+.way li span {
+  font-weight: 300
+}
+
+@media (max-width:900px) {
+  .ways {
+    grid-template-columns: 1fr
+  }
+
+  .way.buy .in {
+    margin: 0
+  }
+
+  .way .in {
+    max-width: none
+  }
+}

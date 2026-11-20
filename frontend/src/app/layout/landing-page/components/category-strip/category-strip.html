@@ -1,0 +1,7 @@
+<div class="strip">
+  <ul aria-label="Popular categories">
+    @for (c of categories; track c.id) {
+      <li>{{ c.name }}</li>
+    }
+  </ul>
+</div>

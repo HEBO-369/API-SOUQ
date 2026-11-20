@@ -1,0 +1,36 @@
+:host {
+    display: block
+}
+
+footer {
+    background: var(--ink);
+    color: #fff;
+    padding: 44px 0;
+    font-weight: 300
+}
+
+footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 48px;
+    justify-content: space-between;
+    align-items: center
+}
+
+footer .logo {
+    font-size: 1.4rem;
+    color: var(--sun)
+}
+
+footer ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: 26px;
+    flex-wrap: wrap
+}
+
+footer small {
+    flex-basis: 100%;
+    opacity: .6
+}

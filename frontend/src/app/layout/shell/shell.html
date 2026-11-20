@@ -1,1 +1,13 @@
-<main><router-outlet /></main>
+<div class="app-wrapper">
+
+    <app-navbar [sidebarOpen]="sidebarOpen()" [showSidebarToggle]="!isLanding()" (toggleSidebar)="toggleSidebar()"></app-navbar>
+    <div class="main-container">
+        @if (auth.isLoggedIn() && !isLanding()) {
+            <app-sidebar [open]="sidebarOpen()"></app-sidebar>
+        }
+        <main class="main-content">
+            <router-outlet></router-outlet>
+        </main>
+    </div>
+    <app-footer></app-footer>
+</div>

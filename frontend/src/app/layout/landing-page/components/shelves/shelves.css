@@ -1,0 +1,147 @@
+:host {
+  display: block
+}
+
+.shelves {
+  background: var(--lapis);
+  color: #fff;
+  padding: 96px 0
+}
+
+.shelves .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 36px
+}
+
+.shelves h2 {
+  color: var(--sun)
+}
+
+.board {
+  background: var(--ink);
+  border: 3px solid #fff;
+  padding: 12px 28px;
+  box-shadow: 0 0 0 8px var(--ink)
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 20px;
+  padding: 20px 0;
+  border-bottom: 2px dashed #ffffff55;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.item:hover {
+  transform: translateX(10px);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.item:last-child {
+  border: 0
+}
+
+.item .nm {
+  display: flex;
+  align-items: baseline
+}
+
+.item .nm b {
+  font: 400 1.45rem var(--slab)
+}
+
+.item .nm i {
+  flex: 1;
+  border-bottom: 3px dotted #ffffff80;
+  margin: 0 12px;
+  transform: translateY(-4px)
+}
+
+.item .pr {
+  font: 400 1.45rem var(--slab);
+  color: var(--sun)
+}
+
+.item .pr small {
+  font: 300 .85rem var(--sans);
+  color: #fff
+}
+
+.item p {
+  font-weight: 300;
+  color: #ffffffcc
+}
+
+.item .meta {
+  font: 400 .8125rem var(--mono);
+  color: var(--mint);
+  grid-column: 1/-1
+}
+
+.item .meta em {
+  font-style: normal;
+  color: #fff;
+  background: #ffffff22;
+  padding: 1px 7px;
+  margin-right: 6px
+}
+
+@media (max-width:520px) {
+  .board {
+    padding: 6px 16px
+  }
+
+  .item .nm b,
+  .item .pr {
+    font-size: 1.15rem
+  }
+}
+
+.loading-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--sun);
+  font: 400 1.25rem var(--slab);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.item {
+  position: relative
+}
+
+.item-link {
+  color: inherit;
+  text-decoration: none
+}
+
+.item-link::after {
+  content: "";
+  position: absolute;
+  inset: 0
+}
+
+.item-link:focus-visible {
+  outline: none
+}
+
+.item:has(.item-link:focus-visible) {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px
+}
