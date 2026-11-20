@@ -1,16 +1,33 @@
-@if (auth.isAuthenticated$ | async) {
-  <button (click)="auth.logout({ logoutParams: { returnTo: origin } })">
-    Log out
-  </button>
-  <button (click)="callPrivateApi()">
-    Test Private API
-  </button>
+<div class="container">
+  <div class="status-bar">
+    @if (auth.isAuthenticated$ | async) {
+      <span class="badge badge-auth">Authenticated</span>
+    } @else {
+      <span class="badge badge-anon">Unauthenticated</span>
+    }
+  </div>
+
+  <div class="actions">
+    @if (auth.isAuthenticated$ | async) {
+      <button class="btn btn-danger" (click)="auth.logout({ logoutParams: { returnTo: origin } })">
+        Log out
+      </button>
+    } @else {
+      <button class="btn btn-primary" (click)="auth.loginWithRedirect()">
+        Log in
+      </button>
+    }
+
+    <button class="btn btn-secondary" (click)="callPublicApi()">
+      Test Public API
+    </button>
+
+    <button class="btn btn-secondary" (click)="callPrivateApi()">
+      Test Private API
+    </button>
+  </div>
 
   @if (apiResponse) {
-    <pre>{{ apiResponse | json }}</pre>
+    <pre class="response-box" [class.error]="isError">{{ apiResponse | json }}</pre>
   }
-} @else {
-  <button (click)="auth.loginWithRedirect()">
-    Log in
-  </button>
-}
+</div>

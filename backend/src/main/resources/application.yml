@@ -1,6 +1,6 @@
 # required configuration for the Oauth2 resource server
 spring:
-  # should be removed later when DB is integrated.
+  # for testing reasons (makes backend not connect to DB). should be removed later.
   autoconfigure:
       exclude:
         - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration

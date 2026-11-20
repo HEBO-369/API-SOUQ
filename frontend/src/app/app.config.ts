@@ -3,19 +3,26 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authHttpInterceptorFn, provideAuth0 } from '@auth0/auth0-angular';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
+import { environment } from '../enviroments/enviroment';
 
+// auth0 configuration
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideAuth0({
-      domain: 'dev-u7jzllwh45tpe3l5.us.auth0.com',
-      clientId: 'uBdWrvmscxuSrrRbxf512fW4szcSzcQX',
+      domain: environment.auth0.domain,
+      clientId: environment.auth0.clientId,
       authorizationParams: {
         redirect_uri: window.location.origin,
-        audience: 'https://api.apisouq.com',
+        audience: environment.auth0.audience, // specify audience (backend)
       },
       httpInterceptor: {
-        allowedList: ['http://localhost:8080/api/*'],
+        allowedList: [
+          {
+            uri:'http://localhost:8080/api/*',
+            allowAnonymous: true,
+          }
+        ],
       },
     }),
     provideHttpClient(withInterceptors([authHttpInterceptorFn])),
