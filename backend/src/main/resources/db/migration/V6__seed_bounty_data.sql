@@ -41,7 +41,7 @@ WHERE username IN ('nour_dev', 'karim_dev', 'hana_dev')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO admins (user_id, clearance_level)
-SELECT id, 1 FROM users
+SELECT id, '1' FROM users
 WHERE username = 'admin_marina'
 ON CONFLICT DO NOTHING;
 

@@ -2,7 +2,7 @@ INSERT INTO users (
     id,
     password,
     role,
-    authProvider,
+    auth_provider,
     username,
     email,
     auth0_user_id,
