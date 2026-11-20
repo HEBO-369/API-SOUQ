@@ -12,5 +12,6 @@ import { Auth } from '../../core/services/auth';
 export class Navbar {
   readonly auth = inject(Auth);
   readonly sidebarOpen = input(false);
+  readonly showSidebarToggle = input(true);
   readonly toggleSidebar = output<void>();
 }

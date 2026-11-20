@@ -1,13 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Bounty, BountyStatus } from '../../../../models';
 import { MOCK_BOUNTIES } from '../../../../mocks/mock-data';
-// TODO: import { RouterLink } from '@angular/router';  
-
 @Component({
   selector: 'app-bounties',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './bounties.html',
   styleUrl: './bounties.css',
 })
@@ -34,21 +33,4 @@ export class BountiesComponent implements OnInit {
     }, 3000);
   }
 
-  openBounty(event: Event, id: number): void {
-    event.preventDefault();
-    // TODO: navigate to the bounty details page using the router → /bounties/:id
-    console.log('navigate → /bounties/' + id);
-  }
-
-  browseAll(event: Event): void {
-    event.preventDefault();
-    // TODO: navigate to the bounties listing page using the router → /bounties
-    console.log('navigate → /bounties');
-  }
-
-  postBounty(event: Event): void {
-    event.preventDefault();
-    // TODO: navigate to the create-bounty page using the router → e.g. /bounties/new
-    console.log('navigate → /bounties/new');
-  }
 }

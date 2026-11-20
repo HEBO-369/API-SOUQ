@@ -11,7 +11,7 @@
         @for (b of bounties; track b.id) {
           <article class="flyer">
             <h3>Wanted</h3>
-            <p class="need"><a class="flyer-link" href="#" (click)="openBounty($event, b.id)">{{ b.title }}</a></p>
+            <p class="need"><a class="flyer-link" [routerLink]="['/bounties', b.id]">{{ b.title }}</a></p>
             <div class="reward">{{ b.rewardAmount | number }} USD<small>reward on approval</small></div>
             <div class="st">
               <span [class.mid]="b.status === 'in_review'">{{ statusLabels[b.status] }}</span>
@@ -24,10 +24,8 @@
       }
     </div>
     <div class="actions">
-      <!-- TODO: routerLink="/bounties/new" (buyers only - login first if needed) -->
-      <a class="btn" href="#" (click)="postBounty($event)">Post a bounty</a>
-      <!-- TODO: routerLink="/bounties" -->
-      <a class="btn ghost" href="#" (click)="browseAll($event)">Browse all bounties</a>
+      <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
+      <a class="btn ghost" routerLink="/bounties">Browse all bounties</a>
     </div>
   </div>
 </section>

@@ -2,9 +2,7 @@
   <div class="wrap">
     <h2>Open your stall.</h2>
     <p>Listing is free. Upload your first API, or grab a key and start building.</p>
-    <!-- TODO: routerLink → create-API page (/seller/apis/new); needs login first -->
-    <a class="btn dark" href="#" (click)="publishApi($event)">Publish an API</a>
-    <!-- TODO: routerLink="/marketplace" -->
-    <a class="btn" href="#" (click)="exploreApis($event)">Explore APIs</a>
+    <a class="btn dark" routerLink="/publish">Publish an API</a>
+    <a class="btn" routerLink="/marketplace">Explore APIs</a>
   </div>
 </section>

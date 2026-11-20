@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { MOCK_API_SUMMARIES, MOCK_CATEGORIES } from '../../../../mocks/mock-data';
 
 interface Option {
@@ -18,6 +19,7 @@ interface Option {
 })
 export class SearchBoxComponent {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
 
   query = '';
   isOpen = false;
@@ -86,19 +88,16 @@ export class SearchBoxComponent {
   }
 
   private openApi(slug: string) {
-    // TODO: navigate to the API detail page using the router
-    console.log('navigate → /apis/' + slug);
+    void this.router.navigate(['/marketplace', slug]);
   }
 
   private openCategory(categoryId: number) {
-    // TODO: navigate to the marketplace listing page with the category filter using the router
-    console.log('navigate → /marketplace?category=' + categoryId);
+    void this.router.navigate(['/marketplace'], { queryParams: { category: categoryId } });
   }
 
   private searchAll() {
     const q = this.query.trim();
-    // TODO: navigate to the marketplace listing page with the search query using the router
-    console.log('navigate → /marketplace' + (q ? '?q=' + q : ''));
+    void this.router.navigate(['/marketplace'], q ? { queryParams: { q } } : undefined);
     this.close();
   }
 

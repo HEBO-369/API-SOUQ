@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
-import { OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ApiSummary } from '../../../../models';
 import { MOCK_API_SUMMARIES } from '../../../../mocks/mock-data';
 import { DecimalPipe } from '@angular/common';
-// TODO: import { RouterLink } from '@angular/router';  
+import { RouterLink } from '@angular/router';
 
 
 @Component({
@@ -11,7 +10,7 @@ import { DecimalPipe } from '@angular/common';
   standalone: true,
   templateUrl: './shelves.html',
   styleUrl: './shelves.css',
-  imports:[DecimalPipe]
+  imports:[DecimalPipe, RouterLink]
 })
 export class ShelvesComponent implements OnInit {
   isLoading: boolean = true;
@@ -30,17 +29,4 @@ export class ShelvesComponent implements OnInit {
       this.isLoading = false;
     }, 3000);
   }
-
-  browseAll(event: Event): void {
-    event.preventDefault();
-    // TODO: navigate to the marketplace listing page using the router → /marketplace
-    console.log('navigate → /marketplace');
-  }
-
-  openApi(event: Event, slug: string): void {
-    event.preventDefault();
-    // TODO: navigate to the API project page using the router → /apis/:slug
-    console.log('navigate → /apis/' + slug);
-  }
-
 }
