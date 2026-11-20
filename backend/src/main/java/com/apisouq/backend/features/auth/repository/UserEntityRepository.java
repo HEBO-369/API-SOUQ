@@ -6,8 +6,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-
 @Repository
-public interface UserEntityRepository extends JpaRepository<UserEntity,Long> {
+
+public interface UserEntityRepository extends JpaRepository<UserEntity,Integer> {
     Optional<UserEntity> findByEmail(String email);
+    boolean existsByEmail(String email);
+    boolean existsByUsername(String username);
+
 }
