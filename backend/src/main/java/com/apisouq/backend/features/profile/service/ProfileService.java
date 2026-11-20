@@ -20,9 +20,9 @@ public class ProfileService {
     UserEntityRepository userEntityRepository;
 
     MapperFromUserEntityToUserDTO mapper=new MapperFromUserEntityToUserDTO();
-
-    PasswordEncoder passwordEncoder=new BCryptPasswordEncoder();
- public String updateEmail(Long id ,String newEmail){
+@Autowired
+    PasswordEncoder passwordEncoder;
+ public String updateEmail(Integer id ,String newEmail){
     UserEntity user=userEntityRepository.findById(id)
             .orElseThrow(()->new RuntimeException("this user not exist"));
     if (user.getAuthenticationProvider()==AuthenticationProvider.EXTERNAL){
@@ -33,7 +33,7 @@ public class ProfileService {
         }
         user.setEmail(newEmail);
 
-    user.setEmailVerified(false);
+//    user.setEmailVerified(false);
     userEntityRepository.save(user);
     //varify(Email)              needed to implemented which take Email verfy its structure then send verfication email
     // also will need other one when user make verify it activate the email as i make it not activated
@@ -42,7 +42,7 @@ public class ProfileService {
 }
 
 
-    public  String updateFirstName(Long id ,String firstName){
+    public  String updateFirstName(Integer id ,String firstName){
         UserEntity user=userEntityRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("this user not exist"));
         user.setFirstName(firstName);
@@ -53,7 +53,7 @@ System.out.println(firstName);
     }
 
 
-    public String updateLastName(Long id ,String lastName){
+    public String updateLastName(Integer id ,String lastName){
         UserEntity user=userEntityRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("this user not exist"));
         user.setLastName(lastName);
@@ -63,18 +63,21 @@ System.out.println(firstName);
         return lastName;
     }
 
-    public boolean updatePassword(Long id , String oldPassword,String newPassword){
+    public boolean updatePassword(Integer id , String oldPassword,String newPassword){
         UserEntity user=userEntityRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("this user not exist"));
         if(user.getAuthenticationProvider()== AuthenticationProvider.EXTERNAL){
             return false;
         }
-
-
-        if (passwordEncoder.encode(oldPassword)!=user.getPassword()){
+        System.out.println(user.getEmail());
+System.out.println("oldPassword: "+passwordEncoder.encode(oldPassword));
+System.out.println(user.getPassword());
+//        System.out.println("currentPassword"+passwordEncoder);
+        if ( !passwordEncoder.matches(oldPassword,user.getPassword())   ){
+            System.out.println("not same old with current");
             return  false;
         }
-        if(passwordEncoder.encode(newPassword)==user.getPassword()){
+        if(passwordEncoder.matches(newPassword,user.getPassword())){
             return  false;
         }
         user.setPassword(newPassword);
@@ -87,7 +90,7 @@ System.out.println(firstName);
    public List<UserEntity> getALlUsers(){
      return userEntityRepository.findAll();
    }
-   public User getUserById(Long id){
+   public User getUserById(Integer id){
      UserEntity user=userEntityRepository.findById(id).orElseThrow();
      return MapperFromUserEntityToUserDTO.fromEntityToDTO(user);
 

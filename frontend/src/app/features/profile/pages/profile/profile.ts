@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit,inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl, FormBuilder, FormControl, FormGroup,
@@ -7,7 +7,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { User } from '../../model/user';
 import { ProfileService } from '../../service/ProfileService';
-
+import { Auth } from '../../../../core/services/auth';
  
 type TextField = 'firstName' | 'lastName' | 'email';
 type EditField = TextField | 'password';
@@ -21,7 +21,8 @@ interface Feedback { type: 'success' | 'error'; text: string; }
   styleUrls: ['./profile.css']
 })
 export class Profile implements OnInit {
-  userId: number=25;
+    private auth = inject(Auth);
+  userId!: number;
   user: User | null = null;
   loading = true;
   loadError = '';
@@ -47,6 +48,11 @@ export class Profile implements OnInit {
       description: 'Update your last name. This change will be reflected across your account.',
       label: 'Last name', inputType: 'text', maxLength: 100
     },
+    //  username: {
+    //   title: 'Update First Name',
+    //   description: 'Update your first name. This change will be reflected across your account.',
+    //   label: 'First name', inputType: 'text', maxLength: 100
+    // },
     email: {
       title: 'Update Email Address',
       description: 'Enter the new email address you want to use for your account.',
@@ -69,12 +75,16 @@ export class Profile implements OnInit {
       },
       { validators: this.passwordsMatch }
     );
- 
-    // Route: { path: 'profile/:id', component: EditProfileComponent }
-    // this.userId = Number(this.route.snapshot.paramMap.get('id'));
+
+    const id = this.auth.userId;
+    if (id === null) {
+      this.loadError = 'Session expired. Please log in again.';
+      this.loading = false;
+      return;
+    }
+    this.userId = id;
     this.loadUser();
   }
- 
   get fullName(): string {
     return [this.user?.firstName, this.user?.lastName].filter(Boolean).join(' ') || this.user?.email || '';
   }
@@ -116,6 +126,7 @@ export class Profile implements OnInit {
   }
  
   loadUser(): void {
+      console.log('loadUser called');
     this.profileService.getUser(this.userId).subscribe({
       next: (user) => { this.user = user; this.loading = false; },
       error: () => { this.loadError = 'Could not load your profile. Please try again.'; this.loading = false; }

@@ -43,7 +43,7 @@ public class AdminService  {
         user1.setPassword(password);
         user1.setFirstName("admin");
         user1.setLastName("admin");
-        user1.setEmailVerified(true);
+//        user1.setEmailVerified(true);
         user1.setCreatedAt( LocalDateTime.now());
         user1.setUpdatedAt(LocalDateTime.now());
         user1.setAuthenticationProvider(AuthenticationProvider.LOCAL);

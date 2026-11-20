@@ -2,6 +2,7 @@ package com.apisouq.backend.features.auth.mapper;
 
 import com.apisouq.backend.features.auth.dto.AuthResponse;
 import com.apisouq.backend.features.auth.dto.SignupRequest;
+import com.apisouq.backend.features.auth.entity.AuthenticationProvider;
 import com.apisouq.backend.features.auth.entity.Role;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,7 @@ public class AuthMapper {
                 .password(encodedPassword)
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
+                .authenticationProvider(AuthenticationProvider.LOCAL)
                 .role(Role.USER)
                 .build();
     }

@@ -10,4 +10,5 @@ export interface User {
   authenticationProvider: AuthenticationProvider;
   createdAt: string; // ISO date string from LocalDateTime
   updatedAt: string;
+  username:string;
 }

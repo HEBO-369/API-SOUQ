@@ -19,7 +19,8 @@ import java.time.LocalDateTime;
         user.setAuth0UserId(userEntity.getAuth0UserId());
         user.setAuthenticationProvider(userEntity.getAuthenticationProvider());
         user.setCreatedAt(userEntity.getCreatedAt());
-        user.setEmailVerified(userEntity.getEmailVerified());
+        user.setUsername(userEntity.getUsername());
+//        user.setEmailVerified(userEntity.getEmailVerified());
         user.setFirstName(userEntity.getFirstName());
         user.setLastName(userEntity.getLastName());
      return  user;
@@ -27,6 +28,7 @@ import java.time.LocalDateTime;
     public static UserEntity fromDTOToEntity(User user){
         UserEntity userEntity=new UserEntity();
         userEntity.setEmail(user.getEmail());
+        userEntity.setUsername(user.getUsername());
         userEntity.setAuth0UserId(user.getAuth0UserId());
         userEntity.setFirstName(user.getFirstName());
         userEntity.setLastName(user.getLastName());
