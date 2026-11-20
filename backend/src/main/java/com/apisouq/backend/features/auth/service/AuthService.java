@@ -36,7 +36,6 @@ public class AuthService {
 
         String encodedPawword = passwordEncoder.encode(request.getPassword());
         UserEntity user = authMapper.toEntity(request,encodedPawword);
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
         UserEntity savedUser = userRepository.save(user);
 
         String jwtToken = jwtService.generateToken(savedUser);

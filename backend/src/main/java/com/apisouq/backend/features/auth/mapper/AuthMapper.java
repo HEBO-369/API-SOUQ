@@ -13,7 +13,7 @@ public class AuthMapper {
         return UserEntity.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
-                .password(request.getPassword())
+                .password(encodedPassword)
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .role(Role.USER)
