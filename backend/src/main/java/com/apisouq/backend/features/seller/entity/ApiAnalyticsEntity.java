@@ -2,6 +2,7 @@ package com.apisouq.backend.features.seller.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
@@ -35,6 +36,9 @@ public class ApiAnalyticsEntity {
     @Builder.Default
     @Column(name = "failed_requests")
     private Long failedRequests = 0L;
+
+    @Column(name = "success_rate", insertable = false, updatable = false)
+    private BigDecimal successRate;
 
     @Builder.Default
     @Column(name = "average_latency_ms", precision = 10, scale = 2)

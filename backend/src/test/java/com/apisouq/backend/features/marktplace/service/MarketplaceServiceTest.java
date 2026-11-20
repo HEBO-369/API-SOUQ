@@ -9,13 +9,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
@@ -26,8 +24,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MarketplaceServiceTest {
@@ -132,5 +129,69 @@ class MarketplaceServiceTest {
             assertThat(card.getStartingPrice()).isEqualByComparingTo("15.00");
         }
     }
+    @Nested
+    @DisplayName("Sort Sanitizing")
+    class SortSanitizing {
 
+        @SuppressWarnings("unchecked")
+        private Pageable searchAndCapturePageable(Pageable input) {
+            when(apiProjectRepository.findAll(any(Specification.class), any(Pageable.class)))
+                    .thenReturn(Page.empty());
+
+            marketplaceService.searchApis(ApiFilterRequest.builder().build(), input);
+
+            ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+            verify(apiProjectRepository).findAll(any(Specification.class), captor.capture());
+            return captor.getValue();
+        }
+
+        @Test
+        void shouldMapPublicSortKeyToEntityPathWithNullsLast() {
+            Pageable result = searchAndCapturePageable(
+                    PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "popularity")));
+
+            Sort.Order first = result.getSort().iterator().next();
+            assertThat(first.getProperty()).isEqualTo("analytics.totalRequests");
+            assertThat(first.getDirection()).isEqualTo(Sort.Direction.DESC);
+            assertThat(first.getNullHandling()).isEqualTo(Sort.NullHandling.NULLS_LAST);
+        }
+
+        @Test
+        void shouldIgnoreUnknownSortPropertyAndFallBackToNewestFirst() {
+            Pageable result = searchAndCapturePageable(
+                    PageRequest.of(0, 10, Sort.by("passwordHash")));
+
+            assertThat(result.getSort().stream().map(Sort.Order::getProperty))
+                    .doesNotContain("passwordHash")
+                    .startsWith("createdAt");
+            assertThat(result.getSort().getOrderFor("createdAt").getDirection())
+                    .isEqualTo(Sort.Direction.DESC);
+        }
+
+        @Test
+        void shouldDefaultToNewestFirstWhenUnsorted() {
+            Pageable result = searchAndCapturePageable(PageRequest.of(0, 10));
+
+            assertThat(result.getSort().getOrderFor("createdAt").getDirection())
+                    .isEqualTo(Sort.Direction.DESC);
+        }
+
+        @Test
+        void shouldAlwaysAppendIdAsLastTieBreaker() {
+            Pageable result = searchAndCapturePageable(
+                    PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "latency")));
+
+            List<Sort.Order> orders = result.getSort().toList();
+            assertThat(orders.get(orders.size() - 1).getProperty()).isEqualTo("id");
+        }
+
+        @Test
+        void shouldPreservePageNumberAndSize() {
+            Pageable result = searchAndCapturePageable(
+                    PageRequest.of(3, 7, Sort.by("title")));
+
+            assertThat(result.getPageNumber()).isEqualTo(3);
+            assertThat(result.getPageSize()).isEqualTo(7);
+        }
+    }
 }

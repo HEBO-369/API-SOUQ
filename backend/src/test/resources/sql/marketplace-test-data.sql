@@ -58,6 +58,8 @@ INSERT INTO subscription_plans (id, api_id, name, price, duration_days, is_activ
 (9008, 9001, 'Enterprise', 100.00, 30, true);
 
 
-INSERT INTO api_analytics (id, api_id, total_requests, average_latency_ms) VALUES
-(9001, 9001, 500, 120.50),
-(9002, 9002, 1200, 45.00);
+INSERT INTO api_analytics
+    (id, api_id, total_requests, successful_requests, failed_requests, average_latency_ms, last_updated_at) VALUES
+(9001, 9001,  500,  480, 20, 120.50, '2026-11-18 09:00:00'),
+(9002, 9002, 1200, 1176, 24,  45.00, '2026-11-19 12:00:00');
+-- 9003 intentionally has no analytics row, to test NULLS_LAST

@@ -8,13 +8,16 @@ import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Objects;
 
 @Service
@@ -30,7 +33,7 @@ public class MarketPlaceService {
         validateFilter(safeFilter);
         Specification<ApiProjectEntity> spec = buildSpecification(safeFilter);
 
-        return apiProjectRepository.findAll(spec, pageable)
+        return apiProjectRepository.findAll(spec, resolveSort(pageable))
                 .map(this::mapToCardDto);
     }
 
@@ -100,4 +103,27 @@ public class MarketPlaceService {
 
         return lowestPrice;
     }
+
+    private static final Map<String, String> SORTABLE = Map.of(
+            "createdAt",   "createdAt",
+            "title",       "title",
+            "popularity",  "analytics.totalRequests",
+            "latency",     "analytics.averageLatencyMs",
+            "successRate", "analytics.successRate",
+            "updated",     "analytics.lastUpdatedAt"
+    );
+
+    private Pageable resolveSort(Pageable pageable) {
+        Sort sort = Sort.by(pageable.getSort().stream()
+                .filter(o -> SORTABLE.containsKey(o.getProperty()))
+                .map(o -> new Sort.Order(o.getDirection(), SORTABLE.get(o.getProperty()), Sort.NullHandling.NULLS_LAST))
+                .toList());
+
+        if (sort.isEmpty()) {
+            sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        }
+
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort.and(Sort.by("id")));
+    }
+
 }
