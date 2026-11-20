@@ -40,4 +40,5 @@ h2{font-size:clamp(2rem,4.4vw,3.4rem)}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+/* } */
 }

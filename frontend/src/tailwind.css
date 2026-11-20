@@ -1,0 +1,17 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) important;
+
+/* Reuse the team's existing variables instead of duplicating the palette */
+@theme inline {
+  --color-lapis: var(--lapis);
+  --color-sun: var(--sun);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-mint: var(--mint);
+
+  --font-slab: var(--slab);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}

@@ -25,7 +25,13 @@ public class AdminEntity {
     private UserEntity user;
 
     @Column(name = "clearance_level")
-    private Integer clearanceLevel;
+    @Enumerated(EnumType.STRING)
+    private AdminLevel adminLevel;
+
+    @Column(name="admin_status")
+    @Enumerated(EnumType.STRING)
+    private AdminStatus adminStatus;
+
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
