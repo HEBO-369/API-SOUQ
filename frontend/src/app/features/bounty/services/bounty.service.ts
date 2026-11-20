@@ -1,7 +1,16 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Bounty, BountyStatus } from '../models/bounty.model';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs';
+import {
+  Bounty,
+  BountyStatus,
+  BountyFormData,
+  BountyApiError,
+  BuyerBounty,
+  BountySubmissionFormData,
+  BountySubmissionResponse,
+} from '../models/bounty.model';
 
 // ENDPOINT: GET /api/bounties?status=<OPEN|IN_REVIEW|FULFILLED|CLOSED>  (status optional)
 const ENDPOINT = '/api/bounties';
@@ -16,5 +25,75 @@ export class BountyService {
     let params = new HttpParams();
     if (status) params = params.set('status', status);
     return this.http.get<Bounty[]>(ENDPOINT, { params });
+  }
+
+  // ENDPOINT: POST /api/bounties
+  createBounty(data: BountyFormData): Observable<BuyerBounty> {
+    return this.http.post<BuyerBounty>(ENDPOINT, data).pipe(
+      catchError((error) => throwError(() => this.toApiError(error))),
+    );
+  }
+
+  // ENDPOINT: GET /api/bounties/mine
+  getMyBounties(): Observable<BuyerBounty[]> {
+    return this.http.get<BuyerBounty[]>(`${ENDPOINT}/mine`).pipe(
+      catchError((error) => throwError(() => this.toApiError(error))),
+    );
+  }
+
+  // ENDPOINT: PUT /api/bounties/{id}
+  updateBounty(id: number, data: BountyFormData): Observable<BuyerBounty> {
+    return this.http.put<BuyerBounty>(`${ENDPOINT}/${id}`, data).pipe(
+      catchError((error) => throwError(() => this.toApiError(error))),
+    );
+  }
+
+  // ENDPOINT: DELETE /api/bounties/{id} or close endpoint decided by backend
+  deleteBounty(id: number): Observable<void> {
+    // TODO: replace with the backend delete endpoint once it is defined
+    void id;
+    return throwError(() => ({
+      status: 501,
+      message: 'Deleting bounties is not implemented by the backend yet.',
+    }));
+  }
+
+  // ENDPOINT: PUT /api/bounties/{id}/close or backend close endpoint
+  closeBounty(id: number): Observable<BuyerBounty> {
+    // TODO: replace with the backend close endpoint once it is defined
+    void id;
+    return throwError(() => ({
+      status: 501,
+      message: 'Closing bounties is not implemented by the backend yet.',
+    }));
+  }
+
+  // ENDPOINT: submit-solution endpoint not built yet
+  submitBountySolution(
+    bountyId: number,
+    data: BountySubmissionFormData,
+  ): Observable<BountySubmissionResponse> {
+    // TODO: replace with the submit-solution endpoint once it is defined
+    void bountyId;
+    void data;
+    return throwError(() => ({
+      status: 501,
+      message: 'Submitting solutions is not implemented by the backend yet.',
+    }));
+  }
+
+  private toApiError(error: unknown): BountyApiError {
+    const httpError = error as {
+      status?: number;
+      error?: {
+        message?: string;
+        fieldErrors?: BountyApiError['fieldErrors'];
+      };
+    };
+    return {
+      status: httpError.status,
+      message: httpError.error?.message || 'Could not complete the request.',
+      fieldErrors: httpError.error?.fieldErrors,
+    };
   }
 }

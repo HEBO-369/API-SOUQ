@@ -11,8 +11,17 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Bounty as BountyListing, BountyStatus } from '../../models/bounty.model';
+import { Auth } from '../../../../core/services/auth';
+import {
+  Bounty as BountyListing,
+  BountyStatus,
+  BuyerBounty,
+} from '../../models/bounty.model';
 import { BountyService } from '../../services/bounty.service';
+import { ModalShell } from '../../components/modal-shell/modal-shell';
+import { PostBountyForm } from '../../components/post-bounty-form/post-bounty-form';
+import { MyBounties } from '../../components/my-bounties/my-bounties';
+import { ApplyBounty } from '../../components/apply-bounty/apply-bounty';
 
 type BountyFilter = 'ALL' | 'OPEN' | 'IN_REVIEW' | 'FULFILLED';
 type BountySort = 'NEWEST' | 'REWARD';
@@ -20,7 +29,7 @@ type BountySort = 'NEWEST' | 'REWARD';
 @Component({
   selector: 'app-bounty',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, ModalShell, PostBountyForm, MyBounties, ApplyBounty],
   templateUrl: './bounty.html',
   styleUrl: './bounty.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,8 +37,14 @@ type BountySort = 'NEWEST' | 'REWARD';
 export class Bounty {
   private readonly service = inject(BountyService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly auth = inject(Auth);
   private cardToRestore: HTMLElement | null = null;
   private previousBodyOverflow = '';
+
+  readonly buyerModal = signal<'none' | 'form' | 'mine' | 'apply'>('none');
+  readonly formMode = signal<'create' | 'edit'>('create');
+  readonly editingBounty = signal<BuyerBounty | null>(null);
+  readonly applyingBounty = signal<BountyListing | null>(null);
 
   readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
   readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
@@ -85,6 +100,44 @@ export class Bounty {
 
   reload(): void {
     this.loadBounties();
+  }
+
+  openCreateForm(): void {
+    this.editingBounty.set(null);
+    this.formMode.set('create');
+    this.buyerModal.set('form');
+  }
+
+  openMyBounties(): void {
+    this.buyerModal.set('mine');
+  }
+
+  openEditForm(bounty: BuyerBounty): void {
+    this.editingBounty.set(bounty);
+    this.formMode.set('edit');
+    this.buyerModal.set('form');
+  }
+
+  closeBuyerModal(): void {
+    this.buyerModal.set('none');
+  }
+
+  onBountySaved(): void {
+    this.buyerModal.set('mine');
+  }
+
+  onBountyConflict(): void {
+    this.buyerModal.set('mine');
+  }
+
+  openApplyForm(bounty: BountyListing, event?: Event): void {
+    event?.stopPropagation();
+    if (this.selectedBounty()) {
+      this.selectedBounty.set(null);
+      document.body.style.overflow = this.previousBodyOverflow;
+    }
+    this.applyingBounty.set(bounty);
+    this.buyerModal.set('apply');
   }
 
   openDetails(bounty: BountyListing, event: Event): void {

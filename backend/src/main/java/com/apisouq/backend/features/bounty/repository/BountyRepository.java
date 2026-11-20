@@ -5,8 +5,12 @@ import com.apisouq.backend.features.bounty.enums.BountyStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface BountyRepository extends JpaRepository<BountyEntity, Integer> {
 
@@ -14,9 +18,12 @@ public interface BountyRepository extends JpaRepository<BountyEntity, Integer> {
             select b from BountyEntity b
             join fetch b.buyer buyer
             join fetch buyer.user
+            where b.status in :publicStatuses
             order by b.createdAt desc
             """)
-    List<BountyEntity> findAllWithBuyerOrderedByCreatedAt();
+    List<BountyEntity> findPublicWithBuyerOrderedByCreatedAt(
+            @Param("publicStatuses") Collection<BountyStatus> publicStatuses
+    );
 
     @Query("""
             select b from BountyEntity b
@@ -27,5 +34,27 @@ public interface BountyRepository extends JpaRepository<BountyEntity, Integer> {
             """)
     List<BountyEntity> findByStatusWithBuyerOrderedByCreatedAt(
             @Param("status") BountyStatus status
+    );
+
+    @Query("""
+            select b from BountyEntity b
+            join fetch b.buyer buyer
+            join fetch buyer.user
+            where buyer.userId = :buyerId
+            order by b.createdAt desc
+            """)
+    List<BountyEntity> findMineWithBuyerOrderedByCreatedAt(
+            @Param("buyerId") Integer buyerId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select b from BountyEntity b
+            join fetch b.buyer buyer
+            where b.id = :id and buyer.userId = :buyerId
+            """)
+    Optional<BountyEntity> findByIdAndBuyerIdForUpdate(
+            @Param("id") Integer id,
+            @Param("buyerId") Integer buyerId
     );
 }
