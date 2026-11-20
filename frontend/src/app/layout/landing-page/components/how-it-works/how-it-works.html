@@ -1,0 +1,24 @@
+<section class="ways" aria-label="How it works">
+  <div class="way buy">
+    <div class="in">
+      <h2>If you’re buying</h2>
+      <p class="sub">Stop rebuilding the same thing.</p>
+      <ol>
+        @for (s of buySteps; track s.title) {
+          <li><div><strong>{{ s.title }}</strong><span>{{ s.desc }}</span></div></li>
+        }
+      </ol>
+    </div>
+  </div>
+  <div class="way sell">
+    <div class="in">
+      <h2>If you’re selling</h2>
+      <p class="sub">Skip the cloud bill and the DevOps.</p>
+      <ol>
+        @for (s of sellSteps; track s.title) {
+          <li><div><strong>{{ s.title }}</strong><span>{{ s.desc }}</span></div></li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
