@@ -1,0 +1,15 @@
+
+export type AdminLevel = 'SUPER_ADMIN' | 'NORMAL_ADMIN';
+export type AdminStatus = 'ACTIVE' | 'NOT_ACTIVE';
+
+export interface Admin {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  authenticationProvider?: string;
+  adminLevel: AdminLevel;
+  adminStatus: AdminStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
