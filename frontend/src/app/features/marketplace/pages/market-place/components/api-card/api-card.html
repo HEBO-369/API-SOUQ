@@ -1,0 +1,56 @@
+<article class="card">
+  <div class="thumb">
+    @if (api().thumbnailUrl && !imageFailed()) {
+      <img [src]="api().thumbnailUrl" [alt]="api().title + ' thumbnail'" loading="lazy" (error)="imageFailed.set(true)">
+    } @else {
+      <div class="placeholder">{{ (api().title || '').trim().charAt(0).toUpperCase() || '?' }}</div>
+    }
+
+    @if ((api().hostingType || '').toUpperCase() === 'HOSTED') {
+      <span class="badge hosted" title="Reviewed by our team and run on our servers">
+        <svg viewBox="0 0 16 16">
+          <path d="M8 1.5 13.5 3.5v4c0 3.2-2.2 5.6-5.5 7-3.3-1.4-5.5-3.8-5.5-7v-4z" />
+          <path d="M5.5 8l1.8 1.8L10.5 6.5" />
+        </svg>
+        Hosted
+      </span>
+    } @else if ((api().hostingType || '').toUpperCase() === 'EXTERNAL') {
+      <span class="badge external" title="Runs on the seller's own servers">
+        <svg viewBox="0 0 16 16">
+          <path d="M9 2.5h4.5V7M13.5 2.5l-6 6M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" />
+        </svg>
+        External
+      </span>
+    }
+  </div>
+
+  <div class="body">
+    <h3>{{ api().title }}</h3>
+    <p class="desc">{{ api().description || 'No description provided.' }}</p>
+
+    @if (allTags().length) {
+      <ul class="tags">
+        @for (t of allTags().slice(0, 3); track t.kind + t.label) {
+          <li class="tag" [class.lang]="t.kind === 'lang'">{{ t.label }}</li>
+        }
+        @if (allTags().length > 3) {
+          <li class="tag more">+{{ allTags().length - 3 }}</li>
+        }
+      </ul>
+    }
+
+    <div class="foot">
+      <div class="price">
+        @if (api().startingPrice == null) {
+          <span class="muted">No plans yet</span>
+        } @else if (api().startingPrice === 0) {
+          <strong>Free</strong>
+        } @else {
+          <small>From</small>
+          <strong>{{ api().startingPrice | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+        }
+      </div>
+      <button type="button" class="view" (click)="viewDetails.emit(api())">View details</button>
+    </div>
+  </div>
+</article>
