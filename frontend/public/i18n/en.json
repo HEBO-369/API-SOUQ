@@ -1,5 +1,34 @@
 {
   "shell": {
     "hello" : "hello"
+  },
+  "login": {
+    "logIn": "Log in",
+    "Welcome": "Welcome back to API Hub.",
+    "AccCreated": "Account created. You can log in now.",
+    "email": "Email is required.",
+    "validE": "Enter a valid email address.",
+    "reqPassword": "Password is required. ",
+    "newH": "New here? ",
+    "createAcc": "Create an account"
+  },
+  "signUp": {
+    "singUp": "Sign up",
+    "CreateAcc": "Create you API Hub account.",
+    "UsernameReq": "Username is required.",
+    "UsernameRules": "Username must be between 3 and 50 characters.",
+    "Fname": "First name",
+    "Lname": "Last name",
+    "email": "Email",
+    "emailReq": "Email is required.",
+    "emailVlaid": "Enter a valid email address.",
+    "password": "Password",
+    "passReq": "Password is required.",
+    "passValid": "Password must be at least 8 characters.",
+    "confpass": "Confirm password",
+    "pleaseConf": "Please confirm your password.",
+    "passMatch":"Passwords do not match.",
+    "alreadyAcc": "Already have an account?",
+    "login": "Log in"
   }
 }

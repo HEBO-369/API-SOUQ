@@ -1,1 +1,55 @@
-<p>login works!</p>
+<section class="min-h-[70vh] flex items-center justify-center px-6 py-12 [&_input]:[font:inherit] [&_button]:[font:inherit]">
+  <div class="w-full max-w-md bg-white border-[3px] border-solid border-ink p-8 shadow-[6px_6px_0_var(--ink)]">
+    <h1 class="font-slab text-4xl text-lapis">{{lang.t("login.logIn")}}</h1>
+    <p class="mt-2 text-sm">{{lang.t("login.Welcome")}}</p>
+
+    @if (registered) {
+      <p class="mt-4 border-[3px] border-solid border-ink bg-mint/20 px-3 py-2 text-sm font-semibold">
+        {{lang.t("AccCreated")}}
+      </p>
+    }
+
+    @if (error()) {
+      <p role="alert" class="mt-4 border-[3px] border-solid border-ink bg-sun/30 px-3 py-2 text-sm font-semibold">
+        {{ error() }}
+      </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-5" novalidate>
+      <div>
+        <label for="email" class="block text-sm font-semibold mb-1">Email</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email"
+               [attr.aria-invalid]="showError('email')"
+               [class.border-ink]="!showError('email')" [class.border-red-700]="showError('email')"
+               class="w-full border-[3px] border-solid bg-white px-3 py-2" />
+        @if (showError('email')) {
+          <p class="mt-1 text-sm text-red-700">
+            @if (form.controls.email.hasError('required')) { {{lang.t("login.email")}} }
+            @else { {{lang.t("login.validE")}} }
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm font-semibold mb-1">Password</label>
+        <input id="password" type="password" formControlName="password" autocomplete="current-password"
+               [attr.aria-invalid]="showError('password')"
+               [class.border-ink]="!showError('password')" [class.border-red-700]="showError('password')"
+               class="w-full border-[3px] border-solid bg-white px-3 py-2" />
+        @if (showError('password')) {
+          <p class="mt-1 text-sm text-red-700">{{lang.t("login.reqPassword")}}</p>
+        }
+      </div>
+
+      <button type="submit" [disabled]="loading()"
+              class="w-full cursor-pointer border-[3px] border-solid border-ink bg-sun px-5 py-3 font-semibold transition hover:bg-lapis hover:text-sun disabled:opacity-60 disabled:cursor-not-allowed">
+        {{ loading() ? 'Logging in…' : 'Log in' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-sm">
+      {{lang.t("login.newH")}}
+      <a routerLink="/auth/sign-up" class="font-semibold underline decoration-sun decoration-2 underline-offset-4">{{lang.t("login.createAcc")}}</a>
+    </p>
+  </div>
+</section>
