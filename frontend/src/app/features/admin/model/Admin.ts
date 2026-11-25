@@ -5,6 +5,7 @@ export type AdminStatus = 'ACTIVE' | 'NOT_ACTIVE';
 export interface Admin {
   id: number;
   email: string;
+  username:string;
   firstName: string;
   lastName: string;
   authenticationProvider?: string;

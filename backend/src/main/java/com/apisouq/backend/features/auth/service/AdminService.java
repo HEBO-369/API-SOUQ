@@ -20,11 +20,11 @@ import java.util.Optional;
 
 @Service
 public class AdminService  {
-    @Value("${supper.admin.email}")
+    @Value("${super.admin.email}")
     String adminEmail;
-    @Value("${supper.admin.password}")
+    @Value("${super.admin.password}")
     String adminPassword;
-    @Value("${supper.admin.username}")
+    @Value("${super.admin.username}")
     String adminUsername;
 
     @Autowired
@@ -40,7 +40,7 @@ public class AdminService  {
             return;
         }
         UserEntity user1= UserEntityFactory.createUserEntity(adminEmail,
-                passwordEncoder.encode(adminPassword) ,adminUsername,Role.SUPER_ADMIN);
+                adminUsername,passwordEncoder.encode(adminPassword) ,Role.SUPER_ADMIN);
         user1.setAuthenticationProvider(AuthenticationProvider.LOCAL);
          AdminEntity admin1= AdminEntityFactory.createSuperAdmin(user1);
          userRepository.save(user1);
@@ -52,7 +52,11 @@ public class AdminService  {
     public List<AdminDTO>  retAllAdmins(){
 
         List<AdminEntity>admins=adminRepository.findAll();
+//      List<Ad>  adminRepository.findAll()
+        System.out.println("this mean it is working truely ");
+
         List<AdminDTO>result=new ArrayList<>();
+
         for(AdminEntity admin : admins){
             if (admin.getAdminLevel()==AdminLevel.SUPPER_ADMIN){
                 continue;
@@ -61,6 +65,7 @@ public class AdminService  {
 
             result.add(adminDTO);
         }
+
         return  result;
 
 
@@ -83,8 +88,12 @@ public AdminDTO createAdmin(AdminDTO admin){
       System.out.println("Email is used before can not create new admin with it ");
       return null;
   }
+    if(userRepository.findByUsername(admin.getEmail()).isPresent()){
+        System.out.println("Email is used before can not create new admin with it ");
+        return null;
+    }
   UserEntity userEntity =UserEntityFactory.createUserEntity(admin.getEmail(),
-          passwordEncoder.encode(admin.getPassword()),admin.getUsername(),Role.NORMAL_ADMIN );
+     admin.getUsername(),     passwordEncoder.encode(admin.getPassword()),Role.NORMAL_ADMIN );
   userEntity.setAuthenticationProvider(AuthenticationProvider.LOCAL);
   AdminEntity adminEntity=AdminEntityFactory.createNormalAdmin(userEntity);
     userRepository.save(userEntity);

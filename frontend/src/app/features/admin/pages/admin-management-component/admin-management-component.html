@@ -6,21 +6,28 @@
         {{ activeCount() }} active of {{ admins().length }} admins
       </p>
     </div>
-    <button class="btn" type="button" (click)="toggleForm()">
-      {{ showForm() ? 'Cancel' : '+ Add Admin' }}
-    </button>
+    <button class="btn" type="button" (click)="openForm()">+ Create New Admin</button>
   </header>
 
   @if (successMsg()) {
     <div class="alert success" role="status">{{ successMsg() }}</div>
   }
-  @if (errorMsg()) {
+ @if (errorMsg() && !showForm()) {
     <div class="alert error" role="alert">{{ errorMsg() }}</div>
   }
 
   @if (showForm()) {
-    <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <h3>New Admin</h3>
+  <div class="backdrop" (click)="closeForm()">
+<form class="card modal" [formGroup]="form" (ngSubmit)="submit()"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" novalidate>
+  <div class="modal-head">
+    <h3>New Admin</h3>
+    <button class="close" type="button" (click)="closeForm()" aria-label="Close">×</button>
+  </div>
+
+  @if (errorMsg()) {
+    <div class="alert error" role="alert">{{ errorMsg() }}</div>
+  }
 
       <div class="grid">
         <div class="field">
@@ -38,7 +45,14 @@
             <small class="err">Last name is required.</small>
           }
         </div>
+       <div class="field">
+  <label for="username">Username</label>
+  <input id="username" type="text" formControlName="username" />
 
+  @if (form.controls.username.touched && form.controls.username.invalid) {
+    <small class="err">Username is required.</small>
+  }
+</div>
         <div class="field">
           <label for="email">Email</label>
           <input id="email" type="email" formControlName="email" />
@@ -46,9 +60,10 @@
             <small class="err">Enter a valid email.</small>
           }
         </div>
+       
 
-        <div class="field">
-          <label for="password">Temporary password</label>
+        <div class="field full">
+          <label for="password"> password</label>
           <input id="password" type="password" formControlName="password" autocomplete="new-password" />
           @if (form.controls.password.touched && form.controls.password.invalid) {
             <small class="err">At least 8 characters.</small>
@@ -62,6 +77,7 @@
         </button>
       </div>
     </form>
+      </div>
   }
 
   <div class="card table-card">
@@ -76,6 +92,7 @@
             <tr>
               <th>Name</th>
               <th>Email</th>
+              <th>Username</th>
               <th>Level</th>
               <th>Status</th>
               <th>Created</th>
@@ -87,6 +104,7 @@
                 <tr [class.inactive]="a.adminStatus === 'NOT_ACTIVE'">
                     <td class="strong">{{ a.firstName }} {{ a.lastName }}</td>
                 <td>{{ a.email }}</td>
+                <td>{{ a.username }}</td>
                 <td>
             <span class="tag" [class.tag-super]="a.adminLevel === 'SUPER_ADMIN'">
   {{ a.adminLevel === 'SUPER_ADMIN' ? 'Super Admin' : 'Normal Admin' }}
