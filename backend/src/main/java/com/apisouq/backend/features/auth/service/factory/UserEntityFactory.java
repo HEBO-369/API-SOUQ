@@ -11,7 +11,7 @@ public class UserEntityFactory {
 
 
 
-    public  static UserEntity createUserEntity(String email, String username, String password, Role role){
+    public  static UserEntity createUserEntity(String email, String username, String password, Role role,String firstName,String lastName){
         return  UserEntity.builder()
                 .email(email)
                 .username(username)
@@ -19,8 +19,8 @@ public class UserEntityFactory {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .auth0UserId(null)
-                .firstName("admin")
-                .lastName("admin")
+                .firstName(firstName)
+                .lastName(lastName)
                 .role(role)
                 .build();
 

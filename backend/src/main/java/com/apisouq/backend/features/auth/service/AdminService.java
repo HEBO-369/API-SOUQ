@@ -40,7 +40,7 @@ public class AdminService  {
             return;
         }
         UserEntity user1= UserEntityFactory.createUserEntity(adminEmail,
-                adminUsername,passwordEncoder.encode(adminPassword) ,Role.SUPER_ADMIN);
+                adminUsername,passwordEncoder.encode(adminPassword) ,Role.SUPER_ADMIN,"admin","admin");
         user1.setAuthenticationProvider(AuthenticationProvider.LOCAL);
          AdminEntity admin1= AdminEntityFactory.createSuperAdmin(user1);
          userRepository.save(user1);
@@ -93,7 +93,7 @@ public AdminDTO createAdmin(AdminDTO admin){
         return null;
     }
   UserEntity userEntity =UserEntityFactory.createUserEntity(admin.getEmail(),
-     admin.getUsername(),     passwordEncoder.encode(admin.getPassword()),Role.NORMAL_ADMIN );
+     admin.getUsername(),     passwordEncoder.encode(admin.getPassword()),Role.NORMAL_ADMIN,admin.getFirstName(),admin.getLastName() );
   userEntity.setAuthenticationProvider(AuthenticationProvider.LOCAL);
   AdminEntity adminEntity=AdminEntityFactory.createNormalAdmin(userEntity);
     userRepository.save(userEntity);
