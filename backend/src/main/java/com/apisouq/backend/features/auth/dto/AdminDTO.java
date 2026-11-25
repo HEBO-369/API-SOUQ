@@ -41,7 +41,7 @@ public class AdminDTO {
     private AdminLevel adminLevel;
 
     private AdminStatus adminStatus;
-
+private  String username;
 
 
 
