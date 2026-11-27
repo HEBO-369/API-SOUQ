@@ -83,8 +83,8 @@ export const routes: Routes = [
         path: 'admin/users',
         canActivate: [roleGuard(['admin'])],
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'User Management' },
+          import('./features/admin/pages/admin-management-component/admin-management-component')
+            .then(m => m.AdminManagementComponent),
       },
       {
         path: 'profile',

@@ -79,8 +79,12 @@ public class MarketPlaceService {
                 .title(entity.getTitle())
                 .slug(entity.getSlug())
                 .description(entity.getDescription())
-                .hostingType(entity.getHostingType())
+                .hostingType("PLATFORM_HOSTED".equalsIgnoreCase(entity.getHostingType())
+                        ? "HOSTED" : entity.getHostingType())
+                .thumbnailUrl(entity.getThumbnailUrl())
                 .startingPrice(findLowestActivePlanPrice(entity))
+                .categories(entity.getCategories().stream().map(category -> category.getName()).toList())
+                .languages(entity.getLanguages().stream().map(language -> language.getName()).toList())
                 .build();
     }
 

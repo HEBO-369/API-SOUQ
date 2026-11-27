@@ -58,7 +58,7 @@ export class Auth {
 
   register(body:SignupRequest) {
     return this.http
-      .post<void>(`${this.base}/signup`, body);
+      .post<AuthResponse>(`${this.base}/signup`, body);
   }
 
   logout() {

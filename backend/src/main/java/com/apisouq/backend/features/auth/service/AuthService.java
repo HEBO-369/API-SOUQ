@@ -12,8 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.apisouq.backend.features.auth.dto.AuthResponse;
 import com.apisouq.backend.features.auth.dto.LoginRequest;
 import com.apisouq.backend.features.auth.dto.SignupRequest;
+import com.apisouq.backend.features.auth.entity.AdminStatus;
+import com.apisouq.backend.features.auth.entity.Role;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.auth.mapper.AuthMapper;
+import com.apisouq.backend.features.auth.repository.AdminRepository;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
 import com.apisouq.backend.features.buyer.entity.BuyerEntity;
 import com.apisouq.backend.features.buyer.repository.BuyerRepository;
@@ -28,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthService {
 
     private final UserEntityRepository userRepository;
+    private final AdminRepository adminRepository;
     private final BuyerRepository buyerRepository;
     private final SellerRepository sellerRepository;
     private final PasswordEncoder passwordEncoder;
@@ -67,6 +71,11 @@ public class AuthService {
 
         UserEntity user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+
+        if (user.getRole() == Role.ADMIN && adminRepository.findById(user.getId())
+                .filter(admin -> admin.getAdminStatus() == AdminStatus.ACTIVE).isEmpty()) {
+            throw new BadCredentialsException("Invalid email or password");
+        }
 
         if(user.getPassword() == null){
             throw new BadCredentialsException("this account uses Google sign-in");

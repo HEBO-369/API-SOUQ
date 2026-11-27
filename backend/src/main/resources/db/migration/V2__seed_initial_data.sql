@@ -237,7 +237,7 @@ INSERT INTO bounties (id, buyer_id, title, requirements, reward_amount, status) 
    300.00, 'OPEN'),
 (3, 6, 'PDF to Text API',
    'API that extracts text from PDF files up to 10MB, preserving paragraph order.',
-   400.00, 'COMPLETED');
+   400.00, 'FULFILLED');
 
 INSERT INTO bounty_submissions (bounty_id, seller_id, code_payload, status, submission_date) VALUES
 (1, 3, 'def summarize(text):\n    # transformer-based Arabic summarizer\n    return model.generate(text, max_length=120)', 'PENDING', NOW() - INTERVAL '3 days'),

@@ -112,6 +112,23 @@ class ApiProjectFilterTest {
                     .extracting(ApiProjectEntity::getId)
                     .containsExactly(CURRENCY_API_ID);
         }
+
+        @Test
+        void shouldMatchHostedFilterWithPlatformHostedProjects() {
+            ApiProjectEntity api = apiProjectRepository.findById(OCR_API_ID).orElseThrow();
+            api.setHostingType("PLATFORM_HOSTED");
+            apiProjectRepository.saveAndFlush(api);
+
+            List<ApiProjectEntity> results = apiProjectRepository.findAll(
+                    testSellerOnly()
+                            .and(ApiProjectSpecifications.isPublished())
+                            .and(ApiProjectSpecifications.hasHostingType("HOSTED"))
+            );
+
+            assertThat(results)
+                    .extracting(ApiProjectEntity::getId)
+                    .contains(OCR_API_ID);
+        }
     }
 
     @Nested

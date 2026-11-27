@@ -1,5 +1,5 @@
 
-export type AdminLevel = 'SUPER_ADMIN' | 'NORMAL_ADMIN';
+export type AdminLevel = 'SUPER_ADMIN' | 'NORMAL_ADMIN' | 'MODERATOR';
 export type AdminStatus = 'ACTIVE' | 'NOT_ACTIVE';
 
 export interface Admin {
