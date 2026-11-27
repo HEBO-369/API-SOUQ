@@ -12,6 +12,7 @@ public class MapperForAdminEntityAndAdminDTO {
         AdminDTO adminDto=new AdminDTO();
         adminDto.setId(admin.getUserId());
         adminDto.setEmail(user.getEmail());
+        adminDto.setUsername(user.getUsername());
         adminDto.setCreatedAt(user.getCreatedAt());
         adminDto.setUpdatedAt(user.getUpdatedAt());
         adminDto.setAuthenticationProvider(user.getAuthenticationProvider());
