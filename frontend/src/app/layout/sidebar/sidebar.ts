@@ -20,11 +20,12 @@ export class Sidebar {
   readonly sidebarItems = computed(() => {
     const user = this.auth.currentUser();
     if (!user) {
-      return null;
+      return [{ label: 'Marketplace', route: '/marketplace' }];
     }
 
     if (user.role === 'admin') {
       return [
+        { label: 'Marketplace', route: '/marketplace' },
         { label: 'Code Review', route: '/admin/code-review' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },
@@ -32,7 +33,7 @@ export class Sidebar {
       ];
     }
 
-    const items = [];
+    const items = [{ label: 'Marketplace', route: '/marketplace' }];
 
     if (user.hasBuyerProfile) {
       items.push(
@@ -47,10 +48,6 @@ export class Sidebar {
         { label: 'Upload/Publish API', route: '/publish' },
         { label: 'Bounty Board', route: '/bounties' },
       );
-    }
-
-    if (items.length === 0) {
-      return null;
     }
 
     return [

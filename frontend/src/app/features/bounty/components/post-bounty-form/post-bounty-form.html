@@ -56,7 +56,7 @@
     </div>
 
     <div class="field reward-field">
-      <label for="bounty-reward">Suggested reward (EGP)</label>
+      <label for="bounty-reward">Suggested reward (USD)</label>
       <div class="reward-input">
         <input
           id="bounty-reward"
@@ -71,7 +71,7 @@
           "
           [attr.aria-describedby]="rewardError() ? 'reward-error' : null"
         />
-        <span>EGP</span>
+        <span>USD</span>
       </div>
       @if ((form.controls.rewardAmount.touched || fieldErrors.rewardAmount) && rewardError()) {
         <small id="reward-error" class="field-error">{{ rewardError() }}</small>

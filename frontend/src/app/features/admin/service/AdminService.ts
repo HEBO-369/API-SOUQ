@@ -3,13 +3,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Admin } from '../model/Admin';
 import { CreateAdminRequest } from '../model/CreateAdminRequest';
+import { environment } from '../../../../enviroments/enviroment';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private http = inject(HttpClient);
 
-  // move this to environment.ts if you have one
-  private readonly baseUrl = 'http://localhost:8080';
+  private readonly baseUrl = environment.apiBaseUrl.replace(/\/api$/, '');
 
   getAllAdmins(): Observable<Admin[]> {
     return this.http.get<Admin[]>(`${this.baseUrl}/retAllAdmins`);

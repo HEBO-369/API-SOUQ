@@ -5,6 +5,7 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  OnDestroy,
   Output,
   ViewChild,
 } from '@angular/core';
@@ -16,7 +17,7 @@ import {
   templateUrl: './modal-shell.html',
   styleUrl: './modal-shell.css',
 })
-export class ModalShell implements AfterViewInit {
+export class ModalShell implements AfterViewInit, OnDestroy {
   @Input({ required: true }) title = '';
   @Input() showCloseButton = true;
   @Output() closed = new EventEmitter<void>();
@@ -41,6 +42,10 @@ export class ModalShell implements AfterViewInit {
         this.dialog?.nativeElement.querySelector<HTMLElement>('button, input, textarea, select')?.focus();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    document.body.style.overflow = this.previousOverflow;
   }
 
   close(): void {

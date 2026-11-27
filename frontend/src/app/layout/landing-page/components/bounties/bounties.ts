@@ -14,9 +14,10 @@ export class BountiesComponent implements OnInit {
   isLoading = true;
 
   readonly statusLabels: Record<BountyStatus, string> = {
-    open: 'Open',
-    in_review: 'In review',
-    completed: 'Completed',
+    OPEN: 'Open',
+    IN_REVIEW: 'In review',
+    FULFILLED: 'Fulfilled',
+    CLOSED: 'Closed',
   };
 
   bounties: Bounty[] = [];

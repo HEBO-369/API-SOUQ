@@ -14,7 +14,7 @@
             <p class="need"><a class="flyer-link" [routerLink]="['/bounties', b.id]">{{ b.title }}</a></p>
             <div class="reward">{{ b.rewardAmount | number }} USD<small>reward on approval</small></div>
             <div class="st">
-              <span [class.mid]="b.status === 'in_review'">{{ statusLabels[b.status] }}</span>
+              <span [class.mid]="b.status === 'IN_REVIEW'">{{ statusLabels[b.status] }}</span>
               {{ b.submissionsCount }} {{ b.submissionsCount === 1 ? 'submission' : 'submissions' }}
             </div>
           </article>
