@@ -1,5 +1,0 @@
-ALTER TABLE users
-    ADD COLUMN password VARCHAR(255),
-    ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER',
-    ADD COLUMN auth_provider VARCHAR(255),
-    ALTER COLUMN auth0_user_id DROP NOT NULL;

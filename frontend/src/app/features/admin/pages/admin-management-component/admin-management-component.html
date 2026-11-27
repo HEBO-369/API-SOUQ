@@ -89,7 +89,7 @@
                 <td>{{ a.email }}</td>
                 <td>
             <span class="tag" [class.tag-super]="a.adminLevel === 'SUPER_ADMIN'">
-  {{ a.adminLevel === 'SUPER_ADMIN' ? 'Super Admin' : 'Normal Admin' }}
+  {{ a.adminLevel === 'SUPER_ADMIN' ? 'Super Admin' : a.adminLevel === 'MODERATOR' ? 'Moderator' : 'Normal Admin' }}
               </span>
                 </td>
                 <td>

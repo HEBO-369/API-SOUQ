@@ -3,7 +3,7 @@ import { SubscriptionPlan } from './subscription-plan';
 import { ApiEndpoint } from './api-endpoint';
 
 export type HostingType = 'EXTERNAL' | 'HOSTED';
-export type ApiStatus = 'pending_review' | 'approved' | 'rejected' | 'published';
+export type ApiStatus = 'ACTIVE' | 'PENDING_REVIEW' | 'REJECTED' | 'PUBLISHED';
 
 export interface ApiMedia {
   id: number;

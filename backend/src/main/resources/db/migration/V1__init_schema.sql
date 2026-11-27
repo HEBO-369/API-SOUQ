@@ -4,7 +4,10 @@ CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     username VARCHAR(150) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
-    auth0_user_id VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255),
+    role VARCHAR(20) NOT NULL DEFAULT 'USER',
+    auth_provider VARCHAR(255),
+    auth0_user_id VARCHAR(255) UNIQUE,
     first_name VARCHAR(100),
     last_name VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -25,7 +28,8 @@ CREATE TABLE sellers (
 
 CREATE TABLE admins (
     user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    clearance_level INTEGER,
+    clearance_level VARCHAR(30),
+    admin_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -121,6 +125,11 @@ CREATE TABLE api_analytics (
     total_requests BIGINT DEFAULT 0,
     successful_requests BIGINT DEFAULT 0,
     failed_requests BIGINT DEFAULT 0,
+    success_rate NUMERIC(5, 4) GENERATED ALWAYS AS (
+        CASE WHEN total_requests > 0
+             THEN successful_requests::numeric / total_requests
+             ELSE 0 END
+    ) STORED,
     average_latency_ms DECIMAL(10, 2) DEFAULT 0.00,
     total_response_size_bytes BIGINT DEFAULT 0,
     last_updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -258,3 +267,6 @@ CREATE INDEX idx_subscriptions_api ON subscriptions(api_id);
 CREATE INDEX idx_api_keys_subscription ON api_keys(subscription_id);
 CREATE INDEX idx_request_logs_api_created ON api_request_logs(api_id, created_at);
 CREATE INDEX idx_request_logs_subscription ON api_request_logs(subscription_id);
+CREATE INDEX idx_bounties_buyer_created ON bounties(buyer_id, created_at DESC);
+CREATE INDEX idx_bounties_status_created ON bounties(status, created_at DESC);
+CREATE INDEX idx_bounty_submissions_bounty ON bounty_submissions(bounty_id);

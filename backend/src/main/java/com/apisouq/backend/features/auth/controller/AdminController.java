@@ -5,12 +5,14 @@ import com.apisouq.backend.features.auth.dto.AdminDTO;
 import com.apisouq.backend.features.auth.service.AdminService;
 import lombok.experimental.Delegate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
     @Autowired
     AdminService adminService;

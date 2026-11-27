@@ -40,6 +40,12 @@
         </div>
       </div>
 
+      <label for="registerAsSeller" class="flex items-center gap-2 text-sm">
+        <input id="registerAsSeller" type="checkbox" formControlName="registerAsSeller"
+               class="h-4 w-4 accent-lapis" />
+        <span>Also register as a Seller / API Provider</span>
+      </label>
+
       <div>
         <label for="email" class="block text-sm font-semibold mb-1">{{lang.t("signUp.email")}}</label>
         <input id="email" type="email" formControlName="email" autocomplete="email"

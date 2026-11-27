@@ -12,12 +12,15 @@ import com.apisouq.backend.features.profile.mapper.MapperFromUserEntityToUserDTO
 import jakarta.validation.constraints.Null;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AdminService  {
@@ -25,36 +28,40 @@ public class AdminService  {
     String adminEmail;
     @Value("${supper.admin.password}")
     String password;
+    @Value("${supper.admin.username}")
+    String adminUsername;
 
     @Autowired
     AdminRepository adminRepository;
     @Autowired
     UserEntityRepository userRepository;
-    public  void  createAdminAccount(){
-        Optional<AdminEntity> admin=adminRepository.findByAdminLevel(AdminLevel.SUPPER_ADMIN);
-        if(admin.isPresent()){
-            System.out.println("already exist one super admin");
-            return;
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public void createAdminAccount() {
+        String normalizedEmail = adminEmail.trim().toLowerCase();
+        UserEntity user = userRepository.findByEmail(normalizedEmail).orElseGet(UserEntity::new);
+        if (user.getId() == null) {
+            String username = userRepository.existsByUsername(adminUsername) ? normalizedEmail : adminUsername;
+            if (userRepository.existsByUsername(username)) {
+                throw new IllegalStateException("Configured admin username and email are already in use.");
+            }
+            user.setUsername(username);
+            user.setFirstName("admin");
+            user.setLastName("admin");
         }
-        //code need refactor where by make factories for those classes
-        UserEntity user1=new UserEntity();
-        AdminEntity admin1=new AdminEntity();
-        user1.setEmail(adminEmail);
-        user1.setPassword(password);
-        user1.setFirstName("admin");
-        user1.setLastName("admin");
-//        user1.setEmailVerified(true);
-        user1.setCreatedAt( LocalDateTime.now());
-        user1.setUpdatedAt(LocalDateTime.now());
-        user1.setAuthenticationProvider(AuthenticationProvider.LOCAL);
-//        user1.setAuth0UserId("1");
-        user1=userRepository.save(user1);
-//        System.out.println(user1.getId());
-        admin1.setUser(user1);
-        admin1.setAdminLevel(AdminLevel.SUPPER_ADMIN);
-        admin1.setCreatedAt(LocalDateTime.now());
-        admin1.setAdminStatus(AdminStatus.ACTIVE);
-        adminRepository.save(admin1);
+        user.setEmail(normalizedEmail);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setRole(Role.ADMIN);
+        user.setAuthenticationProvider(AuthenticationProvider.LOCAL);
+        user = userRepository.save(user);
+
+        AdminEntity admin = adminRepository.findById(user.getId()).orElseGet(AdminEntity::new);
+        admin.setUser(user);
+        admin.setAdminLevel(AdminLevel.SUPER_ADMIN);
+        admin.setAdminStatus(AdminStatus.ACTIVE);
+        adminRepository.save(admin);
     }
 
     public List<AdminDTO>  retAllAdmins(){
@@ -62,7 +69,7 @@ public class AdminService  {
         List<AdminEntity>admins=adminRepository.findAll();
         List<AdminDTO>result=new ArrayList<>();
         for(AdminEntity admin : admins){
-            if (admin.getAdminLevel()==AdminLevel.SUPPER_ADMIN){
+            if (admin.getAdminLevel()==AdminLevel.SUPER_ADMIN){
                 continue;
             }
            AdminDTO adminDTO= MapperForAdminEntityAndAdminDTO.fromEntityToDTO(admin);
@@ -88,8 +95,7 @@ public void deActiveAdmin(Integer adminId){
 
 public AdminDTO createAdmin(AdminDTO admin){
   if(userRepository.findByEmail(admin.getEmail()).isPresent()){
-      System.out.println("Email is used before can not create new admin with it ");
-      return null;
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
   }
 
 AdminEntity adminEntity=MapperForAdminEntityAndAdminDTO.fromDTOToEntity(admin);
@@ -98,8 +104,8 @@ userEntity.setCreatedAt(LocalDateTime.now());
 userEntity.setUpdatedAt(LocalDateTime.now());
 adminEntity.setCreatedAt(LocalDateTime.now());
 userRepository.save(userEntity);
-adminRepository.save(adminEntity);
-return  admin;
+AdminEntity savedAdmin = adminRepository.save(adminEntity);
+return MapperForAdminEntityAndAdminDTO.fromEntityToDTO(savedAdmin);
 }
 
 public void activeAdmin(Integer adminId){
