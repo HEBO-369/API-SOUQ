@@ -23,25 +23,6 @@ export class Sidebar {
       return null;
     }
 
-    if (user.role === 'buyer') {
-      return [
-        { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
-        { label: 'Submit Bounty', route: '/bounties/submit' },
-        { label: 'Support Tickets', route: '/support' },
-        { label: 'Edit Profile', route: '/profile' },
-      ];
-    }
-
-    if (user.role === 'seller') {
-      return [
-        { label: 'Developer Dashboard', route: '/seller/dashboard' },
-        { label: 'Upload/Publish API', route: '/publish' },
-        { label: 'Bounty Board', route: '/bounties' },
-        { label: 'Support Tickets', route: '/support' },
-        { label: 'Edit Profile', route: '/profile' },
-      ];
-    }
-
     if (user.role === 'admin') {
       return [
         { label: 'Code Review', route: '/admin/code-review' },
@@ -51,6 +32,31 @@ export class Sidebar {
       ];
     }
 
-    return null;
+    const items = [];
+
+    if (user.hasBuyerProfile) {
+      items.push(
+        { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
+        { label: 'Submit Bounty', route: '/bounties/submit' },
+      );
+    }
+
+    if (user.hasSellerProfile) {
+      items.push(
+        { label: 'Developer Dashboard', route: '/seller/dashboard' },
+        { label: 'Upload/Publish API', route: '/publish' },
+        { label: 'Bounty Board', route: '/bounties' },
+      );
+    }
+
+    if (items.length === 0) {
+      return null;
+    }
+
+    return [
+      ...items,
+      { label: 'Support Tickets', route: '/support' },
+      { label: 'Edit Profile', route: '/profile' },
+    ];
   });
 }

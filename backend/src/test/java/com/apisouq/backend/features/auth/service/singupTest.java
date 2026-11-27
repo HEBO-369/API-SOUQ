@@ -5,6 +5,10 @@ import com.apisouq.backend.features.auth.entity.Role;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.auth.mapper.AuthMapper;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
+import com.apisouq.backend.features.buyer.entity.BuyerEntity;
+import com.apisouq.backend.features.buyer.repository.BuyerRepository;
+import com.apisouq.backend.features.seller.entity.SellerEntity;
+import com.apisouq.backend.features.seller.repository.SellerRepository;
 import com.apisouq.backend.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -21,6 +27,12 @@ import static org.mockito.Mockito.*;
 public class singupTest {
     @Mock
     private UserEntityRepository userEntityRepository;
+
+    @Mock
+    private BuyerRepository buyerRepository;
+
+    @Mock
+    private SellerRepository sellerRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -67,7 +79,7 @@ public class singupTest {
         when(userEntityRepository.save(any(UserEntity.class))).thenReturn(userEntity);
         when(jwtService.generateToken(userEntity)).thenReturn("mocked-jwt-token");
         when(authMapper.toAuthResponse(userEntity,"mocked-jwt-token"))
-                .thenReturn(new AuthResponse("mocked-jwt-token","zuhair@example.com","USER"));
+                .thenReturn(new AuthResponse("mocked-jwt-token","zuhair@example.com","USER",false,false));
 
         AuthResponse response = authService.signup(signupRequest);
 
@@ -75,8 +87,35 @@ public class singupTest {
         assertEquals("mocked-jwt-token",response.getToken());
         assertEquals("zuhair@example.com",response.getEmail());
         assertEquals("USER",response.getRole());
+        assertTrue(response.isHasBuyerProfile());
+        assertFalse(response.isHasSellerProfile());
         verify(passwordEncoder).encode("password123");
         verify(userEntityRepository).save(any(UserEntity.class));
+        verify(buyerRepository).save(argThat(buyer -> buyer.getUser().equals(userEntity)));
+        verify(sellerRepository, never()).save(any(SellerEntity.class));
+    }
+
+    @Test
+    void signup_whenRegisteringAsSeller_createsBuyerAndSellerProfiles() {
+        signupRequest.setRegisterAsSeller(true);
+        when(userEntityRepository.existsByEmail("zuhair@example.com")).thenReturn(false);
+        when(userEntityRepository.existsByUsername("zuhair")).thenReturn(false);
+        when(passwordEncoder.encode("password123")).thenReturn("$2a$10$hashedPasswordValue");
+        when(authMapper.toEntity(signupRequest,"$2a$10$hashedPasswordValue")).thenReturn(userEntity);
+        when(userEntityRepository.save(any(UserEntity.class))).thenReturn(userEntity);
+        when(jwtService.generateToken(userEntity)).thenReturn("mocked-jwt-token");
+        when(authMapper.toAuthResponse(userEntity,"mocked-jwt-token"))
+                .thenReturn(new AuthResponse("mocked-jwt-token","zuhair@example.com","USER",false,false));
+
+        AuthResponse response = authService.signup(signupRequest);
+
+        assertTrue(response.isHasBuyerProfile());
+        assertTrue(response.isHasSellerProfile());
+        verify(buyerRepository).save(any(BuyerEntity.class));
+        verify(sellerRepository).save(argThat(seller ->
+                seller.getUser().equals(userEntity)
+                        && BigDecimal.ZERO.compareTo(seller.getTotalRevenue()) == 0
+        ));
     }
 
     @Test

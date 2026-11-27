@@ -29,12 +29,19 @@ export class Auth {
       return null;
     }
 
+    const hasBuyerProfile = session.hasBuyerProfile ?? session.role === 'USER';
+    const hasSellerProfile = session.hasSellerProfile ?? false;
+
     return {
       id: userId,
       username: session.email,
       firstName: '',
       lastName: '',
-      role: session.role === 'ADMIN' ? 'admin' : 'buyer',
+      role: session.role === 'ADMIN'
+        ? 'admin'
+        : hasSellerProfile && !hasBuyerProfile ? 'seller' : 'buyer',
+      hasBuyerProfile,
+      hasSellerProfile,
     };
   });
 
@@ -62,7 +69,12 @@ export class Auth {
 
   private save(res: AuthResponse) {
     const role = res.role.replace(/^ROLE_/, '') as Role;
-    const session: Session = { email: res.email, role };
+    const session: Session = {
+      email: res.email,
+      role,
+      hasBuyerProfile: res.hasBuyerProfile,
+      hasSellerProfile: res.hasSellerProfile,
+    };
     localStorage.setItem(TOKEN_KEY, res.token);
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     this._session.set(session);

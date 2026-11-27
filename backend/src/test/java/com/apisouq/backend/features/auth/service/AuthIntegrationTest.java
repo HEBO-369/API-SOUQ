@@ -1,6 +1,8 @@
 package com.apisouq.backend.features.auth.service;
 import com.apisouq.backend.features.auth.dto.LoginRequest;
 import com.apisouq.backend.features.auth.dto.SignupRequest;
+import com.apisouq.backend.features.buyer.repository.BuyerRepository;
+import com.apisouq.backend.features.seller.repository.SellerRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,12 @@ class AuthIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private BuyerRepository buyerRepository;
+
+    @Autowired
+    private SellerRepository sellerRepository;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
@@ -46,7 +54,17 @@ class AuthIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.email").value("integration@example.com"))
-                .andExpect(jsonPath("$.role").value("USER"));
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.hasBuyerProfile").value(true))
+                .andExpect(jsonPath("$.hasSellerProfile").value(false));
+
+        Integer buyerId = buyerRepository.findAll().stream()
+                .filter(buyer -> buyer.getUser().getEmail().equals("integration@example.com"))
+                .findFirst()
+                .orElseThrow()
+                .getUserId();
+        assertTrue(buyerRepository.existsById(buyerId));
+        assertFalse(sellerRepository.existsById(buyerId));
 
         // 2. Login with the newly created user
         LoginRequest login = new LoginRequest();
@@ -58,6 +76,8 @@ class AuthIntegrationTest {
                         .content(objectMapper.writeValueAsString(login)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.hasBuyerProfile").value(true))
+                .andExpect(jsonPath("$.hasSellerProfile").value(false))
                 .andReturn();
 
         JsonNode json = objectMapper.readTree(loginResult.getResponse().getContentAsString());
@@ -78,6 +98,34 @@ class AuthIntegrationTest {
 
         assertNotEquals(401, statusWithToken);
         assertNotEquals(403, statusWithToken);
+    }
+
+    @Test
+    void signup_withSellerRegistration_createsBothProfiles() throws Exception {
+        SignupRequest signup = new SignupRequest();
+        signup.setUsername("seller_user");
+        signup.setEmail("seller@example.com");
+        signup.setPassword("StrongPass123");
+        signup.setRegisterAsSeller(true);
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(signup)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.hasBuyerProfile").value(true))
+                .andExpect(jsonPath("$.hasSellerProfile").value(true));
+
+        Integer userId = sellerRepository.findAll().stream()
+                .filter(seller -> seller.getUser().getEmail().equals("seller@example.com"))
+                .findFirst()
+                .orElseThrow()
+                .getUserId();
+
+        assertNotNull(userId);
+        assertTrue(buyerRepository.existsById(userId));
+        assertEquals(0, sellerRepository.findById(userId).orElseThrow()
+                .getTotalRevenue().compareTo(java.math.BigDecimal.ZERO));
     }
 
     @Test

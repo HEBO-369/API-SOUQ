@@ -52,4 +52,6 @@ export const MOCK_CURRENT_USER: CurrentUser = {
   firstName: 'Mohamed',
   lastName: 'Ali',
   role: 'buyer',
+  hasBuyerProfile: true,
+  hasSellerProfile: false,
 };

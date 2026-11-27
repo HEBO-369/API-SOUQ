@@ -3,6 +3,7 @@ package com.apisouq.backend.security;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -46,6 +47,13 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(PUBLIC_URLS)
+                                .permitAll()
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/projects",
+                                        "/api/v1/projects/filters",
+                                        "/api/bounties"
+                                )
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated()

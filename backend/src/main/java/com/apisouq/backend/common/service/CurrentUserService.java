@@ -26,6 +26,7 @@ public class CurrentUserService {
         }
 
         UserEntity user = userRepository.findByAuth0UserId(authentication.getName())
+                .or(() -> userRepository.findByEmail(authentication.getName()))
                 .orElseThrow(ForbiddenException::new);
 
         return buyerRepository.findById(user.getId())
