@@ -5,7 +5,7 @@
 
 -- 1. Core Users & Subtypes
 INSERT INTO users (id, username, email, role, auth_provider, auth0_user_id, first_name, last_name) VALUES
-(1, 'admin_omar',    'admin@apimarket.test',        'ADMIN', 'EXTERNAL', 'auth0|seed_admin_001',  'Omar',    'Hassan'),
+(1, 'admin_omar',    'admin@apimarket.test',        'NORMAL_ADMIN', 'EXTERNAL', 'auth0|seed_admin_001',  'Omar',    'Hassan'),
 (2, 'ahmed_dev',     'ahmed.mostafa@example.com',   'USER',  'EXTERNAL', 'auth0|seed_seller_001', 'Ahmed',   'Mostafa'),
 (3, 'sara_dev',      'sara.khaled@example.com',     'USER',  'EXTERNAL', 'auth0|seed_seller_002', 'Sara',    'Khaled'),
 (4, 'youssef_dev',   'youssef.adel@example.com',    'USER',  'EXTERNAL', 'auth0|seed_seller_003', 'Youssef', 'Adel'),
@@ -15,7 +15,7 @@ INSERT INTO users (id, username, email, role, auth_provider, auth0_user_id, firs
 (8, 'hana_buyer',    'hana.tarek@example.com',      'USER',  'EXTERNAL', 'auth0|seed_buyer_004',  'Hana',    'Tarek'),
 (9, 'omar_buyer',    'omar.fathy@example.com',      'USER',  'EXTERNAL', 'auth0|seed_buyer_005',  'Omar',    'Fathy');
 
-INSERT INTO admins (user_id, clearance_level, admin_status) VALUES (1, 'SUPER_ADMIN', 'ACTIVE');
+INSERT INTO admins (user_id, clearance_level, admin_status) VALUES (1, 'NORMAL_ADMIN', 'ACTIVE');
 INSERT INTO sellers (user_id) VALUES (2), (3), (4);
 INSERT INTO buyers (user_id) VALUES (5), (6), (7), (8), (9);
 
@@ -30,7 +30,7 @@ INSERT INTO users (username, email, role, auth_provider, auth0_user_id, first_na
     ('nour_dev',     'nour.dev@example.com',     'USER',  'EXTERNAL', 'auth0|seed_seller_1', 'Nour',   'Ibrahim'),
     ('karim_dev',    'karim.dev@example.com',    'USER',  'EXTERNAL', 'auth0|seed_seller_2', 'Karim',  'Samir'),
     ('hana_dev',     'hana.dev@example.com',     'USER',  'EXTERNAL', 'auth0|seed_seller_3', 'Hana',   'Mostafa'),
-    ('admin_marina', 'marina.admin@example.com', 'ADMIN', 'EXTERNAL', 'auth0|seed_admin_1',  'Marina', 'Zakaria')
+    ('admin_marina', 'marina.admin@example.com', 'NORMAL_ADMIN', 'EXTERNAL', 'auth0|seed_admin_1',  'Marina', 'Zakaria')
 ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO buyers (user_id)

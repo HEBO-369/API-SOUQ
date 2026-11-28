@@ -46,6 +46,9 @@ public class AdminService  {
             System.out.println("already exist one super admin");
             return;
         }
+        System.out.println(adminEmail);
+        System.out.println(adminUsername);
+        System.out.println(adminPassword);
         UserEntity user1= UserEntityFactory.createUserEntity(adminEmail,
                 adminUsername,passwordEncoder.encode(adminPassword) ,Role.SUPER_ADMIN,"admin","admin");
         user1.setAuthenticationProvider(AuthenticationProvider.LOCAL);

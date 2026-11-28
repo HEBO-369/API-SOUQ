@@ -12,7 +12,7 @@ public class AdminEntityFactory {
     public static AdminEntity createSuperAdmin(UserEntity user){
         return AdminEntity.builder()
                 .user(user)
-                .adminLevel(AdminLevel.SUPPER_ADMIN)
+                .adminLevel(AdminLevel.SUPER_ADMIN)
                 .adminStatus(AdminStatus.ACTIVE)
                 .createdAt(LocalDateTime.now())
                 .build();
