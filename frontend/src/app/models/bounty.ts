@@ -1,4 +1,4 @@
-export type BountyStatus = 'open' | 'in_review' | 'completed';
+export type BountyStatus = 'OPEN' | 'IN_REVIEW' | 'FULFILLED' | 'CLOSED';
 
 export interface Bounty {
   id: number;

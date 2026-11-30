@@ -27,6 +27,7 @@ export class SignUp {
     email:['',[Validators.required, Validators.email]],
     firstName:[''],
     lastName:[''],
+    registerAsSeller:[false],
     password:['',[Validators.required, Validators.minLength(8)]],
     confirmPassword:['',[Validators.required]],
     },
@@ -68,6 +69,7 @@ export class SignUp {
       password:v.password,
       firstName:v.firstName|| undefined,
       lastName:v.lastName || undefined,
+      registerAsSeller:v.registerAsSeller,
     })
       .subscribe({
         next: () => this.router.navigate(['/auth/login'], { queryParams: { registered: 'true' } }),

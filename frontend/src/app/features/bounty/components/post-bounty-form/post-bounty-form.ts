@@ -143,7 +143,7 @@ export class PostBountyForm implements OnChanges {
       next: (bounty) => {
         this.isSending = false;
         if (this.mode === 'create') {
-          this.success = true;
+          this.viewMine.emit();
         } else {
           this.saved.emit(bounty);
         }

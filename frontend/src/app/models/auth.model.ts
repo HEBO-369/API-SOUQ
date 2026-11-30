@@ -12,15 +12,20 @@ export interface SignupRequest{
   password:string;
   firstName:string | undefined;
   lastName:string | undefined;
+  registerAsSeller:boolean;
 }
 
 export interface AuthResponse {
   token:string;
   email:string;
   role:Role;
+  hasBuyerProfile:boolean;
+  hasSellerProfile:boolean;
 }
 
 export interface Session{
   email:string;
   role:Role;
+  hasBuyerProfile?:boolean;
+  hasSellerProfile?:boolean;
 }

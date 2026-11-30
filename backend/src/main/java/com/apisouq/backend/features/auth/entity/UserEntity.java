@@ -54,7 +54,7 @@ public class UserEntity implements UserDetails {
 //     @Column(name="emailVerified")
 //     private Boolean emailVerified;
 //
-    @Column(name="authProvider")
+    @Column(name = "auth_provider")
     @Enumerated(EnumType.STRING)
     private AuthenticationProvider authenticationProvider;
     @CreationTimestamp

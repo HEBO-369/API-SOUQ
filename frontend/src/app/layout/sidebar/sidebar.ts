@@ -20,30 +20,12 @@ export class Sidebar {
   readonly sidebarItems = computed(() => {
     const user = this.auth.currentUser();
     if (!user) {
-      return null;
-    }
-
-    if (user.role === 'buyer') {
-      return [
-        { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
-        { label: 'Submit Bounty', route: '/bounties/submit' },
-        { label: 'Support Tickets', route: '/support' },
-        { label: 'Edit Profile', route: '/profile' },
-      ];
-    }
-
-    if (user.role === 'seller') {
-      return [
-        { label: 'Developer Dashboard', route: '/seller/dashboard' },
-        { label: 'Upload/Publish API', route: '/publish' },
-        { label: 'Bounty Board', route: '/bounties' },
-        { label: 'Support Tickets', route: '/support' },
-        { label: 'Edit Profile', route: '/profile' },
-      ];
+      return [{ label: 'Marketplace', route: '/marketplace' }];
     }
 
     if (user.role === 'admin') {
       return [
+        { label: 'Marketplace', route: '/marketplace' },
         { label: 'Code Review', route: '/admin/code-review' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },
@@ -51,6 +33,27 @@ export class Sidebar {
       ];
     }
 
-    return null;
+    const items = [{ label: 'Marketplace', route: '/marketplace' }];
+
+    if (user.hasBuyerProfile) {
+      items.push(
+        { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
+        { label: 'Submit Bounty', route: '/bounties/submit' },
+      );
+    }
+
+    if (user.hasSellerProfile) {
+      items.push(
+        { label: 'Developer Dashboard', route: '/seller/dashboard' },
+        { label: 'Upload/Publish API', route: '/publish' },
+        { label: 'Bounty Board', route: '/bounties' },
+      );
+    }
+
+    return [
+      ...items,
+      { label: 'Support Tickets', route: '/support' },
+      { label: 'Edit Profile', route: '/profile' },
+    ];
   });
 }

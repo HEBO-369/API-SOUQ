@@ -5,6 +5,8 @@ import com.apisouq.backend.features.auth.entity.Role;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.auth.mapper.AuthMapper;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
+import com.apisouq.backend.features.buyer.repository.BuyerRepository;
+import com.apisouq.backend.features.seller.repository.SellerRepository;
 import com.apisouq.backend.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,12 @@ public class SingInTest {
 
     @Mock
     private UserEntityRepository userEntityRepository;
+
+    @Mock
+    private BuyerRepository buyerRepository;
+
+    @Mock
+    private SellerRepository sellerRepository;
 
     @Mock
     private JwtService jwtService;
@@ -64,7 +72,7 @@ public class SingInTest {
         when(userEntityRepository.findByEmail("zuhair@example.com")).thenReturn(Optional.of(userEntity));
         when(jwtService.generateToken(userEntity)).thenReturn("valid-login-jwt");
         when(authMapper.toAuthResponse(userEntity, "valid-login-jwt"))
-                .thenReturn(new AuthResponse("valid-login-jwt", "zuhair@example.com", "USER"));
+                .thenReturn(new AuthResponse("valid-login-jwt", "zuhair@example.com", "USER", false, false));
 
         AuthResponse response = authService.login(loginRequest);
 

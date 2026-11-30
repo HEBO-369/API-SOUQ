@@ -6,4 +6,6 @@ export interface CurrentUser {
   firstName: string;
   lastName: string;
   role: UserRole;
+  hasBuyerProfile: boolean;
+  hasSellerProfile: boolean;
 }

@@ -57,6 +57,21 @@ class ApiProjectSearchTest {
         }
 
         @Test
+        void shouldIncludeActiveApis() {
+            ApiProjectEntity api = apiProjectRepository.findById(OCR_API_ID).orElseThrow();
+            api.setStatus("ACTIVE");
+            apiProjectRepository.saveAndFlush(api);
+
+            List<ApiProjectEntity> results = apiProjectRepository.findAll(
+                    testSellerOnly().and(ApiProjectSpecifications.isPublished())
+            );
+
+            assertThat(results)
+                    .extracting(ApiProjectEntity::getId)
+                    .contains(OCR_API_ID);
+        }
+
+        @Test
         void shouldReturnEmptyListWhenSearchingNonExistentKeyword() {
             Specification<ApiProjectEntity> spec = testSellerOnly()
                     .and(ApiProjectSpecifications.isPublished())

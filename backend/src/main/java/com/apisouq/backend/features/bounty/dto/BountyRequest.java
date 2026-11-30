@@ -18,8 +18,8 @@ public record BountyRequest(
         @Size(min = 20, max = 5000, message = "Requirements must be between 20 and 5000 characters")
         String requirements,
 
-        @DecimalMin(value = "1", message = "Reward amount must be at least 1 EGP")
-        @DecimalMax(value = "1000000", message = "Reward amount must not exceed 1,000,000 EGP")
+        @DecimalMin(value = "1", message = "Reward amount must be at least 1 USD")
+        @DecimalMax(value = "1000000", message = "Reward amount must not exceed 1,000,000 USD")
         @Digits(integer = 7, fraction = 2, message = "Reward amount must have at most 2 decimal places")
         @NotNull(message = "Reward amount is required")
         BigDecimal rewardAmount

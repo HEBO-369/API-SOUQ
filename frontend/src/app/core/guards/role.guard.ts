@@ -13,7 +13,17 @@ export function roleGuard(allowedRoles: UserRole[]): CanActivateFn {
       return router.createUrlTree(['/auth/login']);
     }
 
-    return allowedRoles.includes(user.role)
+    const hasAllowedProfile = allowedRoles.some(role => {
+      if (role === 'buyer') {
+        return user.hasBuyerProfile;
+      }
+      if (role === 'seller') {
+        return user.hasSellerProfile;
+      }
+      return user.role === role;
+    });
+
+    return hasAllowedProfile
       ? true
       : router.createUrlTree(['/forbidden']);
   };

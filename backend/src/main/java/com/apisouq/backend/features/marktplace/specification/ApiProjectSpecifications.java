@@ -17,7 +17,7 @@ public final class ApiProjectSpecifications {
     private ApiProjectSpecifications() {}
 
     public static Specification<ApiProjectEntity> isPublished() {
-        return (root, query, cb) -> cb.equal(root.get("status"), "published");
+        return (root, query, cb) -> cb.upper(root.get("status")).in("PUBLISHED", "ACTIVE");
     }
 
     public static Specification<ApiProjectEntity> hasKeyword(String keyword) {
@@ -50,7 +50,11 @@ public final class ApiProjectSpecifications {
             if (hostingType == null || hostingType.isBlank()) {
                 return cb.conjunction();
             }
-            return cb.equal(cb.upper(root.get("hostingType")), hostingType.trim().toUpperCase());
+            String normalizedType = hostingType.trim().toUpperCase();
+            if (normalizedType.equals("HOSTED")) {
+                return cb.upper(root.get("hostingType")).in("HOSTED", "PLATFORM_HOSTED");
+            }
+            return cb.equal(cb.upper(root.get("hostingType")), normalizedType);
         };
     }
 
