@@ -1,13 +1,12 @@
 package com.apisouq.backend.features.auth.service;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-@Component
-Service.createAdminAccount();
+import lombok.RequiredArgsConstructor;
 
+@Component
 @RequiredArgsConstructor
 public class CreateSuperAdminAccount implements ApplicationRunner {
     private final AdminService adminService;
