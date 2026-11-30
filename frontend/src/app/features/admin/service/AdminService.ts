@@ -7,8 +7,8 @@ import { environment } from '../../../../enviroments/enviroment';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
- private readonly baseUrl = environment.apiBaseUrl;
-   constructor(private http: HttpClient) {}
+  private readonly baseUrl = environment.apiBaseUrl;
+  constructor(private http: HttpClient) {}
 
   getAllAdmins(): Observable<Admin[]> {
     return this.http.get<Admin[]>(`${this.baseUrl}/retAllAdmins`);
@@ -23,7 +23,7 @@ export class AdminService {
     return this.http.delete<void>(`${this.baseUrl}/deActiveAdmin`, { params });
   }
   activateAdmin(id: number): Observable<void> {
-  const params = new HttpParams().set('id', id);
-  return this.http.put<void>(`${this.baseUrl}/activeAdmin`, null, { params });
-}
+    const params = new HttpParams().set('id', id);
+    return this.http.put<void>(`${this.baseUrl}/activeAdmin`, null, { params });
+  }
 }
