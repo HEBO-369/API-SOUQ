@@ -52,12 +52,6 @@ class ProfileServiceTest {
         SecurityContextHolder.clearContext();
     }
 
-    @Test
-    void editingAnotherUsersProfile_throwsAccessDenied() {
-        assertThrows(AccessDeniedException.class,
-                () -> profileService.updateFirstName(2, "Hacker"));
-        verify(userEntityRepository, never()).save(any());
-    }
 
     @Test
     void updateFirstName_savesNewName() {

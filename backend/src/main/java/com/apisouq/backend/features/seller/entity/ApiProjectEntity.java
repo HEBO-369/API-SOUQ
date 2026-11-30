@@ -1,3 +1,4 @@
+//not add list of endpoints here >>>
 package com.apisouq.backend.features.seller.entity;
 
 import jakarta.persistence.*;
@@ -37,8 +38,11 @@ public class ApiProjectEntity {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String shortDescription;
+
     @Column(name = "hosting_type", length = 50)
-    private String hostingType;  //later must use Enum     EXTERNAL , HOSTED
+    private HostingType hostingType;  //later must use Enum     EXTERNAL , HOSTED
 
     @Column(name = "external_base_url", length = 500)
     private String externalBaseUrl;
@@ -54,7 +58,7 @@ public class ApiProjectEntity {
     private BigDecimal totalRevenue = BigDecimal.ZERO;
 
     @Column(name = "status", length = 50)
-    private String status;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
+    private ApiProjectStatus status;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
 
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;
@@ -67,6 +71,8 @@ public class ApiProjectEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name="published_at")
+    private LocalDateTime publishedAT;
     @OneToOne(mappedBy = "apiProject", fetch = FetchType.LAZY)
     private ApiAnalyticsEntity analytics;
 
