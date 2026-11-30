@@ -1,15 +1,9 @@
 package com.apisouq.backend.features.auth.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.apisouq.backend.features.auth.dto.AdminDTO;
-import com.apisouq.backend.features.auth.entity.*;
-import com.apisouq.backend.features.auth.mapper.MapperForAdminEntityAndAdminDTO;
-import com.apisouq.backend.features.auth.mapper.MapperFromUserEntityToDTO;
-import com.apisouq.backend.features.auth.repository.AdminRepository;
-import com.apisouq.backend.features.auth.repository.UserEntityRepository;
-import com.apisouq.backend.features.profile.dto.User;
-import com.apisouq.backend.features.profile.mapper.MapperFromUserEntityToUserDTO;
-import jakarta.validation.constraints.Null;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -18,12 +12,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import com.apisouq.backend.features.auth.dto.AdminDTO;
+import com.apisouq.backend.features.auth.entity.AdminEntity;
+import com.apisouq.backend.features.auth.entity.AdminLevel;
+import com.apisouq.backend.features.auth.entity.AdminStatus;
+import com.apisouq.backend.features.auth.entity.AuthenticationProvider;
+import com.apisouq.backend.features.auth.entity.Role;
+import com.apisouq.backend.features.auth.entity.UserEntity;
+import com.apisouq.backend.features.auth.mapper.MapperForAdminEntityAndAdminDTO;
+import com.apisouq.backend.features.auth.repository.AdminRepository;
+import com.apisouq.backend.features.auth.repository.UserEntityRepository;
 
 @Service
-public class AdminService  {
+public class AdminService {
     @Value("${supper.admin.email}")
     String adminEmail;
     @Value("${supper.admin.password}")
@@ -64,58 +65,63 @@ public class AdminService  {
         adminRepository.save(admin);
     }
 
-    public List<AdminDTO>  retAllAdmins(){
-
-        List<AdminEntity>admins=adminRepository.findAll();
-        List<AdminDTO>result=new ArrayList<>();
-        for(AdminEntity admin : admins){
-            if (admin.getAdminLevel()==AdminLevel.SUPER_ADMIN){
+    public List<AdminDTO> retAllAdmins() {
+        List<AdminEntity> admins = adminRepository.findAll();
+        List<AdminDTO> result = new ArrayList<>();
+        for (AdminEntity admin : admins) {
+            if (admin.getAdminLevel() == AdminLevel.SUPER_ADMIN) {
                 continue;
             }
-           AdminDTO adminDTO= MapperForAdminEntityAndAdminDTO.fromEntityToDTO(admin);
-
+            AdminDTO adminDTO = MapperForAdminEntityAndAdminDTO.fromEntityToDTO(admin);
             result.add(adminDTO);
         }
-        return  result;
-
-
-
+        return result;
     }
 
-public void deActiveAdmin(Integer adminId){
-        AdminEntity adminEntity=adminRepository.findById(adminId).orElseThrow(
-                ()->new RuntimeException("not admin with this id: "+adminId));
+    @Transactional
+    public void deActiveAdmin(Integer adminId) {
+        AdminEntity adminEntity = adminRepository.findById(adminId).orElseThrow(
+                () -> new RuntimeException("not admin with this id: " + adminId));
         adminEntity.setAdminStatus(AdminStatus.NOT_ACTIVE);
-        UserEntity user=adminEntity.getUser();
+        UserEntity user = adminEntity.getUser();
         user.setUpdatedAt(LocalDateTime.now());
         userRepository.save(user);
         adminRepository.save(adminEntity);
+    }
 
-}
+    @Transactional
+    public AdminDTO createAdmin(AdminDTO admin) {
+        String normalizedEmail = admin.getEmail().trim().toLowerCase();
+        String normalizedUsername = admin.getUsername().trim();
 
-public AdminDTO createAdmin(AdminDTO admin){
-  if(userRepository.findByEmail(admin.getEmail()).isPresent()){
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
-  }
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
+        }
+        if (userRepository.existsByUsername(normalizedUsername)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this username already exists.");
+        }
 
-AdminEntity adminEntity=MapperForAdminEntityAndAdminDTO.fromDTOToEntity(admin);
-UserEntity userEntity=adminEntity.getUser();
-userEntity.setCreatedAt(LocalDateTime.now());
-userEntity.setUpdatedAt(LocalDateTime.now());
-adminEntity.setCreatedAt(LocalDateTime.now());
-userRepository.save(userEntity);
-AdminEntity savedAdmin = adminRepository.save(adminEntity);
-return MapperForAdminEntityAndAdminDTO.fromEntityToDTO(savedAdmin);
-}
+        admin.setEmail(normalizedEmail);
+        admin.setUsername(normalizedUsername);
 
-public void activeAdmin(Integer adminId){
-    AdminEntity adminEntity=adminRepository.findById(adminId).orElseThrow(
-            ()->new RuntimeException("not admin with this id: "+adminId));
-    adminEntity.setAdminStatus(AdminStatus.ACTIVE);
-    UserEntity user=adminEntity.getUser();
-    user.setUpdatedAt(LocalDateTime.now());
-    userRepository.save(user);
-    adminRepository.save(adminEntity);
-}
+        AdminEntity adminEntity = MapperForAdminEntityAndAdminDTO.fromDTOToEntity(admin);
+        UserEntity userEntity = adminEntity.getUser();
+        userEntity.setCreatedAt(LocalDateTime.now());
+        userEntity.setUpdatedAt(LocalDateTime.now());
+        adminEntity.setCreatedAt(LocalDateTime.now());
+        userRepository.save(userEntity);
+        AdminEntity savedAdmin = adminRepository.save(adminEntity);
+        return MapperForAdminEntityAndAdminDTO.fromEntityToDTO(savedAdmin);
+    }
 
+    @Transactional
+    public void activeAdmin(Integer adminId) {
+        AdminEntity adminEntity = adminRepository.findById(adminId).orElseThrow(
+                () -> new RuntimeException("not admin with this id: " + adminId));
+        adminEntity.setAdminStatus(AdminStatus.ACTIVE);
+        UserEntity user = adminEntity.getUser();
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
+        adminRepository.save(adminEntity);
+    }
 }
