@@ -54,6 +54,16 @@ public class CurrentUserService {
                 .orElseThrow(() -> new AccessDeniedException("Seller profile was not found."));
     }
 
+    public SellerEntity getCurrentSeller(){
+        //.map(s->s.get)
+        //map(sellerEn::getUser)
+        return  sellerRepository.
+                findById(getCurrentUserId())
+                .orElseThrow(()->new RuntimeException("not found seller"));
+
+    }
+
+
     public Integer getCurrentAdminId() {
         return adminRepository.findById(getCurrentUserId())
                 .map(AdminEntity::getUserId)

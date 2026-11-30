@@ -38,7 +38,7 @@ public class ApiProjectEntity {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @Column(name = "description", columnDefinition = "TEXT")
+    @Column(name = "short_description", columnDefinition = "TEXT")
     private String shortDescription;
 
     @Column(name = "hosting_type", length = 50)
