@@ -6,6 +6,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 @Component
+Service.createAdminAccount();
+
 @RequiredArgsConstructor
 public class CreateSuperAdminAccount implements ApplicationRunner {
     private final AdminService adminService;

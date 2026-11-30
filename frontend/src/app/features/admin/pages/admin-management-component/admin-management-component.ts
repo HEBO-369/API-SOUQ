@@ -1,11 +1,10 @@
 
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed ,HostListener} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Admin } from '../../model/Admin';
 import { CreateAdminRequest } from '../../model/CreateAdminRequest';
 import { AdminService } from '../../service/AdminService';
-
 @Component({
   selector: 'app-admin-management',
   standalone: true,
@@ -32,6 +31,8 @@ export class AdminManagementComponent implements OnInit {
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
     lastName: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email]],
+    username: ['', [Validators.required, Validators.maxLength(100)]],
+
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
@@ -54,11 +55,22 @@ export class AdminManagementComponent implements OnInit {
     });
   }
 
-  toggleForm(): void {
-    this.showForm.update((v) => !v);
-    this.form.reset();
-    this.errorMsg.set('');
-  }
+openForm(): void {
+  this.form.reset();
+  this.errorMsg.set('');
+  this.showForm.set(true);
+}
+
+closeForm(): void {
+  this.showForm.set(false);
+  this.form.reset();
+  this.errorMsg.set('');
+}
+
+@HostListener('document:keydown.escape')
+onEscape(): void {
+  if (this.showForm()) this.closeForm();
+}
 
   submit(): void {
     if (this.form.invalid) {
@@ -86,7 +98,7 @@ export class AdminManagementComponent implements OnInit {
         this.saving.set(false);
         this.errorMsg.set(
           err.status === 409
-            ? 'An account with this email already exists.'
+            ? 'An account with this email and username  already exists.'
             : 'Could not create admin. Please try again.'
         );
       },
