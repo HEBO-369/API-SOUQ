@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +25,8 @@ const emptyFilter = (): ApiFilter => ({
 })
 export class MarketplaceList implements OnInit {
   private readonly api = inject(MarketplaceApi);
+
+  private readonly router = inject(Router);
 
   readonly pageSize = PAGE_SIZE;
   readonly skeletons = Array(PAGE_SIZE).fill(0);
@@ -142,7 +145,8 @@ loadOptions(): void {
     window.scrollTo(0, 0);
   }
 
-  onViewDetails(_api: ApiCardDto): void {
-    // TODO: navigate to the details page once it exists
+  onViewDetails(api: ApiCardDto): void {
+    const target = api.slug || String(api.id);
+    this.router.navigate(['/marketplace', target]);
   }
 }
