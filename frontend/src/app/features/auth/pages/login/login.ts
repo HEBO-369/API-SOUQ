@@ -2,6 +2,7 @@ import {Component, ElementRef, inject, signal} from '@angular/core';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Auth} from '../../../../core/services/auth';
+import {AuthService} from '@auth0/auth0-angular';
 import {HttpErrorResponse} from '@angular/common/http';
 import {getErrorMessage} from '../../../../core/utils/http-error';
 import {LanguageService} from '../../../../core/services/language.service';
@@ -18,6 +19,7 @@ export class Login {
 
   private fb = inject(FormBuilder);
   private auth = inject(Auth);
+  private auth0 = inject(AuthService);
   private router = inject(Router);
   lang = inject(LanguageService);
   private host = inject(ElementRef<HTMLElement>)
@@ -38,6 +40,16 @@ export class Login {
     const c = this.form.controls[name];
     return c.invalid && (c.touched || this.submitted());
   }
+
+  signInWithGmail() {
+    this.auth0.loginWithRedirect({
+      appState: { target: '/marketplace' },
+      authorizationParams: {
+        connection: 'google-oauth2',
+      },
+    });
+  }
+
   submit(){
     this.submitted.set(true);
     if(this.form.invalid){

@@ -1,8 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs';
+import { Router } from '@angular/router';
+import { AuthService as Auth0Service } from '@auth0/auth0-angular';
+import { filter, switchMap, take, tap } from 'rxjs';
 import { environment } from '../../../enviroments/enviroment';
-import {AuthResponse, LoginRequest, Role, Session, SignupRequest} from '../../models/auth.model';
+import { AuthResponse, LoginRequest, Role, Session, SignupRequest } from '../../models/auth.model';
 import { CurrentUser } from '../../models/user';
 
 const TOKEN_KEY = 'apihub_token';
@@ -13,6 +15,8 @@ const SESSION_KEY = 'apihub_session';
 })
 export class Auth {
   private http = inject(HttpClient);
+  private auth0 = inject(Auth0Service);
+  private router = inject(Router);
   private base = `${environment.apiBaseUrl}/auth`;
 
   private _session = signal<Session | null>(this.readSession());
@@ -45,18 +49,38 @@ export class Auth {
     };
   });
 
+  constructor() {
+    this.syncAuth0Session();
+  }
+
+  private syncAuth0Session() {
+    this.auth0.isAuthenticated$
+      .pipe(
+        filter(isAuth => isAuth && !this.isLoggedIn()),
+        take(1),
+        switchMap(() => this.auth0.getAccessTokenSilently()),
+        switchMap(accessToken =>
+          this.http.post<AuthResponse>(`${this.base}/auth0`, { accessToken })
+        ),
+        tap(res => this.save(res))
+      )
+      .subscribe({
+        next: () => this.router.navigate(['/marketplace']),
+        error: err => console.error('Auth0 session sync failed', err),
+      });
+  }
 
   get token(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }
 
-  login(body:LoginRequest) {
+  login(body: LoginRequest) {
     return this.http
       .post<AuthResponse>(`${this.base}/login`, body)
       .pipe(tap(res => this.save(res)));
   }
 
-  register(body:SignupRequest) {
+  register(body: SignupRequest) {
     return this.http
       .post<AuthResponse>(`${this.base}/signup`, body);
   }
@@ -65,6 +89,14 @@ export class Auth {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(SESSION_KEY);
     this._session.set(null);
+
+    this.auth0.isAuthenticated$.pipe(take(1)).subscribe(isAuth0 => {
+      if (isAuth0) {
+        this.auth0.logout({
+          logoutParams: { returnTo: window.location.origin },
+        });
+      }
+    });
   }
 
   private save(res: AuthResponse) {
@@ -107,6 +139,6 @@ export class Auth {
   }
 
   get userId(): number | null {
-  return this.readUserId();
-}
+    return this.readUserId();
+  }
 }

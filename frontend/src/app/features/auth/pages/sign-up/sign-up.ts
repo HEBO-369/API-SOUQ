@@ -2,6 +2,7 @@ import {Component, ElementRef, inject, signal} from '@angular/core';
 import {AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {Auth} from '../../../../core/services/auth';
+import {AuthService} from '@auth0/auth0-angular';
 import {HttpErrorResponse} from '@angular/common/http';
 import {getErrorMessage} from '../../../../core/utils/http-error';
 import {LanguageService} from '../../../../core/services/language.service';
@@ -20,6 +21,7 @@ function passwordMatch(group:AbstractControl):ValidationErrors|null{
 export class SignUp {
   private fb = inject(FormBuilder);
   private auth = inject(Auth);
+  private auth0 = inject(AuthService);
   private router = inject(Router);
   lang = inject(LanguageService);
   form = this.fb.nonNullable.group({
@@ -48,6 +50,15 @@ export class SignUp {
   showMismatch() {
     const c = this.form.controls.confirmPassword;
     return this.form.hasError('mismatch') && (c.touched || this.submitted());
+  }
+
+  signUpWithGmail() {
+    this.auth0.loginWithRedirect({
+      appState: { target: '/marketplace' },
+      authorizationParams: {
+        connection: 'google-oauth2',
+      },
+    });
   }
 
   submit(){
