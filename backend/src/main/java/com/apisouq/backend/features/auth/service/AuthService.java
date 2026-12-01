@@ -38,6 +38,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final AuthMapper authMapper;
+    private final Auth0TokenService auth0TokenService;
 
     @Transactional
     public AuthResponse signup(SignupRequest request){
@@ -97,5 +98,23 @@ public class AuthService {
         response.setHasBuyerProfile(hasBuyerProfile);
         response.setHasSellerProfile(hasSellerProfile);
         return response;
+    }
+
+    @Transactional
+    public AuthResponse loginWithAuth0(String rawAuth0Token) {
+        UserEntity user = auth0TokenService.authenticateAndResolveUser(rawAuth0Token);
+
+        if (user.getRole() == Role.ADMIN && adminRepository.findById(user.getId())
+                .filter(admin -> admin.getAdminStatus() == AdminStatus.ACTIVE).isEmpty()) {
+            throw new BadCredentialsException("Account is not active");
+        }
+
+        String jwtToken = jwtService.generateToken(user);
+        return createAuthResponse(
+                user,
+                jwtToken,
+                buyerRepository.existsById(user.getId()),
+                sellerRepository.existsById(user.getId())
+        );
     }
 }

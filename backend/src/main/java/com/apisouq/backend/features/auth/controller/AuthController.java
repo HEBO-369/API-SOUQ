@@ -26,4 +26,13 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request ){
         return ResponseEntity.ok(authService.login(request));
     }
+
+    @PostMapping("/auth0")
+    public ResponseEntity<AuthResponse> auth0Login(@RequestBody java.util.Map<String, String> body) {
+        String accessToken = body.get("accessToken");
+        if (accessToken == null || accessToken.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(authService.loginWithAuth0(accessToken));
+    }
 }
