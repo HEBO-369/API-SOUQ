@@ -101,6 +101,14 @@ public class ApiProjectEntity {
     @OneToMany(mappedBy = "apiProject", fetch = FetchType.LAZY)
     private Set<SubscriptionPlanEntity> subscriptionPlans = new HashSet<>();
 
+    @Builder.Default
+    @OneToMany(mappedBy = "apiProject", fetch = FetchType.LAZY)
+    private Set<ApiEndpointEntity> endpoints = new HashSet<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "apiProject", fetch = FetchType.LAZY)
+    private Set<ApiMediaEntity> media = new HashSet<>();
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

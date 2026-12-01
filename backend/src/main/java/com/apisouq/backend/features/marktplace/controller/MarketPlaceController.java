@@ -1,5 +1,9 @@
 package com.apisouq.backend.features.marktplace.controller;
 
+import com.apisouq.backend.common.exception.ApiProjectNotFoundException;
+import com.apisouq.backend.features.marktplace.dto.ApiDetailsDto;
+import org.springframework.web.bind.annotation.PathVariable;
+
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
 import com.apisouq.backend.features.marktplace.dto.FilterOptionsDto;
@@ -43,6 +47,27 @@ public class MarketPlaceController {
     @GetMapping("/filters")
     public ResponseEntity<FilterOptionsDto> getFilterOptions() {
         return ResponseEntity.ok(filterOptionsService.getFilterOptions());
+    }
+
+    @GetMapping("/{id:\\d+}")
+    public ResponseEntity<ApiDetailsDto> getProjectById(@PathVariable Integer id) {
+        return ResponseEntity.ok(marketPlaceService.getApiDetailsById(id));
+    }
+
+    @GetMapping("/slug/{slug}")
+    public ResponseEntity<ApiDetailsDto> getProjectBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(marketPlaceService.getApiDetailsBySlug(slug));
+    }
+
+    @ExceptionHandler(ApiProjectNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ApiProjectNotFoundException ex) {
+        ErrorResponse body = new ErrorResponse(
+                Instant.now().toString(),
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

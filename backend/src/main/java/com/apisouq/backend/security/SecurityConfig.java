@@ -51,7 +51,7 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/v1/projects",
-                                        "/api/v1/projects/filters",
+                                        "/api/v1/projects/**",
                                         "/api/bounties"
                                 )
                                 .permitAll()
