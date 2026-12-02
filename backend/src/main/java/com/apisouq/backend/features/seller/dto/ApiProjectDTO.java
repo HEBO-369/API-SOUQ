@@ -6,7 +6,9 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @AllArgsConstructor
@@ -27,17 +29,17 @@ public class ApiProjectDTO {
 
     private String shortDescription;
 
-    private HostingType hostingType;  //later must use Enum     EXTERNAL , HOSTED
+    private String hostingType;  //later must use Enum     EXTERNAL , HOSTED
 
     private String externalBaseUrl;
 
-    private String slug;               //SLUG AND BASEURL ARE THE SAME
+    private String slug;               //SLUG AND BASEURL
 
     private String gatewaySecret;
 
     private BigDecimal totalRevenue = BigDecimal.ZERO;
 
-    private ApiProjectStatus status;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
+    private ApiProjectStatus status;
 
     private String thumbnailUrl;
 
@@ -49,12 +51,12 @@ public class ApiProjectDTO {
     private LocalDateTime publishedAT;
 
 
-    private List<CategoryDTO> categories = new ArrayList<>();
+    private Set<CategoryDTO> categories =new HashSet<>();
 
-    private List<ProgrammingLanguageDTO> languages = new ArrayList<>();
+    private Set<ProgrammingLanguageDTO> languages = new HashSet<>();
 
 
-    private List<FrameWorkDTO> frameworks = new ArrayList<>();
+    private Set<FrameWorkDTO> frameworks = new HashSet<>();
 
 
 

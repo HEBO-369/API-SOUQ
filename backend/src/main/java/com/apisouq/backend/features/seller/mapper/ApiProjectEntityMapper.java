@@ -16,8 +16,7 @@ package com.apisouq.backend.features.seller.mapper;
 import com.apisouq.backend.features.marktplace.entity.CategoryEntity;
 import com.apisouq.backend.features.marktplace.entity.FrameworkEntity;
 import com.apisouq.backend.features.marktplace.entity.ProgrammingLanguageEntity;
-import com.apisouq.backend.features.seller.dto.ApiProjectDTO;
-import com.apisouq.backend.features.seller.dto.InitialProjectRequest;
+import com.apisouq.backend.features.seller.dto.*;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 
@@ -35,31 +34,43 @@ public class ApiProjectEntityMapper {
                 .externalBaseUrl(initialProjectRequest.getExternalBaseUrl())
                 .build();
     }
+
     public static ApiProjectDTO fromEntityToProjectDTO(ApiProjectEntity apiProjectEntity) {
         if (apiProjectEntity == null) {
             return null;
         }
+        Set<CategoryDTO> categories=new HashSet<>();
+        Set<ProgrammingLanguageDTO> languages= new HashSet<>();
+        Set<FrameWorkDTO> frameworks= new HashSet<>();
+for (CategoryEntity categoryEntity :apiProjectEntity.getCategories()){
+    CategoryDTO categoryDTO = CategoryDTO.builder()
+            .id(categoryEntity.getId())
+            .projectId(apiProjectEntity.getId())
+            .type(categoryEntity.getType())
+            .name(categoryEntity.getName())
+            .build();
+    categories.add(categoryDTO);
+}
 
-        List<String> categoryNames = apiProjectEntity.getCategories() == null
-                ? new ArrayList<>()
-                : apiProjectEntity.getCategories().stream()
-                .map(CategoryEntity::getName)
-                .filter(Objects::nonNull)
-                .toList();
+for(FrameworkEntity frameworkEntity:apiProjectEntity.getFrameworks()){
+    FrameWorkDTO frameWorkDTO = FrameWorkDTO.builder()
+            .projectId(apiProjectEntity.getId())
+            .id(frameworkEntity.getId())
+            .name(frameworkEntity.getName())
+            .type(frameworkEntity.getName())
+            .build();
+    frameworks.add(frameWorkDTO);
+}
+for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
+    ProgrammingLanguageDTO pl=ProgrammingLanguageDTO.builder()
+            .projectId(apiProjectEntity.getId())
+            .id(p.getId())
+            .name(p.getName())
+            .build();
+    languages.add(pl);
+}
 
-        List<String> languageNames = apiProjectEntity.getLanguages() == null
-                ? new ArrayList<>()
-                : apiProjectEntity.getLanguages().stream()
-                .map(ProgrammingLanguageEntity::getName)
-                .filter(Objects::nonNull)
-                .toList();
 
-        List<String> frameworkNames = apiProjectEntity.getFrameworks() == null
-                ? new ArrayList<>()
-                : apiProjectEntity.getFrameworks().stream()
-                .map(FrameworkEntity::getName)
-                .filter(Objects::nonNull)
-                .toList();
 
         return ApiProjectDTO.builder()
                 .id(apiProjectEntity.getId())
@@ -76,9 +87,9 @@ public class ApiProjectEntityMapper {
                 .createdAt(apiProjectEntity.getCreatedAt())
                 .updatedAt(apiProjectEntity.getUpdatedAt())
                 .publishedAT(apiProjectEntity.getPublishedAT())
-                .categories(new ArrayList<>(categoryNames))
-                .languages(new ArrayList<>(languageNames))
-                .frameworks(new ArrayList<>(frameworkNames))
+                .categories((categories))
+                .languages((languages))
+                .frameworks((frameworks))
                 .build();
     }
 

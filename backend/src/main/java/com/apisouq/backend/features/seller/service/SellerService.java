@@ -19,9 +19,11 @@ import com.apisouq.backend.features.seller.mapper.ApiProjectEntityMapper;
 import com.apisouq.backend.features.seller.mapper.SellerMapper;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class SellerService {
     SellerRepository sellerRepository;
     CurrentUserService currentUserService;
@@ -36,6 +38,7 @@ public class SellerService {
         }catch (Exception e){
             UserEntity userEntity =currentUserService.getCurrentUser();
             sellerEntity= SellerMapper.createSeller(userEntity);
+            sellerRepository.save(sellerEntity);
         }
        ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
         apiProjectEntity=   apiProjectRepository.save(apiProjectEntity);
