@@ -19,6 +19,7 @@ import com.apisouq.backend.features.seller.mapper.ApiProjectEntityMapper;
 import com.apisouq.backend.features.seller.mapper.SellerMapper;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
+import com.apisouq.backend.features.seller.validation.SlugPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +32,7 @@ public class ApiProjectService {
     CategoryRepository categoryRepository;
     FrameworkRepository frameworkRepository;
     ProgrammingLanguageRepository programmingLanguageRepository;
+
     public ApiProjectDTO initializeProject(InitialProjectRequest initialProjectRequest){
       SellerEntity sellerEntity;
         try {
@@ -40,6 +42,7 @@ public class ApiProjectService {
             sellerEntity= SellerMapper.createSeller(userEntity);
             sellerRepository.save(sellerEntity);
         }
+        initialProjectRequest.setSlug(SlugPolicy.generate(initialProjectRequest.getTitle()));
        ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
         apiProjectEntity=   apiProjectRepository.save(apiProjectEntity);
 
@@ -48,6 +51,12 @@ public class ApiProjectService {
     }
 
     public ApiProjectDTO updateProject(ApiProjectDTO apiProjectDTO){
+        if(!SlugPolicy.validate(apiProjectDTO.getSlug())){
+            //return error from ErrorController
+            return  null;
+        }
+
+
         ApiProjectEntity apiProjectEntity=ApiProjectEntityMapper.fromDTOToEntity(apiProjectDTO);
         apiProjectEntity=  apiProjectRepository.save(apiProjectEntity);
         apiProjectDTO.setUpdatedAt(apiProjectEntity.getUpdatedAt());

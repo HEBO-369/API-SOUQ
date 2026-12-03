@@ -17,6 +17,7 @@ public class InitialProjectRequest {
     private String shortDescription;
 
     private String externalBaseUrl;
+    private String slug;
 
 
 }

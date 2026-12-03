@@ -32,6 +32,7 @@ public class ApiProjectEntityMapper {
                 .title(initialProjectRequest.getTitle())
                 .shortDescription(initialProjectRequest.getShortDescription())
                 .externalBaseUrl(initialProjectRequest.getExternalBaseUrl())
+               .slug(initialProjectRequest.getSlug())
                 .build();
     }
 

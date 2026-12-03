@@ -79,4 +79,7 @@ public class ValidationConstants {
             "x-api-key",
             "x-gateway-secret"
     );
+    public static final Set<String> NOT_ALLOWED_LOCAL_HOST = Set.of(
+            "localhost"
+    );
 }
