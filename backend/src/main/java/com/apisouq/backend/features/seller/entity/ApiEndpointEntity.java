@@ -1,3 +1,11 @@
+/*
+@PrePersist
+@PreUpdate
+private void computeNormalizedPath() {
+    this.normalizedPath = PathNormalizer.normalize(this.path);
+}
+ */
+
 package com.apisouq.backend.features.seller.entity;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -17,6 +25,7 @@ import java.time.LocalDateTime;
 @Setter
 @Getter
 @Table(name="api_endpoints")
+@Entity
 public class ApiEndpointEntity {
 
     @Id

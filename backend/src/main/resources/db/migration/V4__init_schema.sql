@@ -2,6 +2,9 @@ ALTER TABLE api_projects
 ADD COLUMN short_description TEXT;
 
 ALTER TABLE api_projects
+ADD COLUMN state TEXT;
+
+ALTER TABLE api_projects
 ADD COLUMN published_at TIMESTAMP;
 -- Add missing columns
 

@@ -39,7 +39,8 @@ public class ApiProjectDTO {
 
     private BigDecimal totalRevenue = BigDecimal.ZERO;
 
-    private ApiProjectStatus status;
+    private ApiProjectStatus state;
+    private String status;
 
     private String thumbnailUrl;
 

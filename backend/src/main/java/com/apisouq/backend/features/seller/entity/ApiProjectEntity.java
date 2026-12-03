@@ -57,8 +57,10 @@ public class ApiProjectEntity {
     @Column(name = "total_revenue", precision = 12, scale = 2)
     private BigDecimal totalRevenue = BigDecimal.ZERO;
      @Enumerated(EnumType.STRING)
+    @Column(name = "state", length = 50)
+    private ApiProjectStatus state;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
     @Column(name = "status", length = 50)
-    private ApiProjectStatus status;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
+    private String status;          // ALSO WE MUST USE ENUM LIKE PRIVATE,PUBLIC
 
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;

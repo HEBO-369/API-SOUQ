@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class SellerService {
+public class ApiProjectService {
     SellerRepository sellerRepository;
     CurrentUserService currentUserService;
     ApiProjectRepository apiProjectRepository;
