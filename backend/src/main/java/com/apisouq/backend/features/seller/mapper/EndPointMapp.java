@@ -3,6 +3,7 @@ package com.apisouq.backend.features.seller.mapper;
 import com.apisouq.backend.features.seller.dto.ApiEndPointDTO;
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.service.PathNormalizer;
 
 public class EndPointMapp {
 
@@ -46,7 +47,7 @@ public class EndPointMapp {
         entity.setDescription(dto.getDescription());
         entity.setHttpMethod(dto.getHttpMethod());
         entity.setPath(dto.getPath());
-        entity.setNormalizedPath(dto.getNormalizedPath());
+        entity.setNormalizedPath(PathNormalizer.normalize(dto.getPath()));
         entity.setIoSchema(dto.getIoSchema());
         entity.setDummyInputData(dto.getDummyInputData());
         entity.setDummyOutputData(dto.getDummyOutputData());
