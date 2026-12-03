@@ -26,6 +26,8 @@ public class CurrentUserService {
     private final AdminRepository adminRepository;
 
     public UserEntity getCurrentUser() {
+        System.out.println("here2");
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
                 || !authentication.isAuthenticated()
@@ -57,8 +59,9 @@ public class CurrentUserService {
     public SellerEntity getCurrentSeller(){
         //.map(s->s.get)
         //map(sellerEn::getUser)
+        System.out.println("here");
         return  sellerRepository.
-                findById(getCurrentUserId())
+                findById(this.getCurrentUserId())
                 .orElseThrow(()->new RuntimeException("not found seller"));
 
     }

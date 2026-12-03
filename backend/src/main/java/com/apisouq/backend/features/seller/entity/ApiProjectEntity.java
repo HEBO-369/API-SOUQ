@@ -33,22 +33,22 @@ public class ApiProjectEntity {
     private SellerEntity seller;
 
     @Column(name = "title", nullable = false, length = 255)
-    private String title;
+    private String title; //can updated
 
     @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
+    private String description; // can updated
 
     @Column(name = "short_description", columnDefinition = "TEXT")
-    private String shortDescription;
+    private String shortDescription; // can updated
 
     @Column(name = "hosting_type", length = 50)
     private String hostingType;  //later must use Enum     EXTERNAL , HOSTED
 
     @Column(name = "external_base_url", length = 500)
-    private String externalBaseUrl;
+    private String externalBaseUrl; // can updated
 
     @Column(name = "slug", unique = true, length = 255)
-    private String slug;               //SLUG AND BASEURL
+    private String slug;               //SLUG AND BASEURL // can updated
 
     @Column(name = "gateway_secret", length = 255)
     private String gatewaySecret;

@@ -33,13 +33,12 @@ public class EndPointMapp {
 
     public static ApiEndpointEntity toEntity(
             ApiEndPointDTO dto,
-            ApiProjectEntity apiProject) {
+            ApiProjectEntity apiProject, ApiEndpointEntity entity) {
 
         if (dto == null) {
             return null;
         }
 
-        ApiEndpointEntity entity = new ApiEndpointEntity();
 
         entity.setId(dto.getId());
         entity.setApiProject(apiProject);

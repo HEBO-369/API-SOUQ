@@ -18,6 +18,7 @@ import com.apisouq.backend.features.marktplace.entity.FrameworkEntity;
 import com.apisouq.backend.features.marktplace.entity.ProgrammingLanguageEntity;
 import com.apisouq.backend.features.seller.dto.*;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 
 import java.math.BigDecimal;
@@ -33,6 +34,9 @@ public class ApiProjectEntityMapper {
                 .shortDescription(initialProjectRequest.getShortDescription())
                 .externalBaseUrl(initialProjectRequest.getExternalBaseUrl())
                .slug(initialProjectRequest.getSlug())
+              .hostingType("EXTERNAL")
+              .state(ApiProjectStatus.DRAFT)
+
                 .build();
     }
 
@@ -96,27 +100,17 @@ for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
     }
 
 
-    public static  ApiProjectEntity fromDTOToEntity(ApiProjectDTO apiProjectDTO){
+    public static  ApiProjectEntity fromDTOToEntity(ApiProjectEntity apiProjectEntity,ApiProjectDTO apiProjectDTO){
 
         if (apiProjectDTO == null) {
             return null;
         }
 
-        return ApiProjectEntity.builder()
-                .id(apiProjectDTO.getId())
-                .title(apiProjectDTO.getTitle())
-                .description(apiProjectDTO.getDescription())
-                .shortDescription(apiProjectDTO.getShortDescription())
-                .hostingType(apiProjectDTO.getHostingType())
-                .externalBaseUrl(apiProjectDTO.getExternalBaseUrl())
-                .slug(apiProjectDTO.getSlug())
-                .state(apiProjectDTO.getState())
-                .gatewaySecret(apiProjectDTO.getGatewaySecret())
-                .totalRevenue(apiProjectDTO.getTotalRevenue() != null ? apiProjectDTO.getTotalRevenue() : BigDecimal.ZERO)
-                .status(apiProjectDTO.getStatus())
-                .thumbnailUrl(apiProjectDTO.getThumbnailUrl())
-                .publishedAT(apiProjectDTO.getPublishedAT())
-                .build();
-
+        apiProjectEntity.setTitle(apiProjectDTO.getTitle());
+        apiProjectEntity.setDescription(apiProjectDTO.getDescription());
+        apiProjectEntity.setShortDescription(apiProjectDTO.getShortDescription());
+        apiProjectEntity.setExternalBaseUrl(apiProjectDTO.getExternalBaseUrl());
+        apiProjectEntity.setSlug(apiProjectDTO.getSlug());
+        return  apiProjectEntity;
     }
 }

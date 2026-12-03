@@ -1,9 +1,18 @@
 /*
-handle createdat and updated at in returned dtos
+handle createdat and updated times at in returned dtos
+
+handle ensure this project of current user when update
+
+handle fields not alowed change and what alowed and so one
+
+can make two dtos one for return to frontend and one to update as what return to frontend have more details than other
+
+
  */
 
 package com.apisouq.backend.features.seller.service;
 
+import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
 import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.marktplace.entity.CategoryEntity;
@@ -19,22 +28,43 @@ import com.apisouq.backend.features.seller.mapper.ApiProjectEntityMapper;
 import com.apisouq.backend.features.seller.mapper.SellerMapper;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
+import com.apisouq.backend.features.seller.validation.BaseUrlValidator;
+import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import com.apisouq.backend.features.seller.validation.SlugPolicy;
+import com.apisouq.backend.features.seller.validation.SystemDnsResolver;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
+//@RequiredArgsConstructor
 @RequiredArgsConstructor
 public class ApiProjectService {
+    @Autowired
+
     SellerRepository sellerRepository;
+    @Autowired
     CurrentUserService currentUserService;
+    @Autowired
+
     ApiProjectRepository apiProjectRepository;
+    @Autowired
+
     CategoryRepository categoryRepository;
+    @Autowired
+
     FrameworkRepository frameworkRepository;
+    @Autowired
     ProgrammingLanguageRepository programmingLanguageRepository;
 
+    ErrorCollector errorCollector=new ErrorCollector();
+    BaseUrlValidator baseUrlValidator=new BaseUrlValidator( new  SystemDnsResolver(),errorCollector);
+    SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
+
+
+
     public ApiProjectDTO initializeProject(InitialProjectRequest initialProjectRequest){
-      SellerEntity sellerEntity;
+      SellerEntity sellerEntity=new SellerEntity();
         try {
             sellerEntity =currentUserService.getCurrentSeller();
         }catch (Exception e){
@@ -42,8 +72,13 @@ public class ApiProjectService {
             sellerEntity= SellerMapper.createSeller(userEntity);
             sellerRepository.save(sellerEntity);
         }
-        initialProjectRequest.setSlug(SlugPolicy.generate(initialProjectRequest.getTitle()));
-       ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
+        String generatedSlug=slugPolicy.generate(initialProjectRequest.getTitle());
+      if(  apiProjectRepository.findBySlug(generatedSlug).isPresent()){
+          errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
+          throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+      }
+        initialProjectRequest.setSlug(generatedSlug);
+        ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
         apiProjectEntity=   apiProjectRepository.save(apiProjectEntity);
 
       return ApiProjectEntityMapper.fromEntityToProjectDTO(apiProjectEntity);
@@ -51,18 +86,28 @@ public class ApiProjectService {
     }
 
     public ApiProjectDTO updateProject(ApiProjectDTO apiProjectDTO){
-        if(!SlugPolicy.validate(apiProjectDTO.getSlug())){
-            //return error from ErrorController
-            return  null;
+//        if(!SlugPolicy.validate(apiProjectDTO.getSlug())){
+//            //return error from ErrorController
+//            return  null;
+//        }
+        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
+            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
         }
 
+       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
+           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
 
-        ApiProjectEntity apiProjectEntity=ApiProjectEntityMapper.fromDTOToEntity(apiProjectDTO);
+       }
+
+ApiProjectEntity apiProjectEntity=
+        apiProjectRepository.findById(apiProjectDTO.getId()).orElseThrow(()->new RuntimeException("no project by id"+apiProjectDTO.getId()));
+         apiProjectEntity=ApiProjectEntityMapper.fromDTOToEntity(apiProjectEntity,apiProjectDTO);
+
         apiProjectEntity=  apiProjectRepository.save(apiProjectEntity);
         apiProjectDTO.setUpdatedAt(apiProjectEntity.getUpdatedAt());
         return apiProjectDTO;
     }
-
+//check this category in our categories
 public CategoryDTO addCategory(CategoryDTO categoryDTO){
         Integer projectId=categoryDTO.getProjectId();
      ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
@@ -77,9 +122,22 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
     apiProjectRepository.save(apiProjectEntity);
     return  categoryDTO;
 
-
-
     }
+    //the same for framework and PL
+    public  void deleteCategory(CategoryDTO categoryDTO){
+
+        Integer projectId=categoryDTO.getProjectId();
+
+        ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
+                .orElseThrow(()->new RuntimeException("not apiproject wiht id "+projectId ) );
+     CategoryEntity categoryEntity=   categoryRepository.findById(categoryDTO.getId()).orElseThrow();
+
+        apiProjectEntity.getCategories().remove(categoryEntity);
+        apiProjectRepository.save(apiProjectEntity);
+        categoryRepository.delete(categoryEntity);
+
+            }
+
 
 public FrameWorkDTO addFrameWork(FrameWorkDTO frameWorkDTO){
         Integer projectId=frameWorkDTO.getProjectId();

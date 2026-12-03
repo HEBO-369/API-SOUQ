@@ -86,4 +86,13 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ApiErrorResponse("An unexpected error occurred", null));
     }
+    @ExceptionHandler(ValidationExceptionOfProjectOrEndPoint.class)
+    public ResponseEntity<?>handleInValidate( ValidationExceptionOfProjectOrEndPoint ex){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getErrors())
+                ;
+    }
+
+
 }

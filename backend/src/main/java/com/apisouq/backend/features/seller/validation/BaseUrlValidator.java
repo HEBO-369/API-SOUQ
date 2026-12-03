@@ -112,7 +112,7 @@ public  boolean validateIPOfBaseURL(String host) {
 
 private boolean isUnsafeIP(InetAddress address){
     return address.isAnyLocalAddress()
-            || address.isLoopbackAddress()// mean localhost address
+//            || address.isLoopbackAddress()// mean localhost address
             || address.isLinkLocalAddress()
             || address.isSiteLocalAddress()
             || address.isMulticastAddress();

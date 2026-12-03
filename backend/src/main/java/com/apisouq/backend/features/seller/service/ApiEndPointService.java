@@ -26,8 +26,8 @@ ApiProjectRepository apiProjectRepository;
         ApiProjectEntity project = apiProjectRepository
                 .findById(dto.getApiProjectID())
                 .orElseThrow(() -> new RuntimeException("Project not found"));
-
-        ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project);
+        ApiEndpointEntity entity=new ApiEndpointEntity();
+         entity = EndPointMapp.toEntity(dto, project,entity);
 
         ApiEndpointEntity savedEntity = apiEndPointRepository.save(entity);
 
@@ -40,8 +40,9 @@ ApiProjectRepository apiProjectRepository;
         ApiProjectEntity project = apiProjectRepository
                 .findById(dto.getApiProjectID())
                 .orElseThrow(() -> new RuntimeException("Project not found"));
+        ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId()).orElseThrow();
 
-        ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project);
+        ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project,apiEndpointEntity);
 
         ApiEndpointEntity savedEntity = apiEndPointRepository.save(entity);
 
