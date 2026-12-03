@@ -16,6 +16,8 @@ public class ValidationConstants {
             "docs",
             "static"
     );
+    public static final String SLUG_REGEX =
+            "^[a-z0-9]+(?:-[a-z0-9]+)*$";
 
 
 
