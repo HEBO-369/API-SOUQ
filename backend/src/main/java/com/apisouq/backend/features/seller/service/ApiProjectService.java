@@ -12,6 +12,7 @@ can make two dtos one for return to frontend and one to update as what return to
 
 package com.apisouq.backend.features.seller.service;
 
+import com.apisouq.backend.common.exception.NotPlansPublishProject;
 import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
 import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.auth.entity.UserEntity;
@@ -22,16 +23,20 @@ import com.apisouq.backend.features.marktplace.repository.CategoryRepository;
 import com.apisouq.backend.features.marktplace.repository.FrameworkRepository;
 import com.apisouq.backend.features.marktplace.repository.ProgrammingLanguageRepository;
 import com.apisouq.backend.features.seller.dto.*;
+import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import com.apisouq.backend.features.seller.mapper.ApiProjectEntityMapper;
 import com.apisouq.backend.features.seller.mapper.SellerMapper;
+import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
 import com.apisouq.backend.features.seller.validation.BaseUrlValidator;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import com.apisouq.backend.features.seller.validation.SlugPolicy;
 import com.apisouq.backend.features.seller.validation.SystemDnsResolver;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -57,12 +62,15 @@ public class ApiProjectService {
     @Autowired
     ProgrammingLanguageRepository programmingLanguageRepository;
 
+    @Autowired
+    ApiEndPointRepository apiEndPointRepository;
+
     ErrorCollector errorCollector=new ErrorCollector();
     BaseUrlValidator baseUrlValidator=new BaseUrlValidator( new  SystemDnsResolver(),errorCollector);
     SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
 
 
-
+@Transactional
     public ApiProjectDTO initializeProject(InitialProjectRequest initialProjectRequest){
       SellerEntity sellerEntity=new SellerEntity();
         try {
@@ -90,6 +98,10 @@ public class ApiProjectService {
 //            //return error from ErrorController
 //            return  null;
 //        }
+        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
+            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
+            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+        }
         if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
             throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
         }
@@ -108,6 +120,7 @@ ApiProjectEntity apiProjectEntity=
         return apiProjectDTO;
     }
 //check this category in our categories
+@Transactional
 public CategoryDTO addCategory(CategoryDTO categoryDTO){
         Integer projectId=categoryDTO.getProjectId();
      ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
@@ -124,6 +137,7 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
 
     }
     //the same for framework and PL
+    @Transactional
     public  void deleteCategory(CategoryDTO categoryDTO){
 
         Integer projectId=categoryDTO.getProjectId();
@@ -138,7 +152,7 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
 
             }
 
-
+    @Transactional
 public FrameWorkDTO addFrameWork(FrameWorkDTO frameWorkDTO){
         Integer projectId=frameWorkDTO.getProjectId();
         ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
@@ -158,6 +172,7 @@ public FrameWorkDTO addFrameWork(FrameWorkDTO frameWorkDTO){
 
 
     }
+    @Transactional
 public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto){
     Integer projectId=pdto.getProjectId();
     ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
@@ -176,6 +191,17 @@ public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto
 
 
 
+public void publish(Integer projectId){
+    ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(projectId).orElseThrow();
+    //check first have active plans at least one
+    if(apiEndPointRepository.findByApiProjectEntityId(apiProjectEntity.getId()).isEmpty()){
+        throw new NotPlansPublishProject("no plans");
+//        return;
+    }
+    apiProjectEntity.setState(ApiProjectStatus.PENDING_REVIEW);
+
+
+}
 
 
 }

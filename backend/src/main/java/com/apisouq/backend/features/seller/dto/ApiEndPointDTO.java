@@ -32,7 +32,7 @@ public class ApiEndPointDTO {
 
     private String normalizedPath;
 
-    private JsonNode ioSchema = JsonNodeFactory.instance.objectNode();
+    private JsonNode ioSchema ;
 
     private JsonNode dummyInputData;
 
