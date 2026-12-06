@@ -11,7 +11,7 @@ can make two dtos one for return to frontend and one to update as what return to
  */
 
 package com.apisouq.backend.features.seller.service;
-
+import org.springframework.transaction.annotation.Transactional;
 import com.apisouq.backend.common.exception.NotPlansPublishProject;
 import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
 import com.apisouq.backend.common.service.CurrentUserService;
@@ -36,10 +36,11 @@ import com.apisouq.backend.features.seller.validation.BaseUrlValidator;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import com.apisouq.backend.features.seller.validation.SlugPolicy;
 import com.apisouq.backend.features.seller.validation.SystemDnsResolver;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 //@RequiredArgsConstructor
@@ -125,12 +126,9 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
         Integer projectId=categoryDTO.getProjectId();
      ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
              .orElseThrow(()->new RuntimeException("not apiproject wiht id "+projectId ) );
-    CategoryEntity categoryEntity =CategoryEntity.builder()
-             .id(categoryDTO.getId())
-             .name(categoryDTO.getName())
-             .type(categoryDTO.getType())
-             .build();
-    categoryEntity=categoryRepository.save(categoryEntity);
+
+    CategoryEntity categoryEntity =categoryRepository.findById(categoryDTO.getId()).orElseThrow( );
+//    categoryEntity=categoryRepository.save(categoryEntity);
     apiProjectEntity.getCategories().add(categoryEntity);
     apiProjectRepository.save(apiProjectEntity);
     return  categoryDTO;
@@ -158,12 +156,8 @@ public FrameWorkDTO addFrameWork(FrameWorkDTO frameWorkDTO){
         ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
                 .orElseThrow(()->new RuntimeException("not apiproject wiht id "+projectId ) );
 
-                FrameworkEntity frameworkEntity=FrameworkEntity.builder()
-                        .id(frameWorkDTO.getId())
-                        .name(frameWorkDTO.getName())
-                        .type(frameWorkDTO.getType())
-                        .build();
-                frameworkEntity=frameworkRepository.save(frameworkEntity);
+                FrameworkEntity frameworkEntity=frameworkRepository.findById(frameWorkDTO.getId()).orElseThrow();
+//                frameworkEntity=frameworkRepository.save(frameworkEntity);
                 apiProjectEntity.getFrameworks().add(frameworkEntity);
           apiProjectRepository.save(apiProjectEntity);
 
@@ -178,12 +172,8 @@ public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto
     ApiProjectEntity apiProjectEntity=   apiProjectRepository.findById(projectId)
             .orElseThrow(()->new RuntimeException("not apiproject wiht id "+projectId ) );
 
- ProgrammingLanguageEntity programmingLanguageEntity=   ProgrammingLanguageEntity.builder()
-            .id(pdto.getId())
-            .name(pdto.getName())
-            .build();
-
-    programmingLanguageEntity=programmingLanguageRepository.save(programmingLanguageEntity);
+ ProgrammingLanguageEntity programmingLanguageEntity=   programmingLanguageRepository.findById(pdto.getId()).orElseThrow();
+//    programmingLanguageEntity=programmingLanguageRepository.save(programmingLanguageEntity);
     apiProjectEntity.getLanguages().add(programmingLanguageEntity);
     apiProjectRepository.save(apiProjectEntity);
     return  pdto;
@@ -203,6 +193,70 @@ public void publish(Integer projectId){
 
 
 }
+    @Transactional
+    public void deleteFrameWork(FrameWorkDTO frameWorkDTO) {
 
+        Integer projectId = frameWorkDTO.getProjectId();
 
+        ApiProjectEntity apiProjectEntity = apiProjectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("not apiproject with id " + projectId));
+
+        FrameworkEntity frameworkEntity = frameworkRepository.findById(frameWorkDTO.getId())
+                .orElseThrow();
+
+        apiProjectEntity.getFrameworks().remove(frameworkEntity);
+
+        apiProjectRepository.save(apiProjectEntity);
+    }
+    @Transactional
+    public void deleteProgrammingLanguage(ProgrammingLanguageDTO pdto) {
+
+        Integer projectId = pdto.getProjectId();
+
+        ApiProjectEntity apiProjectEntity = apiProjectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("not apiproject with id " + projectId));
+
+        ProgrammingLanguageEntity programmingLanguageEntity =
+                programmingLanguageRepository.findById(pdto.getId())
+                        .orElseThrow();
+
+        apiProjectEntity.getLanguages().remove(programmingLanguageEntity);
+
+        apiProjectRepository.save(apiProjectEntity);
+    }
+    @Transactional(readOnly = true)
+    public List<CategoryDTO> getAllCategories() {
+
+        return categoryRepository.findAll()
+                .stream()
+                .map(category -> CategoryDTO.builder()
+                        .id(category.getId())
+                        .name(category.getName())
+                        .type(category.getType())
+                        .build())
+                .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<FrameWorkDTO> getAllFrameWorks() {
+
+        return frameworkRepository.findAll()
+                .stream()
+                .map(framework -> FrameWorkDTO.builder()
+                        .id(framework.getId())
+                        .name(framework.getName())
+                        .type(framework.getType())
+                        .build())
+                .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<ProgrammingLanguageDTO> getAllProgrammingLanguages() {
+
+        return programmingLanguageRepository.findAll()
+                .stream()
+                .map(language -> ProgrammingLanguageDTO.builder()
+                        .id(language.getId())
+                        .name(language.getName())
+                        .build())
+                .toList();
+    }
 }
