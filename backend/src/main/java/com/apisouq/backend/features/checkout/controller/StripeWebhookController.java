@@ -1,0 +1,22 @@
+package com.apisouq.backend.features.checkout.controller;
+
+import com.apisouq.backend.features.checkout.service.StripeWebhookService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/webhooks")
+@RequiredArgsConstructor
+public class StripeWebhookController {
+
+    private final StripeWebhookService webhookService;
+
+    @PostMapping("/stripe")
+    public ResponseEntity<Void> handleStripeWebhook(
+            @RequestBody String rawPayload,
+            @RequestHeader("Stripe-Signature") String signatureHeader
+    ) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+}
