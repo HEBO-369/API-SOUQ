@@ -1,8 +1,9 @@
 
-package com.apisouq.backend.features.seller.validation.dto;
+package com.apisouq.backend.features.seller.endpoint.dto;
 
+import tools.jackson.databind.JsonNode;
 
-import com.fasterxml.jackson.databind.JsonNode;
+//import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Getter;
 import lombok.Setter;
 

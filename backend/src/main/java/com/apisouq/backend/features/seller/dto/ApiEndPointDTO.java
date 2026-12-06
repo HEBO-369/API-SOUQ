@@ -2,9 +2,10 @@ package com.apisouq.backend.features.seller.dto;
 
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.HttpMethod;
-import com.fasterxml.jackson.databind.JsonNode;
+//import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import lombok.*;
+import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
 @Setter

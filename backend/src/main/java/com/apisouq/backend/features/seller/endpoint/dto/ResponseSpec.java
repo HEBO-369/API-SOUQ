@@ -1,4 +1,4 @@
-package com.apisouq.backend.features.seller.validation.dto;
+package com.apisouq.backend.features.seller.endpoint.dto;
 
 import lombok.Getter;
 import lombok.Setter;

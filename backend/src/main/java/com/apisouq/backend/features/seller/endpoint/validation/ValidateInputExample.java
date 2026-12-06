@@ -1,4 +1,4 @@
 package com.apisouq.backend.features.seller.endpoint.validation;
 
-public class ValidateOutputBodyExample {
+public class ValidateInputExample {
 }

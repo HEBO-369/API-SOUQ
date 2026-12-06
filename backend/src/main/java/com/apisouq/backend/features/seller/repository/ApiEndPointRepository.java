@@ -8,7 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface ApiEndPointRepository extends JpaRepository<ApiEndpointEntity,Integer> {
-    Optional<ApiEndpointEntity> findByApiProjectEntity(ApiEndpointEntity apiEndpointEntity);
-    Optional<ApiEndpointEntity> findByApiProjectEntityId(Integer projectId);
-
+//    Optional<ApiEndpointEntity> findByApiProjectEntity(ApiEndpointEntity apiEndpointEntity);
+//    Optional<ApiEndpointEntity> findByApiProjectEntityId(Integer projectId);
+//
 }

@@ -193,12 +193,13 @@ public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto
 
 public void publish(Integer projectId){
     ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(projectId).orElseThrow();
-    //check first have active plans at least one
-    if(apiEndPointRepository.findByApiProjectEntityId(apiProjectEntity.getId()).isEmpty()){
-        throw new NotPlansPublishProject("no plans");
-//        return;
-    }
+//    check first have active plans at least one
+//    if(apiEndPointRepository.findByApiProjectEntityId(apiProjectEntity.getId()).isEmpty()){
+//        throw new NotPlansPublishProject("no plans");
+////        return;
+//    }
     apiProjectEntity.setState(ApiProjectStatus.PENDING_REVIEW);
+    apiProjectRepository.save(apiProjectEntity);
 
 
 }

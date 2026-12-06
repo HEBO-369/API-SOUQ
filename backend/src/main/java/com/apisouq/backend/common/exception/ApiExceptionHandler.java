@@ -107,6 +107,12 @@ public class ApiExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body("can not publish  project with no endpoints ");
     }
+    @ExceptionHandler(IOSchemaMapperEx.class)
+    public ResponseEntity<String> handleIOSchemaMapp(IOSchemaMapperEx ex){
+        return  ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
 
 
 }
