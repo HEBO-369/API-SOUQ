@@ -56,5 +56,8 @@ public class EndPointValidationConstants {
            "text/xml"
    );
 
+   public static final int MAX_EXAMPLE_SIZE = 50 * 1024;
+   public static final int MAX_TOTAL_EXAMPLES_SIZE = 200 * 1024;
+
 
 }
