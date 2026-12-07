@@ -69,8 +69,8 @@ public class ApiExceptionHandler {
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }
 
-    @ExceptionHandler(BountyNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleNotFound(BountyNotFoundException exception) {
+    @ExceptionHandler({BountyNotFoundException.class, ResourceNotFoundException.class})
+    public ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }

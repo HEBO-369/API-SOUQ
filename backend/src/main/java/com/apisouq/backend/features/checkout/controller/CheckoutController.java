@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.checkout.controller;
 
 import com.apisouq.backend.features.auth.entity.UserEntity;
+import com.apisouq.backend.features.checkout.dto.CheckoutPlanSummaryResponse;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionRequest;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionResponse;
 import com.apisouq.backend.features.checkout.dto.SubscriptionStatusResponse;
@@ -34,4 +35,10 @@ public class CheckoutController {
     ) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
+
+    @GetMapping("/checkout/plans/{planId}")
+    public CheckoutPlanSummaryResponse getPlanSummary(@PathVariable Integer planId) {
+        return checkoutService.getCheckoutPlanSummary(planId);
+    }
+
 }
