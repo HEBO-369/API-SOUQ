@@ -17,6 +17,6 @@ public class IoSchema {
    private List<ParamSpec> queryParams;
     private   List<HeaderSpec> headers;
     private   BodySpec body;
-    private    ResponseSpec response;
+    private    List<ResponseSpec> responses;
 
 }

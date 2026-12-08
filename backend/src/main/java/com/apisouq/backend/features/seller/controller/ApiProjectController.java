@@ -1,12 +1,16 @@
 package com.apisouq.backend.features.seller.controller;
 
+import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.seller.dto.*;
+import com.apisouq.backend.features.seller.entity.SellerEntity;
 import com.apisouq.backend.features.seller.service.ApiProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -15,6 +19,16 @@ import org.springframework.web.bind.annotation.*;
 public class ApiProjectController {
 
     private final ApiProjectService apiProjectService;
+
+    private final CurrentUserService currentUserService;
+
+    @GetMapping("/getAllProjectsOfProvider")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<ApiProjectDTO>>getAllProjectsOfProvider(){
+        SellerEntity seller =currentUserService.getCurrentSeller();
+
+      return  ResponseEntity.status(HttpStatus.OK).body(apiProjectService.getAllProjectOfUser(seller)) ;
+    }
 
     // Initialize a new project
     @PostMapping("/initialize")
@@ -74,5 +88,70 @@ public class ApiProjectController {
                 apiProjectService.addProgrammingLanguage(programmingLanguageDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    // Delete category from project
+    @DeleteMapping("/categories")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<Void> deleteCategory(
+            @RequestBody CategoryDTO categoryDTO) {
+
+        apiProjectService.deleteCategory(categoryDTO);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // Get all categories
+    @GetMapping("/categories")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<CategoryDTO>> getAllCategories() {
+
+        List<CategoryDTO> response = apiProjectService.getAllCategories();
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    // Delete framework from project
+    @DeleteMapping("/frameworks")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<Void> deleteFrameWork(
+            @RequestBody FrameWorkDTO frameWorkDTO) {
+
+        apiProjectService.deleteFrameWork(frameWorkDTO);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // Get all frameworks
+    @GetMapping("/frameworks")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<FrameWorkDTO>> getAllFrameWorks() {
+
+        List<FrameWorkDTO> response = apiProjectService.getAllFrameWorks();
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    // Delete programming language from project
+    @DeleteMapping("/programming-languages")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<Void> deleteProgrammingLanguage(
+            @RequestBody ProgrammingLanguageDTO pdto) {
+
+        apiProjectService.deleteProgrammingLanguage(pdto);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // Get all programming languages
+    @GetMapping("/programming-languages")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<ProgrammingLanguageDTO>> getAllProgrammingLanguages() {
+
+        List<ProgrammingLanguageDTO> response =
+                apiProjectService.getAllProgrammingLanguages();
+
+        return ResponseEntity.ok(response);
     }
 }

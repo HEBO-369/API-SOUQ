@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.seller.mapper;
 
 import com.apisouq.backend.features.seller.dto.ApiEndPointDTO;
+import com.apisouq.backend.features.seller.endpoint.dto.EndPointCard;
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.service.PathNormalizer;
@@ -30,6 +31,39 @@ public class EndPointMapp {
 
         return dto;
     }
+    public static EndPointCard toCardDTO(ApiEndpointEntity entity) {
+
+        if (entity == null) {
+            return null;
+        }
+
+        EndPointCard dto = new EndPointCard();
+
+        dto.setId(entity.getId());
+        dto.setProjectId(entity.getApiProject().getId());
+        dto.setName(entity.getName());
+        dto.setDescription(entity.getDescription());
+        dto.setHttpMethod(entity.getHttpMethod());
+        dto.setPath(entity.getPath());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
+
+        return dto;
+    }
+ public static ApiEndpointEntity   toEntityFromCard(EndPointCard dto
+         ,ApiProjectEntity apiProject
+         ,ApiEndpointEntity entity){
+        if(dto==null)return null;
+     entity.setId(dto.getId());
+     entity.setApiProject(apiProject);
+     entity.setName(dto.getName());
+     entity.setDescription(dto.getDescription());
+     entity.setHttpMethod(dto.getHttpMethod());
+     entity.setPath(dto.getPath());
+     return  entity;
+
+ }
+
 
     public static ApiEndpointEntity toEntity(
             ApiEndPointDTO dto,
