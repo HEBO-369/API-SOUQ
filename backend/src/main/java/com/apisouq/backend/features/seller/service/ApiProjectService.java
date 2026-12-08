@@ -8,6 +8,8 @@ handle fields not alowed change and what alowed and so one
 can make two dtos one for return to frontend and one to update as what return to frontend have more details than other
 
 
+in intilize you not validate baseurl but this better in devolpment to not required true  baseurl always
+
  */
 
 package com.apisouq.backend.features.seller.service;
@@ -40,6 +42,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -70,6 +73,11 @@ public class ApiProjectService {
     BaseUrlValidator baseUrlValidator=new BaseUrlValidator( new  SystemDnsResolver(),errorCollector);
     SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
 
+    boolean isCurrentUserHaveProject(Integer ProjectId){
+        return  true;
+    }
+
+
 
 @Transactional
     public ApiProjectDTO initializeProject(InitialProjectRequest initialProjectRequest){
@@ -88,6 +96,8 @@ public class ApiProjectService {
       }
         initialProjectRequest.setSlug(generatedSlug);
         ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
+
+       System.out.println("tkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
         apiProjectEntity=   apiProjectRepository.save(apiProjectEntity);
 
       return ApiProjectEntityMapper.fromEntityToProjectDTO(apiProjectEntity);
@@ -99,18 +109,21 @@ public class ApiProjectService {
 //            //return error from ErrorController
 //            return  null;
 //        }
-        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
-            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
-            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-        }
-        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
-            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-        }
-
-       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
-           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-
-       }
+//        if(!isCurrentUserHaveProject(apiProjectDTO.getId())){
+//            throw new RuntimeException("current user not have access to this project");
+//        }
+//        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
+//            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
+//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//        }
+//        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
+//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//        }
+//
+//       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
+//           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//
+//       }
 
 ApiProjectEntity apiProjectEntity=
         apiProjectRepository.findById(apiProjectDTO.getId()).orElseThrow(()->new RuntimeException("no project by id"+apiProjectDTO.getId()));
@@ -146,7 +159,7 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
 
         apiProjectEntity.getCategories().remove(categoryEntity);
         apiProjectRepository.save(apiProjectEntity);
-        categoryRepository.delete(categoryEntity);
+//        categoryRepository.delete(categoryEntity); //just delete from project set
 
             }
 
@@ -258,5 +271,16 @@ public void publish(Integer projectId){
                         .name(language.getName())
                         .build())
                 .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<ApiProjectDTO> getAllProjectOfUser(SellerEntity seller){
+        System.out.println("fdddddddddddddddddddddddddddddddddddddddddddddddddd       "+seller.getUserId());
+   List<ApiProjectEntity> projects= apiProjectRepository.findAllBySeller(seller);
+   List<ApiProjectDTO> dtos=new ArrayList<>();
+   for(ApiProjectEntity project:projects){
+       ApiProjectDTO dto=ApiProjectEntityMapper.fromEntityToProjectDTO(project);
+       dtos.add(dto);
+   }
+   return  dtos;
     }
 }
