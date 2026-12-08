@@ -17,6 +17,7 @@ public class StripeWebhookController {
             @RequestBody String rawPayload,
             @RequestHeader("Stripe-Signature") String signatureHeader
     ) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        webhookService.handleWebhook(rawPayload, signatureHeader);
+        return ResponseEntity.ok().build();
     }
 }
