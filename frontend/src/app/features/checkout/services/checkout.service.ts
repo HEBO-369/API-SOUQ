@@ -13,7 +13,7 @@ export class CheckoutService {
   private readonly http = inject(HttpClient);
   private readonly subscriptionsUrl = `${environment.apiBaseUrl}/v1/subscriptions`;
 
-  private readonly useMockCheckout = true; // true for mock checkout url
+  private readonly useMockCheckout = false; // true for mock checkout url
 
   getPlanSummary(planId: number): Observable<CheckoutPlanSummary> {
     return this.http.get<CheckoutPlanSummary>(

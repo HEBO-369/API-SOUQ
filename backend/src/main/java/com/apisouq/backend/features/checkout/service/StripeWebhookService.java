@@ -6,8 +6,9 @@ import com.apisouq.backend.features.checkout.gateway.StripeGateway.ParsedWebhook
 import com.apisouq.backend.features.checkout.repository.ProcessedWebhookEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
@@ -16,40 +17,38 @@ public class StripeWebhookService {
 
     private final StripeGateway stripeGateway;
     private final ProcessedWebhookEventRepository processedWebhookEventRepository;
+    private final FulfillmentService fulfillmentService;
+    private final TransactionTemplate transactionTemplate;
 
-    @Transactional
     public void handleWebhook(String rawPayload, String signatureHeader) {
         ParsedWebhookEvent event = stripeGateway.verifyAndParseWebhook(rawPayload, signatureHeader);
 
+        try {
+            transactionTemplate.executeWithoutResult(status -> processInTransaction(event));
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Concurrent or duplicate webhook constraint conflict for event {}: {}",
+                    event.eventId(), e.getMostSpecificCause().getMessage());
+        }
+    }
+
+    private void processInTransaction(ParsedWebhookEvent event) {
         if (processedWebhookEventRepository.existsById(event.eventId())) {
             log.info("Skipping already processed Stripe event: {}", event.eventId());
             return;
         }
 
         switch (event.eventType()) {
-            case "checkout.session.completed" -> handleCheckoutSessionCompleted(event);
-            case "checkout.session.expired" -> handleCheckoutSessionExpired(event);
-            case "account.updated" -> handleAccountUpdated(event);
+            case "checkout.session.completed" -> fulfillmentService.fulfillCheckoutSession(event);
+            case "checkout.session.expired" -> log.info("Received checkout.session.expired for session {}", event.checkoutSessionId());
+            case "account.updated" -> log.info("Received account.updated for account {}", event.stripeAccountId());
             default -> log.debug("Ignoring unhandled Stripe event type: {}", event.eventType());
         }
 
-        processedWebhookEventRepository.save(
+        processedWebhookEventRepository.saveAndFlush(
                 ProcessedWebhookEventEntity.builder()
                         .eventId(event.eventId())
                         .eventType(event.eventType())
                         .build()
         );
-    }
-
-    private void handleCheckoutSessionCompleted(ParsedWebhookEvent event) {
-        log.info("Received checkout.session.completed for session {}", event.checkoutSessionId());
-    }
-
-    private void handleCheckoutSessionExpired(ParsedWebhookEvent event) {
-        log.info("Received checkout.session.expired for session {}", event.checkoutSessionId());
-    }
-
-    private void handleAccountUpdated(ParsedWebhookEvent event) {
-        log.info("Received account.updated for account {}", event.stripeAccountId());
     }
 }

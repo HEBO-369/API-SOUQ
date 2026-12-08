@@ -2,6 +2,7 @@ package com.apisouq.backend.features.checkout.config;
 
 import com.apisouq.backend.features.checkout.service.CheckoutEligibilityValidator;
 import com.apisouq.backend.features.checkout.service.FeeCalculator;
+import com.apisouq.backend.features.checkout.service.SubscriptionDateCalculator;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,5 +18,9 @@ public class CheckoutConfig {
     @Bean
     public CheckoutEligibilityValidator checkoutEligibilityValidator() {
         return new CheckoutEligibilityValidator();
+    }
+    @Bean
+    public SubscriptionDateCalculator subscriptionDateCalculator() {
+        return new SubscriptionDateCalculator();
     }
 }
