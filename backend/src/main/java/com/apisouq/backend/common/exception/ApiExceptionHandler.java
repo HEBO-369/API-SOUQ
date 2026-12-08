@@ -75,8 +75,8 @@ public class ApiExceptionHandler {
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }
 
-    @ExceptionHandler(BountyConflictException.class)
-    public ResponseEntity<ApiErrorResponse> handleConflict(BountyConflictException exception) {
+    @ExceptionHandler({BountyConflictException.class, IllegalStateException.class})
+    public ResponseEntity<ApiErrorResponse> handleConflict(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }

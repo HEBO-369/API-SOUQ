@@ -25,7 +25,7 @@ public class CheckoutController {
             @AuthenticationPrincipal UserEntity currentUser,
             @Valid @RequestBody CreateCheckoutSessionRequest request
     ) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return checkoutService.createCheckoutSession(currentUser.getId(), request.planId());
     }
 
     @GetMapping("/{id}")

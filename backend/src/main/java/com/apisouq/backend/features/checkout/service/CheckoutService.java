@@ -4,17 +4,27 @@ import com.apisouq.backend.common.exception.ResourceNotFoundException;
 import com.apisouq.backend.features.checkout.dto.CheckoutPlanSummaryResponse;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionResponse;
 import com.apisouq.backend.features.checkout.dto.SubscriptionStatusResponse;
+import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
+import com.apisouq.backend.features.checkout.gateway.StripeGateway;
+import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.SellerEntity;
 import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
 import com.apisouq.backend.features.seller.repository.SubscriptionPlanRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class CheckoutService {
     private final SubscriptionPlanRepository subscriptionPlanRepository;
+    private final SubscriptionRepository subscriptionRepository;
+    private final CheckoutEligibilityValidator eligibilityValidator;
+    private final FeeCalculator feeCalculator;
+    private final StripeGateway stripeGateway;
 
     @Transactional(readOnly = true)
     public CheckoutPlanSummaryResponse getCheckoutPlanSummary(Integer planId) {
@@ -24,7 +34,7 @@ public class CheckoutService {
         ApiProjectEntity api = plan.getApiProject();
 
 // Hide plans of unpublished/rejected APIs so buyers can't enumerate them by ID
-        if (!"ACTIVE".equalsIgnoreCase(String.valueOf(api.getStatus()))) {
+        if (!isApiPublished(api)) {
             throw new ResourceNotFoundException("Subscription plan not found.");
         }
 
@@ -40,11 +50,69 @@ public class CheckoutService {
                 Boolean.TRUE.equals(plan.getIsActive())
         );
     }
+    @Transactional
     public CreateCheckoutSessionResponse createCheckoutSession(Integer buyerId, Integer planId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        SubscriptionPlanEntity plan = subscriptionPlanRepository.findById(planId)
+                .orElseThrow(() -> new ResourceNotFoundException("Subscription plan not found."));
+
+        ApiProjectEntity api = plan.getApiProject();
+        SellerEntity seller = api.getSeller();
+
+        boolean hasActiveSubscription = subscriptionRepository
+                .existsByBuyerIdAndApiProjectIdAndStatus(buyerId, api.getId(), "ACTIVE");
+
+        CheckoutEligibilityContext eligibilityContext = new CheckoutEligibilityContext(
+                buyerId,
+                seller.getUserId(),
+                Boolean.TRUE.equals(plan.getIsActive()),
+                isApiPublished(api),
+                seller.getStripeAccountId(),
+                Boolean.TRUE.equals(seller.getTransfersEnabled()),
+                hasActiveSubscription
+        );
+        eligibilityValidator.validate(eligibilityContext);
+
+        FeeBreakdown fees = feeCalculator.calculate(plan.getPrice());
+
+        List<SubscriptionEntity> existingPending = subscriptionRepository
+                .findAllByBuyerIdAndPlanIdAndStatus(buyerId, plan.getId(), "PENDING");
+        // Cancel all previous pending subscriptions
+        for (SubscriptionEntity pending : existingPending) {
+            pending.setStatus("CANCELLED");
+        }
+        subscriptionRepository.saveAll(existingPending);
+
+        SubscriptionEntity subscription = SubscriptionEntity.builder()
+                .buyerId(buyerId)
+                .apiProject(api)
+                .plan(plan)
+                .status("PENDING")
+                .requestsUsed(0)
+                .build();
+        subscription = subscriptionRepository.saveAndFlush(subscription);
+
+        StripeGateway.StripeCheckoutSessionResult session = stripeGateway.createCheckoutSession(
+                new StripeGateway.StripeCheckoutSessionCommand(
+                        subscription.getId(),
+                        plan.getName(),
+                        fees.totalCents(),
+                        fees.feeCents(),
+                        seller.getStripeAccountId()
+                )
+        );
+
+        subscription.setStripeCheckoutSessionId(session.sessionId());
+        subscriptionRepository.save(subscription);
+
+        return new CreateCheckoutSessionResponse(subscription.getId(), session.checkoutUrl());
     }
 
     public SubscriptionStatusResponse getSubscriptionStatus(Integer buyerId, Integer subscriptionId) {
         throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    private boolean isApiPublished(ApiProjectEntity api) {
+        String status = api.getStatus();
+        return "PUBLISHED".equalsIgnoreCase(status) || "ACTIVE".equalsIgnoreCase(status);
     }
 }
