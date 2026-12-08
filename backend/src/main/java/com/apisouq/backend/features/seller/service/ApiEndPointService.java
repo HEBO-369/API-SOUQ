@@ -10,6 +10,7 @@ package com.apisouq.backend.features.seller.service;
 
 import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
 import com.apisouq.backend.features.seller.dto.ApiEndPointDTO;
+import com.apisouq.backend.features.seller.endpoint.dto.EndPointCard;
 import com.apisouq.backend.features.seller.endpoint.validation.ValidateEndPoint;
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
@@ -20,6 +21,9 @@ import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -34,7 +38,7 @@ ErrorCollector errorCollector=new ErrorCollector();
         ApiProjectEntity project = apiProjectRepository
                 .findById(dto.getApiProjectID())
                 .orElseThrow(() -> new RuntimeException("Project not found"));
-      if(!  ValidateEndPoint.ValidateEndPoint(dto,errorCollector)){
+      if(!  ValidateEndPoint.validateEndPoint(dto,errorCollector)){
           throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
       }
         ApiEndpointEntity entity=new ApiEndpointEntity();
@@ -51,9 +55,9 @@ ErrorCollector errorCollector=new ErrorCollector();
         ApiProjectEntity project = apiProjectRepository
                 .findById(dto.getApiProjectID())
                 .orElseThrow(() -> new RuntimeException("Project not found"));
-        if(!  ValidateEndPoint.ValidateEndPoint(dto,errorCollector)){
-            throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-        }
+//        if(!  ValidateEndPoint.validateEndPoint(dto,errorCollector)){
+//            throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//        }
         ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId()).orElseThrow();
 
         ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project,apiEndpointEntity);
@@ -66,6 +70,37 @@ ErrorCollector errorCollector=new ErrorCollector();
 
     public void deleteEndPoint(Integer endPointID){
         apiEndPointRepository.deleteById(endPointID);
+    }
+
+    public List<EndPointCard> getAllEndpointsOfProject(Integer projectId){
+
+     ApiProjectEntity project=   apiProjectRepository.findById(projectId).orElseThrow(
+             ()->new RuntimeException("no project for this id "));
+     List<EndPointCard>dtos=new ArrayList<>();
+           for(ApiEndpointEntity endPoint:   apiEndPointRepository.findAllByApiProject_Id(projectId)){
+          dtos.add(EndPointMapp.toCardDTO(endPoint));
+      }
+           return  dtos;
+    }
+
+    public ApiEndPointDTO getCertainEndPoint(Integer projectId,Integer endPointId){
+
+        ApiProjectEntity project=   apiProjectRepository.findById(projectId).orElseThrow(
+                ()->new RuntimeException("no project for this id "));
+      ApiEndpointEntity apiEndpointEntity=  apiEndPointRepository.
+              findById(endPointId).orElseThrow(()->new RuntimeException("not endpoint with this id"));
+    return EndPointMapp.toDTO(apiEndpointEntity);
+    }
+
+public EndPointCard initializeEndPoint(EndPointCard endPointCard){
+        ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(endPointCard.getProjectId())
+                .orElseThrow(()->new RuntimeException("now project with this id"));
+        ApiEndpointEntity apiEndpointEntity=new ApiEndpointEntity();
+         apiEndpointEntity=EndPointMapp.toEntityFromCard(endPointCard,apiProjectEntity,apiEndpointEntity);
+            apiEndpointEntity=apiEndPointRepository.save(apiEndpointEntity);
+         endPointCard.setId(apiEndpointEntity.getId());
+return endPointCard;
+
     }
 
 }
