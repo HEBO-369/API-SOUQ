@@ -2,21 +2,62 @@ import { Routes } from '@angular/router';
 import { Shell } from './layout/shell/shell';
 import { loggedInGuard, roleGuard } from './core/guards/role.guard';
 import { AppComponent } from './layout/landing-page/app';
+import { ProjectLayout } from './layout/new_layout/project.layout/project.layout';
 
 export const routes: Routes = [
+  // Project Layout (separate from Shell)
+  {
+    path: 'projects/:id',
+    component: ProjectLayout,
+    canActivate: [roleGuard(['seller'])],
+    children: [
+      { path: '', redirectTo: 'hub-listing', pathMatch: 'full' },
+      {
+        path: 'requests',
+        loadComponent: () =>
+          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
+        data: { title: 'Requests' },
+      },
+   {
+  path: 'hub-listing',
+  loadComponent: () =>
+    import('./features/create_project/hub.listing/hub.listing')
+      .then(m => m.HubListing),
+},
+{
+  path: 'endpoints',
+  loadComponent: () =>
+    import('./features/create_project/endpoints.list/endpoints.list').then(m => m.EndpointsList),
+},
+{
+  path: 'endpoints/:endpointId',
+  loadComponent: () =>
+    import('./features/create_project/endpoint.detail/endpoint.detail').then(m => m.EndpointDetail),
+},
+      {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
+        data: { title: 'Analytics' },
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
+        data: { title: 'Settings' },
+      },
+    ],
+  },
+
+  // Main Application Layout
   {
     path: '',
     component: Shell,
     children: [
-//       { path: '', redirectTo: 'marketplace', pathMatch: 'full' },
-//       {
-//         path: 'marketplace',
-//         loadChildren: () =>
-//           import('./features/marketplace/marketplace.routes').then(m => m.MARKETPLACE_ROUTES),
-//       },
-
-      { path: '', component: AppComponent
-       },
+      {
+        path: '',
+        component: AppComponent,
+      },
       {
         path: 'auth',
         loadChildren: () =>
@@ -25,7 +66,8 @@ export const routes: Routes = [
       {
         path: 'marketplace',
         loadComponent: () =>
-          import('./features/marketplace/pages/market-place/market-place').then(m => m.MarketPlace),
+          import('./features/marketplace/pages/market-place/market-place')
+            .then(m => m.MarketPlace),
       },
       {
         path: 'marketplace/:apiId',
@@ -38,7 +80,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/bounty/pages/bounty/bounty').then(m => m.Bounty),
       },
-      // TODO(other-task): add the bounty details route for /bounties/:id
       {
         path: 'bounties/submit',
         canActivate: [roleGuard(['buyer'])],
@@ -50,8 +91,8 @@ export const routes: Routes = [
         path: 'publish',
         canActivate: [roleGuard(['seller'])],
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'Upload/Publish API' },
+          import('./features/create_project/my.projects/my.projects')
+            .then(m => m.MyProjects),
       },
       {
         path: 'checkout',
@@ -90,13 +131,15 @@ export const routes: Routes = [
         path: 'profile',
         canActivate: [loggedInGuard],
         loadComponent: () =>
-          import('./features/profile/pages/profile/profile').then(m => m.Profile),
+          import('./features/profile/pages/profile/profile')
+            .then(m => m.Profile),
       },
       {
         path: 'support',
         canActivate: [loggedInGuard],
         loadComponent: () =>
-          import('./features/support/pages/support/support').then(m => m.Support),
+          import('./features/support/pages/support/support')
+            .then(m => m.Support),
       },
       {
         path: 'admin/support',
@@ -129,7 +172,10 @@ export const routes: Routes = [
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: '404 - Page Not Found' },
       },
-      { path: '**', redirectTo: '404' },
+      {
+        path: '**',
+        redirectTo: '404',
+      },
     ],
   },
 ];
