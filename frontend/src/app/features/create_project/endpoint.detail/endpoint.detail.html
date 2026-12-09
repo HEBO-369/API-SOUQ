@@ -1,0 +1,315 @@
+<section class="page">
+  <a class="back" [routerLink]="['/projects', projectId, 'endpoints']">Back to endpoints</a>
+
+  @if (loading()) {
+    <p class="meta">Loading endpoint…</p>
+  } @else if (loadError()) {
+    <div class="panel error" role="alert">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn dark" (click)="load()">Try again</button>
+    </div>
+  } @else if (draft(); as d) {
+    <header class="head">
+      <h1>{{ d.name || 'Untitled endpoint' }}</h1>
+      <p class="line">
+        <span class="method" [class]="methodClass(d.httpMethod)">{{ d.httpMethod }}</span>
+        <span class="path">{{ d.path }}</span>
+      </p>
+    </header>
+
+    <!-- ===================== Basics ===================== -->
+    <div class="card">
+      <h2>Basics</h2>
+
+      <label class="field">
+        <span>Name</span>
+        <input type="text" [(ngModel)]="d.name" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Description</span>
+        <textarea rows="3" [(ngModel)]="d.description"></textarea>
+      </label>
+
+      <div class="grid-method">
+        <label class="field">
+          <span>HTTP method</span>
+          <select [(ngModel)]="d.httpMethod">
+            @for (m of methods; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Path</span>
+          <input type="text" class="mono" [(ngModel)]="d.path" [placeholder]="pathPlaceholder" autocomplete="off" />
+        </label>
+      </div>
+      <p class="note">Write path variables inside curly braces, like /cities/&#123;cityId&#125;/weather.</p>
+    </div>
+
+    <!-- ===================== Path parameters ===================== -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Path parameters</h2>
+        <button type="button" class="btn dark small" (click)="addPathParamsFromPath(d)">Add from the path</button>
+      </div>
+      <p class="note">Each variable in the path needs a parameter with the same name.</p>
+      <ng-container [ngTemplateOutlet]="paramList" [ngTemplateOutletContext]="{ list: d.pathParams, isPath: true }" />
+    </div>
+
+    <!-- ===================== Query parameters ===================== -->
+    <div class="card">
+      <h2>Query parameters</h2>
+      <p class="note">Values after the question mark in the URL, like ?units=metric.</p>
+      <ng-container [ngTemplateOutlet]="paramList" [ngTemplateOutletContext]="{ list: d.queryParams, isPath: false }" />
+    </div>
+
+    <!-- ===================== Headers ===================== -->
+    <div class="card">
+      <h2>Request headers</h2>
+      <p class="note">Only custom headers for your API, like Accept-Language. Standard headers are added automatically.</p>
+
+      @for (h of d.headers; track h; let i = $index) {
+        <div class="item">
+          <div class="item-head">
+            <h3>{{ h.name || 'New header' }}</h3>
+            <button type="button" class="link" (click)="removeAt(d.headers, i)">Remove</button>
+          </div>
+          <div class="grid2">
+            <label class="field">
+              <span>Name</span>
+              <input type="text" [(ngModel)]="h.name" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Example value</span>
+              <input type="text" [(ngModel)]="h.example" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Description</span>
+            <input type="text" [(ngModel)]="h.description" autocomplete="off" />
+          </label>
+          <label class="check"><input type="checkbox" [(ngModel)]="h.required" /> Required</label>
+        </div>
+      } @empty {
+        <p class="none">No headers.</p>
+      }
+      <button type="button" class="btn" (click)="d.headers.push(newHeader())">Add header</button>
+    </div>
+
+    <!-- ===================== Request body ===================== -->
+    <div class="card">
+      <h2>Request body</h2>
+      <p class="note">Leave the type as NONE for requests without a body, like GET and DELETE.</p>
+      <ng-container [ngTemplateOutlet]="bodyEditor" [ngTemplateOutletContext]="{ b: d.requestBody, isRequest: true }" />
+    </div>
+
+    <!-- ===================== Responses ===================== -->
+    <div class="card">
+      <h2>Responses</h2>
+      <p class="note">Every response your endpoint can return. The example you give for each one is shown to buyers.</p>
+
+      @for (r of d.responses; track r; let i = $index) {
+        <div class="item">
+          <div class="item-head">
+            <h3>Response {{ r.status || 'without status' }}</h3>
+            <button type="button" class="link" (click)="removeAt(d.responses, i)">Remove</button>
+          </div>
+
+          <div class="grid-status">
+            <label class="field">
+              <span>Status code</span>
+              <input type="text" inputmode="numeric" class="mono" [(ngModel)]="r.status" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Description</span>
+              <input type="text" [(ngModel)]="r.description" autocomplete="off" />
+            </label>
+          </div>
+
+          <h4>Headers</h4>
+          @for (h of r.headers; track h; let j = $index) {
+            <div class="mini">
+              <label class="field">
+                <span>Name</span>
+                <input type="text" [(ngModel)]="h.name" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Description</span>
+                <input type="text" [(ngModel)]="h.description" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Example value</span>
+                <input type="text" [(ngModel)]="h.example" autocomplete="off" />
+              </label>
+              <button type="button" class="link" (click)="removeAt(r.headers, j)">Remove</button>
+            </div>
+          } @empty {
+            <p class="none">No response headers.</p>
+          }
+          <button type="button" class="btn small" (click)="r.headers.push(newResponseHeader())">Add response header</button>
+
+          <h4>Body</h4>
+          <ng-container [ngTemplateOutlet]="bodyEditor" [ngTemplateOutletContext]="{ b: r.body, isRequest: false }" />
+        </div>
+      } @empty {
+        <p class="none">No responses yet.</p>
+      }
+      <button type="button" class="btn" (click)="d.responses.push(newResponse())">Add response</button>
+    </div>
+
+    <!-- ===================== Delete ===================== -->
+    <div class="card danger">
+      <h2>Delete endpoint</h2>
+      <p class="note">This removes the endpoint and everything you defined for it.</p>
+      @if (deleteAsked()) {
+        <div class="actions">
+          <button type="button" class="btn red" [disabled]="deleting()" (click)="confirmDelete()">
+            {{ deleting() ? 'Deleting…' : 'Yes, delete this endpoint' }}
+          </button>
+          <button type="button" class="btn cancel" [disabled]="deleting()" (click)="cancelDelete()">Keep it</button>
+        </div>
+      } @else {
+        <button type="button" class="btn red" (click)="askDelete()">Delete endpoint</button>
+      }
+    </div>
+
+    <!-- ===================== Save bar ===================== -->
+    <div class="bar">
+      @if (saveErrors().length) {
+        <div class="server-error" role="alert">
+          @for (m of saveErrors(); track $index) {
+            <p>{{ m }}</p>
+          }
+        </div>
+      }
+      @if (saved()) {
+        <div class="ok" role="status">Changes saved.</div>
+      }
+      <div class="actions">
+        <button type="button" class="btn" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'Saving…' : 'Save changes' }}
+        </button>
+        <button type="button" class="btn cancel" [disabled]="saving()" (click)="discard()">Discard changes</button>
+      </div>
+    </div>
+  }
+</section>
+
+<!-- ================================================================== -->
+<!-- Reusable pieces                                                     -->
+<!-- ================================================================== -->
+
+<!-- list of parameters (path or query) -->
+<ng-template #paramList let-list="list" let-isPath="isPath">
+  @for (p of list; track p; let i = $index) {
+    <div class="item">
+      <div class="item-head">
+        <h3>{{ p.name || 'New parameter' }}</h3>
+        <button type="button" class="link" (click)="removeAt(list, i)">Remove</button>
+      </div>
+
+      <div class="grid2">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" [(ngModel)]="p.name" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Type</span>
+          <select [(ngModel)]="p.type">
+            @for (t of paramTypes; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Description</span>
+        <input type="text" [(ngModel)]="p.description" autocomplete="off" />
+      </label>
+
+      <div class="grid2">
+        <label class="field">
+          <span>Allowed values <em>(separate with commas)</em></span>
+          <input type="text" [(ngModel)]="p.enumText" placeholder="metric, imperial" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Example value</span>
+          <input type="text" [(ngModel)]="p.example" autocomplete="off" />
+        </label>
+      </div>
+
+      @if (!isPath) {
+        <div class="grid2">
+          <label class="field">
+            <span>Default value</span>
+            <input type="text" [(ngModel)]="p.defaultText" autocomplete="off" />
+          </label>
+          <label class="check"><input type="checkbox" [(ngModel)]="p.required" /> Required</label>
+        </div>
+      }
+    </div>
+  } @empty {
+    <p class="none">Nothing here yet.</p>
+  }
+  <button type="button" class="btn" (click)="list.push(newParam())">Add parameter</button>
+</ng-template>
+
+<!-- body editor (request body and response bodies) -->
+<ng-template #bodyEditor let-b="b" let-isRequest="isRequest">
+  <label class="field">
+    <span>Body type</span>
+    <select [ngModel]="b.type" (ngModelChange)="setBodyType(b, $event)">
+      @for (t of bodyTypes; track t) {
+        <option [value]="t">{{ t }}</option>
+      }
+    </select>
+  </label>
+
+  @if (b.type !== 'NONE') {
+    <div class="grid2">
+      <label class="field">
+        <span>Content type</span>
+        @if (b.type === 'TEXT') {
+          <select [(ngModel)]="b.contentType">
+            @for (c of textContentTypes; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        } @else {
+          <input type="text" class="mono" [(ngModel)]="b.contentType" autocomplete="off" />
+        }
+      </label>
+      @if (isRequest) {
+        <label class="check"><input type="checkbox" [(ngModel)]="b.required" /> Body is required</label>
+      }
+    </div>
+
+    <label class="field">
+      <span>Description</span>
+      <input type="text" [(ngModel)]="b.description" autocomplete="off" />
+    </label>
+
+    <label class="field">
+      <span>Example</span>
+      <textarea rows="6" class="mono" [(ngModel)]="b.exampleText"></textarea>
+    </label>
+
+    @if (b.type === 'JSON') {
+      <div class="schema-tools">
+        <button type="button" class="btn dark small" (click)="buildSchema(b)">Build schema from example</button>
+        @if (b.schemaMsg) {
+          <small class="err">{{ b.schemaMsg }}</small>
+        }
+      </div>
+      <label class="field">
+        <span>Schema</span>
+        <textarea rows="10" class="mono" [(ngModel)]="b.schemaText"></textarea>
+        <small class="note">Allowed keywords: type, properties, required, items, enum, description and format.</small>
+      </label>
+    }
+  }
+</ng-template>
