@@ -2,6 +2,7 @@ package com.apisouq.backend.features.checkout;
 
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway.StripeCheckoutSessionCommand;
@@ -98,7 +99,7 @@ class CheckoutControllerIT {
                 .findByStripeCheckoutSessionId("cs_test_new_500")
                 .orElseThrow();
         assertThat(saved.getBuyerId()).isEqualTo(BUYER_CLEAN_ID);
-        assertThat(saved.getStatus()).isEqualTo("PENDING");
+        assertThat(saved.getStatus()).isEqualTo(SubscriptionStatus.PENDING);
         assertThat(saved.getId()).isEqualTo(cmd.subscriptionId());
     }
 

@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.checkout.service;
 
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway.ParsedWebhookEvent;
 import com.apisouq.backend.features.checkout.repository.PaymentTransactionRepository;
@@ -48,7 +49,7 @@ class SessionExpiryTest {
     void shouldCancelPendingSubscriptionWhenSessionExpires() {
         SubscriptionEntity sub = SubscriptionEntity.builder()
                 .id(10)
-                .status("PENDING")
+                .status(SubscriptionStatus.PENDING)
                 .stripeCheckoutSessionId("cs_expired_1")
                 .build();
         when(subscriptionRepository.findByStripeCheckoutSessionId("cs_expired_1"))
@@ -56,7 +57,7 @@ class SessionExpiryTest {
 
         fulfillmentService.expireCheckoutSession(expiredEvent("evt_1", "cs_expired_1"));
 
-        assertThat(sub.getStatus()).isEqualTo("CANCELLED");
+        assertThat(sub.getStatus()).isEqualTo(SubscriptionStatus.CANCELLED);
         verify(subscriptionRepository).saveAndFlush(sub);
     }
 
@@ -64,7 +65,7 @@ class SessionExpiryTest {
     void shouldNotTouchActiveSubscriptionWhenLateExpiredEventArrives() {
         SubscriptionEntity sub = SubscriptionEntity.builder()
                 .id(11)
-                .status("ACTIVE")
+                .status(SubscriptionStatus.ACTIVE)
                 .stripeCheckoutSessionId("cs_already_active")
                 .build();
         when(subscriptionRepository.findByStripeCheckoutSessionId("cs_already_active"))
@@ -72,7 +73,7 @@ class SessionExpiryTest {
 
         fulfillmentService.expireCheckoutSession(expiredEvent("evt_2", "cs_already_active"));
 
-        assertThat(sub.getStatus()).isEqualTo("ACTIVE");
+        assertThat(sub.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
         verify(subscriptionRepository, never()).saveAndFlush(any());
     }
 

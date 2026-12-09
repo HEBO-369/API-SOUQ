@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.checkout.repository;
 
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.entity.PaymentTransactionEntity;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
@@ -51,10 +52,10 @@ class CheckoutRepositoryTest {
         @Test
         void shouldDetectExistingActiveSubscriptionOnly() {
             assertThat(subscriptionRepository.existsByBuyerIdAndApiProjectIdAndStatus(
-                    BUYER_WITH_ACTIVE_SUB, OCR_API_ID, "ACTIVE")).isTrue();
+                    BUYER_WITH_ACTIVE_SUB, OCR_API_ID, SubscriptionStatus.ACTIVE)).isTrue();
 
             assertThat(subscriptionRepository.existsByBuyerIdAndApiProjectIdAndStatus(
-                    BUYER_WITH_PENDING_SUB, OCR_API_ID, "ACTIVE")).isFalse();
+                    BUYER_WITH_PENDING_SUB, OCR_API_ID, SubscriptionStatus.ACTIVE)).isFalse();
         }
 
         @Test
@@ -64,13 +65,13 @@ class CheckoutRepositoryTest {
 
             assertThat(found).isPresent();
             assertThat(found.get().getBuyerId()).isEqualTo(BUYER_WITH_PENDING_SUB);
-            assertThat(found.get().getStatus()).isEqualTo("PENDING");
+            assertThat(found.get().getStatus()).isEqualTo(SubscriptionStatus.PENDING);
         }
 
         @Test
         void shouldRejectSecondActiveSubscriptionForSameBuyerAndApi() {
             SubscriptionEntity duplicateActive = buildSubscription(
-                    BUYER_WITH_ACTIVE_SUB, "ACTIVE", "cs_test_dup_active");
+                    BUYER_WITH_ACTIVE_SUB, SubscriptionStatus.ACTIVE, "cs_test_dup_active");
 
             assertThatThrownBy(() -> subscriptionRepository.saveAndFlush(duplicateActive))
                     .isInstanceOf(DataIntegrityViolationException.class);
@@ -79,7 +80,7 @@ class CheckoutRepositoryTest {
         @Test
         void shouldAllowMultiplePendingSubscriptionsForSameBuyerAndApi() {
             SubscriptionEntity secondPending = buildSubscription(
-                    BUYER_WITH_PENDING_SUB, "PENDING", "cs_test_second_pending");
+                    BUYER_WITH_PENDING_SUB, SubscriptionStatus.PENDING, "cs_test_second_pending");
 
             SubscriptionEntity saved = subscriptionRepository.saveAndFlush(secondPending);
 
@@ -89,13 +90,13 @@ class CheckoutRepositoryTest {
         @Test
         void shouldRejectDuplicateStripeCheckoutSessionId() {
             SubscriptionEntity duplicateSession = buildSubscription(
-                    BUYER_WITH_PENDING_SUB, "PENDING", "cs_test_pending_9102");
+                    BUYER_WITH_PENDING_SUB, SubscriptionStatus.PENDING, "cs_test_pending_9102");
 
             assertThatThrownBy(() -> subscriptionRepository.saveAndFlush(duplicateSession))
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
 
-        private SubscriptionEntity buildSubscription(int buyerId, String status, String sessionId) {
+        private SubscriptionEntity buildSubscription(int buyerId, SubscriptionStatus status, String sessionId) {
             ApiProjectEntity api = apiProjectRepository.getReferenceById(OCR_API_ID);
             SubscriptionPlanEntity plan = subscriptionPlanRepository.getReferenceById(PRO_PLAN_ID);
             return SubscriptionEntity.builder()
@@ -176,7 +177,7 @@ class CheckoutRepositoryTest {
                             .buyerId(9104)
                             .apiProject(entityManager.getReference(ApiProjectEntity.class, 9102))
                             .plan(entityManager.getReference(SubscriptionPlanEntity.class, 9103))
-                            .status("PENDING")
+                            .status(SubscriptionStatus.PENDING)
                             .stripeCheckoutSessionId("cs_test_fresh_pending")
                             .build()
             );
@@ -188,9 +189,9 @@ class CheckoutRepositoryTest {
             int updated = subscriptionRepository.cancelStalePendingSubscriptions(cutoff, now);
 
             assertThat(updated).isGreaterThanOrEqualTo(1);
-            assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo("CANCELLED");
-            assertThat(subscriptionRepository.findById(freshPending.getId()).orElseThrow().getStatus()).isEqualTo("PENDING");
-            assertThat(subscriptionRepository.findById(9101).orElseThrow().getStatus()).isEqualTo("ACTIVE");
+            assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.CANCELLED);
+            assertThat(subscriptionRepository.findById(freshPending.getId()).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.PENDING);
+            assertThat(subscriptionRepository.findById(9101).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
         }
 
         @Test
@@ -209,7 +210,7 @@ class CheckoutRepositoryTest {
                             .buyerId(9104)
                             .apiProject(entityManager.getReference(ApiProjectEntity.class, 9102))
                             .plan(entityManager.getReference(SubscriptionPlanEntity.class, 9103))
-                            .status("ACTIVE")
+                            .status(SubscriptionStatus.ACTIVE)
                             .startDate(now.minusDays(5))
                             .endDate(now.plusDays(25))
                             .stripeCheckoutSessionId("cs_test_valid_active")
@@ -219,9 +220,9 @@ class CheckoutRepositoryTest {
             int updated = subscriptionRepository.expireEndedActiveSubscriptions(now);
 
             assertThat(updated).isGreaterThanOrEqualTo(1);
-            assertThat(subscriptionRepository.findById(9101).orElseThrow().getStatus()).isEqualTo("EXPIRED");
-            assertThat(subscriptionRepository.findById(validActive.getId()).orElseThrow().getStatus()).isEqualTo("ACTIVE");
-            assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo("PENDING");
+            assertThat(subscriptionRepository.findById(9101).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.EXPIRED);
+            assertThat(subscriptionRepository.findById(validActive.getId()).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
+            assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.PENDING);
         }
     }
 }

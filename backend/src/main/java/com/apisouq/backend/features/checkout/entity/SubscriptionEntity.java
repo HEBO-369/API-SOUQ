@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.checkout.entity;
 
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
 import jakarta.persistence.*;
@@ -43,9 +44,9 @@ public class SubscriptionEntity {
     @Column(name = "requests_used")
     private Integer requestsUsed = 0;
 
-    @Builder.Default
-    @Column(name = "status", nullable = false, length = 50)
-    private String status = "PENDING";
+    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
+    private SubscriptionStatus status;
 
     @Column(name = "stripe_checkout_session_id", length = 255)
     private String stripeCheckoutSessionId;

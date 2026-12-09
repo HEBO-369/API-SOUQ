@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.checkout.service;
 
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.entity.PaymentTransactionEntity;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway.ParsedWebhookEvent;
@@ -48,7 +49,7 @@ public class FulfillmentService {
             return;
         }
 
-        if (!"PENDING".equalsIgnoreCase(subscription.getStatus())) {
+        if (subscription.getStatus() != SubscriptionStatus.PENDING) {
             log.warn("Subscription {} is already in status {}; skipping event {}",
                     subscription.getId(), subscription.getStatus(), event.eventId());
             return;
@@ -57,7 +58,7 @@ public class FulfillmentService {
         // skip if another checkout for the same API already went through
         ApiProjectEntity api = subscription.getApiProject();
         if (subscriptionRepository.existsByBuyerIdAndApiProjectIdAndStatus(
-                subscription.getBuyerId(), api.getId(), "ACTIVE")) {
+                subscription.getBuyerId(), api.getId(), SubscriptionStatus.ACTIVE)) {
             log.warn("Buyer {} already has an ACTIVE subscription on API {}; skipping subscription {}",
                     subscription.getBuyerId(), api.getId(), subscription.getId());
             return;
@@ -67,7 +68,7 @@ public class FulfillmentService {
         Instant startInstant = Instant.now();
         Instant endInstant = subscriptionDateCalculator.calculateEndDate(startInstant, plan.getDurationDays());
 
-        subscription.setStatus("ACTIVE");
+        subscription.setStatus(SubscriptionStatus.ACTIVE);
         subscription.setStartDate(LocalDateTime.ofInstant(startInstant, ZoneOffset.UTC));
         subscription.setEndDate(LocalDateTime.ofInstant(endInstant, ZoneOffset.UTC));
         subscriptionRepository.saveAndFlush(subscription);
@@ -104,13 +105,13 @@ public class FulfillmentService {
             return;
         }
 
-        if (!"PENDING".equalsIgnoreCase(subscription.getStatus())) {
+        if (subscription.getStatus() != SubscriptionStatus.PENDING) {
             log.info("Subscription {} is in status {}; skipping expiration event {}",
                     subscription.getId(), subscription.getStatus(), event.eventId());
             return;
         }
 
-        subscription.setStatus("CANCELLED");
+        subscription.setStatus(SubscriptionStatus.CANCELLED);
         subscriptionRepository.saveAndFlush(subscription);
         log.info("Cancelled subscription {} after Stripe session {} expired",
                 subscription.getId(), event.checkoutSessionId());

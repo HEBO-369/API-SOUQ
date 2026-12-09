@@ -2,6 +2,7 @@ package com.apisouq.backend.features.checkout;
 
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.auth.repository.UserEntityRepository;
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway.ParsedWebhookEvent;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway.StripeCheckoutSessionResult;
@@ -77,7 +78,7 @@ class CheckoutConcurrencyIT {
 
         // only one subscription must end up ACTIVE in Postgres
         long activeCount = subscriptionRepository.countByBuyerIdAndApiProjectIdAndStatus(
-                BUYER_CLEAN_ID, OCR_API_ID, "ACTIVE");
+                BUYER_CLEAN_ID, OCR_API_ID, SubscriptionStatus.ACTIVE);
         assertThat(activeCount).isEqualTo(1);
     }
 

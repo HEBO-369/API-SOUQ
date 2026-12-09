@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.checkout;
 
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.entity.PaymentTransactionEntity;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway;
@@ -67,7 +68,7 @@ class StripeWebhookIT {
                 .andExpect(status().isOk());
 
         SubscriptionEntity sub = subscriptionRepository.findById(9102).orElseThrow();
-        assertThat(sub.getStatus()).isEqualTo("ACTIVE");
+        assertThat(sub.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
         assertThat(sub.getStartDate()).isNotNull();
         assertThat(sub.getEndDate()).isNotNull();
         assertThat(ChronoUnit.DAYS.between(sub.getStartDate(), sub.getEndDate())).isEqualTo(30);
@@ -94,7 +95,7 @@ class StripeWebhookIT {
                 .andExpect(status().isBadRequest());
 
         SubscriptionEntity sub = subscriptionRepository.findById(9102).orElseThrow();
-        assertThat(sub.getStatus()).isEqualTo("PENDING");
+        assertThat(sub.getStatus()).isEqualTo(SubscriptionStatus.PENDING);
     }
 
     @Test
@@ -154,6 +155,6 @@ class StripeWebhookIT {
                 .andExpect(status().isOk());
 
         assertThat(paymentTransactionRepository.findByExternalReference("pi_test_unknown_999")).isEmpty();
-        assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo("PENDING");
+        assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo(SubscriptionStatus.PENDING);
     }
 }

@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.checkout.service;
 
 import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.dto.CheckoutPlanSummaryResponse;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionResponse;
 import com.apisouq.backend.features.checkout.dto.SubscriptionStatusResponse;
@@ -59,7 +60,7 @@ public class CheckoutService {
         SellerEntity seller = api.getSeller();
 
         boolean hasActiveSubscription = subscriptionRepository
-                .existsByBuyerIdAndApiProjectIdAndStatus(buyerId, api.getId(), "ACTIVE");
+                .existsByBuyerIdAndApiProjectIdAndStatus(buyerId, api.getId(), SubscriptionStatus.ACTIVE);
 
         CheckoutEligibilityContext eligibilityContext = new CheckoutEligibilityContext(
                 buyerId,
@@ -75,10 +76,10 @@ public class CheckoutService {
         FeeBreakdown fees = feeCalculator.calculate(plan.getPrice());
 
         List<SubscriptionEntity> existingPending = subscriptionRepository
-                .findAllByBuyerIdAndPlanIdAndStatus(buyerId, plan.getId(), "PENDING");
+                .findAllByBuyerIdAndPlanIdAndStatus(buyerId, plan.getId(), SubscriptionStatus.PENDING);
         // Cancel all previous pending subscriptions
         for (SubscriptionEntity pending : existingPending) {
-            pending.setStatus("CANCELLED");
+            pending.setStatus(SubscriptionStatus.CANCELLED);
         }
         subscriptionRepository.saveAll(existingPending);
 
@@ -86,7 +87,7 @@ public class CheckoutService {
                 .buyerId(buyerId)
                 .apiProject(api)
                 .plan(plan)
-                .status("PENDING")
+                .status(SubscriptionStatus.PENDING)
                 .requestsUsed(0)
                 .build();
         subscription = subscriptionRepository.saveAndFlush(subscription);
@@ -122,7 +123,7 @@ public class CheckoutService {
                 subscription.getPlan().getId(),
                 subscription.getApiProject().getTitle(),
                 subscription.getPlan().getName(),
-                subscription.getStatus(),
+                subscription.getStatus() != null ? subscription.getStatus().name() : null,
                 subscription.getStartDate(),
                 subscription.getEndDate()
         );
