@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiCard } from '../../components/api-card/api-card';
+import { ApiCard } from '../../../../../../shared/components/api-card/api-card';
 import { ApiCardDto, ApiFilter, FilterOptions, PageResponse } from '../../models/marketplace.models';
 import { MarketplaceApi } from '../../services/marketplace-api';
 

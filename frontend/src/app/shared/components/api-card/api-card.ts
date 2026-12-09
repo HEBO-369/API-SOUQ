@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
-import { ApiCardDto } from '../../models/marketplace.models';
+import { ApiCardDto } from '../../../features/marketplace/pages/market-place/models/marketplace.models';
 
 interface Tag {
   label: string;

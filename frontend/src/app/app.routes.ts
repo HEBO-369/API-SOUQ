@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { Shell } from './layout/shell/shell';
 import { loggedInGuard, roleGuard } from './core/guards/role.guard';
 import { AppComponent } from './layout/landing-page/app';
+import {Placeholder} from './shared/placeholder/placeholder';
 
 export const routes: Routes = [
   {
@@ -45,6 +46,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: 'Submit Bounty' },
+      },
+      {
+        path: 'profile/projects/:apiId',
+        canActivate: [loggedInGuard],
+        component: Placeholder,
       },
       {
         path: 'publish',
