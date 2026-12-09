@@ -1,3 +1,7 @@
+/*
+exmample validators not very good need to improve and improve their rules can make later
+ */
+
 package com.apisouq.backend.features.seller.endpoint.validation;
 
 import com.apisouq.backend.features.seller.dto.ApiEndPointDTO;
@@ -12,27 +16,31 @@ public class ValidateEndPoint {
             ApiEndPointDTO dto,
             ErrorCollector errorCollector) {
 
+        System.out.println("ffffffffffffffffffffffffffffffffffffffffffff\n"+dto.getDummyInputData());
+
         // 1. Map JSON to IoSchema
         IoSchemaMapper ioSchemaMapper =
                 new IoSchemaMapper(new ObjectMapper(), errorCollector);
 
         IoSchema ioSchema = ioSchemaMapper.map(dto.getIoSchema());
 
+
         if (ioSchema == null) {
             return false;
         }
+        System.out.println(ioSchema.toString());
 
         boolean valid = true;
 
         // 2. Validate Path Parameters
         ParamValidator pathParamValidator =
-                new ParamValidator(ioSchema.getPathParams(), errorCollector);
+                new ParamValidator(ioSchema.getPathParams(), errorCollector,dto.getPath(),true);
 
         valid &= pathParamValidator.isValidate();
 
         // 3. Validate Query Parameters
         ParamValidator queryParamValidator =
-                new ParamValidator(ioSchema.getQueryParams(), errorCollector);
+                new ParamValidator(ioSchema.getQueryParams(), errorCollector,"",false);
 
         valid &= queryParamValidator.isValidate();
 
@@ -60,14 +68,21 @@ public class ValidateEndPoint {
 
         valid &= validateResponse.validate(ioSchema.getResponses());
 
-        // 7. Validate Output Examples
-        ValidateOutputExample validateOutputExample =
-                new ValidateOutputExample(errorCollector);
-
-        valid &= validateOutputExample.validate(
-                dto.getDummyOutputData(),
-                ioSchema
-        );
+//        ValidateInputExample validateInputExample=
+//                new ValidateInputExample(errorCollector);
+//        valid&=validateInputExample.validate(
+//                dto.getDummyInputData(),
+//                ioSchema
+//        );
+//
+//        // 8. Validate Output Examples
+//        ValidateOutputExample validateOutputExample =
+//                new ValidateOutputExample(errorCollector);
+//
+//        valid &= validateOutputExample.validate(
+//                dto.getDummyOutputData(),
+//                ioSchema
+//        );
 
         return valid;
     }

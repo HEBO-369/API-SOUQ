@@ -406,8 +406,7 @@ public class ValidateBody {
 
                     Collection<String> fieldNames2 = node.propertyNames();
 
-                    Iterator<String> names = node.propertyNames().iterator();
-
+                    Iterator<String> names = properties.propertyNames().iterator();
 //                    Iterator<String> names = properties.fieldNames();
 
                     while (names.hasNext()) {

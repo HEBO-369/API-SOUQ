@@ -1,6 +1,7 @@
 
 package com.apisouq.backend.features.seller.endpoint.dto;
 
+import lombok.Data;
 import tools.jackson.databind.JsonNode;
 
 //import com.fasterxml.jackson.databind.JsonNode;
@@ -9,7 +10,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-
+@Data
 public class ParamSpec {
     private String name;
     private  String type;

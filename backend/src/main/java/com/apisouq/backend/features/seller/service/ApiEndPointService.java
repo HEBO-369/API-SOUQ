@@ -4,6 +4,9 @@ his project
 also can make it by override autherization at controller
 
 there is check also normalize path must be unique this constrain in DB it self put it in code
+
+ error controller must update as this design mean every requests use the same object so it collect errors
+ from different requests we need change design to make for every request one controller
  */
 
 package com.apisouq.backend.features.seller.service;
@@ -18,6 +21,7 @@ import com.apisouq.backend.features.seller.mapper.EndPointMapp;
 import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
+import com.apisouq.backend.features.seller.validation.ValidationError;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,7 +36,11 @@ public class ApiEndPointService {
     ApiEndPointRepository apiEndPointRepository;
     @Autowired
 ApiProjectRepository apiProjectRepository;
-ErrorCollector errorCollector=new ErrorCollector();
+
+    ErrorCollector errorCollector=new ErrorCollector();
+//    public ApiEndPointService(ErrorCollector errorCollector){
+//        this.errorCollector=errorCollector;
+//    }
     public ApiEndPointDTO createEndPoint(ApiEndPointDTO dto) {
 
         ApiProjectEntity project = apiProjectRepository
@@ -55,9 +63,18 @@ ErrorCollector errorCollector=new ErrorCollector();
         ApiProjectEntity project = apiProjectRepository
                 .findById(dto.getApiProjectID())
                 .orElseThrow(() -> new RuntimeException("Project not found"));
-//        if(!  ValidateEndPoint.validateEndPoint(dto,errorCollector)){
-//            throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//        }
+        if(!  ValidateEndPoint.validateEndPoint(dto,errorCollector)){
+            System.out.println("this error here");
+            for(ValidationError e:errorCollector.getErrors()){
+                System.out.println(e.toString());
+            }
+            throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+        }
+   String normalizedPath=     PathNormalizer.normalize(dto.getPath());
+       if( apiEndPointRepository.findByNormalizedPathAndApiProject_Id(normalizedPath,dto.getApiProjectID()).isPresent()){
+           throw new RuntimeException("two normalized path in same project ");
+       }
+
         ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId()).orElseThrow();
 
         ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project,apiEndpointEntity);
@@ -93,6 +110,14 @@ ErrorCollector errorCollector=new ErrorCollector();
     }
 
 public EndPointCard initializeEndPoint(EndPointCard endPointCard){
+
+        //use this if still put path in initialize endpoint
+    String normalizedPath=     PathNormalizer.normalize(endPointCard.getPath());
+    if( apiEndPointRepository.findByNormalizedPathAndApiProject_Id(normalizedPath,endPointCard.getProjectId()).isPresent()){
+        throw new RuntimeException("two normalized path in same project ");
+    }
+
+
         ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(endPointCard.getProjectId())
                 .orElseThrow(()->new RuntimeException("now project with this id"));
         ApiEndpointEntity apiEndpointEntity=new ApiEndpointEntity();

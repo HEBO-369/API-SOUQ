@@ -3,19 +3,20 @@
  * toDraft()  : backend endpoint  -> draft   (when the page loads)
  * toPayload(): draft -> backend endpoint    (when the user presses Save)
  *
- * All the JSON field names the backend expects live in this one file.
+ * All the JSON field names live in this one file and match the backend classes exactly
+ * (IoSchema, ParamSpec, HeaderSpec, BodySpec, ResponseSpec), because the backend converts
+ * ioSchema with an ObjectMapper and any unknown property would be an error.
  * No validation happens here: we only convert text into the right JSON types
  * (for example "5" -> 5 for an INTEGER) and leave every rule to the backend.
  */
+// import { EndpointDto } from './endpoint.model';
 
 import { EndpointDto } from "./EndpointModel";
 
-export const PARAM_TYPES = ['STRING', 'INTEGER', 'NUMBER', 'BOOLEAN'];
+// ParamSpec.type is validated against lower-case names (EndPointValidationConstants.ALLOWED_TYPES)
+export const PARAM_TYPES = ['string', 'integer', 'number', 'boolean'];
 export const BODY_TYPES = ['NONE', 'TEXT', 'JSON'];
 export const TEXT_CONTENT_TYPES = ['text/plain', 'text/html', 'text/csv', 'application/xml', 'text/xml'];
-
-/** The older spec forbids "required" on path params (rule P6). Set to true if the backend wants it. */
-const SEND_REQUIRED_FOR_PATH_PARAMS = false;
 
 /** Thrown when a JSON text area can't be parsed, so we can tell the user which one. */
 export class DraftJsonError extends Error {}
@@ -73,7 +74,7 @@ export const defaultContentType = (type: string): string =>
   type === 'JSON' ? 'application/json' : type === 'TEXT' ? 'text/plain' : '';
 
 export const emptyParam = (): ParamDraft => ({
-  name: '', type: 'STRING', required: false, description: '', enumText: '', defaultText: '', example: '',
+  name: '', type: 'string', required: false, description: '', enumText: '', defaultText: '', example: '',
 });
 export const emptyHeader = (): HeaderDraft => ({ name: '', required: false, description: '', example: '' });
 export const emptyResponseHeader = (): ResponseHeaderDraft => ({ name: '', description: '', example: '' });
@@ -131,11 +132,11 @@ function ciGet(obj: any, key: string): unknown {
 function paramToDraft(p: any, examples: any): ParamDraft {
   return {
     name: p?.name ?? '',
-    type: (p?.type ?? 'STRING').toString().toUpperCase(),
+    type: (p?.type ?? 'string').toString().toLowerCase(),
     required: !!p?.required,
     description: p?.description ?? '',
-    enumText: (p?.enumValues ?? p?.enum ?? []).map(str).join(', '),
-    defaultText: str(p?.defaultValue ?? p?.default),
+    enumText: (p?.enumValue ?? []).map(str).join(', '),
+    defaultText: str(p?.defaultValue),
     example: str(examples?.[p?.name]),
   };
 }
@@ -198,14 +199,11 @@ export function toDraft(e: EndpointDto): EndpointDraft {
 function paramSpec(p: ParamDraft, isPath: boolean): any {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const spec: any = { name: p.name, type: p.type };
-  if (isPath) {
-    if (SEND_REQUIRED_FOR_PATH_PARAMS) spec.required = true;
-  } else {
-    spec.required = p.required;
-  }
+  // path params never send "required" (rule P6); query params always do
+  if (!isPath) spec.required = p.required;
   if (p.description.trim()) spec.description = p.description;
   const values = parseList(p.type, p.enumText);
-  if (values.length) spec.enumValues = values;
+  if (values.length) spec.enumValue = values; // the backend field is ParamSpec.enumValue (singular)
   if (!isPath && p.defaultText.trim() !== '') spec.defaultValue = coerce(p.type, p.defaultText);
   return spec;
 }

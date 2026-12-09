@@ -4,6 +4,14 @@
 private void computeNormalizedPath() {
     this.normalizedPath = PathNormalizer.normalize(this.path);
 }
+
+path is not nullable but when we create endpoint so need path
+but the problem he can put pathvariables in
+ it and we not yet put this in schema not critical but need to change
+by make path null able so not need when create endpoint and then add it
+
+
+
  */
 
 package com.apisouq.backend.features.seller.entity;

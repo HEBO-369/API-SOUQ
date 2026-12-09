@@ -1,3 +1,7 @@
+/*
+put params in same order of path
+ */
+
 package com.apisouq.backend.features.seller.endpoint.validation;
 
 
@@ -5,18 +9,19 @@ import com.apisouq.backend.features.seller.endpoint.dto.ParamSpec;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import tools.jackson.databind.JsonNode;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 //will used to path param and query params
 public class ParamValidator {
     List<ParamSpec> params;
     ErrorCollector errorCollector;
-
-    public ParamValidator(List<ParamSpec> params, ErrorCollector errorCollector) {
+String path;
+boolean pathVariable;
+    public ParamValidator(List<ParamSpec> params, ErrorCollector errorCollector,String path,boolean pathVariable) {
         this.params = params;
         this.errorCollector = errorCollector;
+        this.path=path;
+        this.pathVariable=pathVariable;
     }
 
     private boolean validateNoDuplicationName() {
@@ -56,7 +61,11 @@ public class ParamValidator {
         if (!validateNoDuplicationName()) {
             ok = false;
         }
-
+if(this.pathVariable) {
+    if (!isParamInPath(path, params)) {
+        ok = false;
+    }
+}
 
         return ok;
     }
@@ -72,7 +81,8 @@ public class ParamValidator {
 return  false;
         }
         String type = param.getType();
-        if (!EndPointValidationConstants.ALLOWED_TYPES.contains(type)) {
+        if (!EndPointValidationConstants.ALLOWED_TYPES.contains(type.toLowerCase(Locale.ROOT))) {
+            System.out.println("type is = "+type);
             errorCollector.add("validate param "
                     , "PARAM_WITH_NOT_SUPPROTED_TYPE"
                     , "change paramter to supported type");
@@ -155,6 +165,7 @@ return  false;
         for (int i = 0; i < enumValues.size(); i++) {
 
             JsonNode value = enumValues.get(i);
+            System.out.println("evnum Value , enum Value , enum Value "+value);
 
             if (!matchesType(value, param.getType())) {
 
@@ -184,4 +195,34 @@ return  false;
 
         return false;
     }
+
+    private boolean isParamInPath(String path, List<ParamSpec>params ){
+        System.out.println(path);
+        String [] pathNames=path.split("/");
+//        int inx
+List<String> names=new ArrayList<>();
+        for(int i=0;i<pathNames.length;++i){
+            System.out.println(pathNames[i]);
+            if(pathNames[i].startsWith("{")  && pathNames[i].endsWith("}") & pathNames[i].length()>2 ){
+                names.add(pathNames[i].substring(1,pathNames[i].length()-1));
+
+            }}
+if(names.size()!=params.size()){
+    errorCollector.add("param","","");
+    return false;
+}
+for(int i=0;i<names.size();++i){
+    if(!names.get(i).equals(params.get(i).getName())){
+//        System.out.println("errororrrrrrrrooooooooooooooooooooooooooooooooooooooooooo");
+        errorCollector.add("param","","");
+
+        return false;
+    }
+}
+
+
+return  true;
+
+    }
+
 }

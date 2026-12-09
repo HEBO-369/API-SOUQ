@@ -112,18 +112,18 @@ public class ApiProjectService {
 //        if(!isCurrentUserHaveProject(apiProjectDTO.getId())){
 //            throw new RuntimeException("current user not have access to this project");
 //        }
-//        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
-//            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
-//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//        }
-//        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
-//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//        }
-//
-//       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
-//           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//
-//       }
+        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
+            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
+            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+        }
+        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
+            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+        }
+
+       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
+           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+
+       }
 
 ApiProjectEntity apiProjectEntity=
         apiProjectRepository.findById(apiProjectDTO.getId()).orElseThrow(()->new RuntimeException("no project by id"+apiProjectDTO.getId()));
