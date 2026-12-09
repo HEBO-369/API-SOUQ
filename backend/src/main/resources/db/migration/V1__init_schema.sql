@@ -67,7 +67,8 @@ CREATE TABLE api_projects (
     status VARCHAR(50),
     thumbnail_url VARCHAR(500),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    version VARCHAR(20) NOT NULL DEFAULT 'v1'
 );
 
 CREATE TABLE api_categories (
@@ -255,7 +256,8 @@ CREATE TABLE api_request_logs (
     latency_ms INTEGER,
     response_size_bytes INTEGER,
     error_type VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    country_code VARCHAR(2) --To trace where the subscriber's request came from. (ISO 3166-1 alpha-2).
 );
 
 -- 9. Performance Indexes
