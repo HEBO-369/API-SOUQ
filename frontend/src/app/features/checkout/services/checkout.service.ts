@@ -6,6 +6,7 @@ import {
   CheckoutPlanSummary,
   CreateCheckoutSessionRequest,
   CreateCheckoutSessionResponse,
+  SubscriptionStatusResponse,
 } from '../models/checkout.models';
 
 @Injectable({ providedIn: 'root' })
@@ -38,6 +39,12 @@ export class CheckoutService {
         }
         this.redirectTo(checkoutUrl);
       }),
+    );
+  }
+
+  getSubscriptionStatus(subscriptionId: number): Observable<SubscriptionStatusResponse> {
+    return this.http.get<SubscriptionStatusResponse>(
+      `${this.subscriptionsUrl}/${subscriptionId}`,
     );
   }
 

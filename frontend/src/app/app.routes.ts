@@ -59,6 +59,22 @@ export const routes: Routes = [
   redirectTo: 'marketplace',
 },
 {
+  path: 'checkout/success',
+  canActivate: [roleGuard(['buyer'])],
+  loadComponent: () =>
+    import('./features/checkout/pages/checkout-success/checkout-success').then(
+      m => m.CheckoutSuccessPage,
+    ),
+},
+{
+  path: 'checkout/cancel',
+  canActivate: [roleGuard(['buyer'])],
+  loadComponent: () =>
+    import('./features/checkout/pages/checkout-cancel/checkout-cancel').then(
+      m => m.CheckoutCancelPage,
+    ),
+},
+{
   path: 'checkout/:planId',
   canActivate: [roleGuard(['buyer'])],
   loadComponent: () =>

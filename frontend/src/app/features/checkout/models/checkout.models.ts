@@ -22,3 +22,14 @@ export interface BackendErrorResponse {
   message?: string;
   fieldErrors?: Record<string, string> | null;
 }
+
+export interface SubscriptionStatusResponse {
+  id: number;
+  apiId: number;
+  planId: number;
+  apiTitle: string;
+  planName: string;
+  status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | string;
+  startDate: string | null;
+  endDate: string | null;
+}

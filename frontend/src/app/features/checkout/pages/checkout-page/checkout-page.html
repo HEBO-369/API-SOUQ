@@ -13,17 +13,13 @@
       <p>Loading plan details...</p>
     </div>
   } @else if (loadError(); as err) {
-    <div class="state-actions">
-  @if (canRetryLoad()) {
-    <button type="button" class="btn" (click)="retryLoad()">Try again</button>
-  }
-  <a class="btn dark" routerLink="/marketplace">Browse APIs</a>
-</div>
     <div class="checkout-card state-box" role="alert">
       <h2>Unable to load plan</h2>
       <p class="error-text">{{ err }}</p>
       <div class="state-actions">
-        <button type="button" class="btn" (click)="retryLoad()">Try again</button>
+        @if (canRetryLoad()) {
+          <button type="button" class="btn" (click)="retryLoad()">Try again</button>
+        }
         <a class="btn dark" routerLink="/marketplace">Browse APIs</a>
       </div>
     </div>
