@@ -72,7 +72,7 @@ public class AuthService {
         UserEntity user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 
-        if (user.getRole() == Role.NORMAL_ADMIN && adminRepository.findById(user.getId())
+        if (user.getRole() == Role.ADMIN && adminRepository.findById(user.getId())
                 .filter(admin -> admin.getAdminStatus() == AdminStatus.ACTIVE).isEmpty()) {
             throw new BadCredentialsException("Invalid email or password");
         }

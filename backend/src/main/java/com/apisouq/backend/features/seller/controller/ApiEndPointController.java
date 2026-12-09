@@ -69,7 +69,8 @@ public class ApiEndPointController {
     @PostMapping("/initialize")
     @PreAuthorize("hasRole('USER')")
   public ResponseEntity< EndPointCard> initializeEndPoint(@RequestBody EndPointCard endPointCard){
-      endPointCard=  apiEndPointService.initializeEndPoint(endPointCard);
+      System.out.println("fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        endPointCard=  apiEndPointService.initializeEndPoint(endPointCard);
       return ResponseEntity.status(HttpStatus.CREATED)
               .body(endPointCard);
 

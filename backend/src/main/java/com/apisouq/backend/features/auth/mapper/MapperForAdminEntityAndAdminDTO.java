@@ -39,7 +39,7 @@ public class MapperForAdminEntityAndAdminDTO {
         userEntity.setUsername(admin.getUsername().trim());
         userEntity.setPassword(passwordEncoder.encode(admin.getPassword()));
         userEntity.setAuthenticationProvider(AuthenticationProvider.LOCAL);
-        userEntity.setRole(Role.NORMAL_ADMIN);
+        userEntity.setRole(Role.ADMIN);
         userEntity.setFirstName(admin.getFirstName());
         userEntity.setLastName(admin.getLastName());
         adminEntity.setAdminLevel(AdminLevel.NORMAL_ADMIN);
