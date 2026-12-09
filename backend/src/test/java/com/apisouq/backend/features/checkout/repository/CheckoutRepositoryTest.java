@@ -6,6 +6,7 @@ import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SubscriptionPlanRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -147,6 +149,79 @@ class CheckoutRepositoryTest {
 
             assertThatThrownBy(() -> paymentTransactionRepository.saveAndFlush(duplicatePayment))
                     .isInstanceOf(DataIntegrityViolationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Subscription Cleanup Queries")
+    class CleanupQueries {
+
+        @Autowired
+        private EntityManager entityManager;
+
+        @Test
+        void shouldCancelOnlyStalePendingSubscriptions() {
+            LocalDateTime now = LocalDateTime.of(2026, 12, 9, 12, 0);
+            LocalDateTime cutoff = now.minusHours(24);
+
+            // 9102 is PENDING in checkout-test-data.sql -> make it 25h old (stripe session expired )
+            entityManager.createNativeQuery("UPDATE subscriptions SET created_at = :ts WHERE id = :id")
+                    .setParameter("ts", now.minusHours(25))
+                    .setParameter("id", 9102)
+                    .executeUpdate();
+
+            // Create a fresh PENDING subscription (only 1h old) that must NOT be cancelled
+            SubscriptionEntity freshPending = subscriptionRepository.saveAndFlush(
+                    SubscriptionEntity.builder()
+                            .buyerId(9104)
+                            .apiProject(entityManager.getReference(ApiProjectEntity.class, 9102))
+                            .plan(entityManager.getReference(SubscriptionPlanEntity.class, 9103))
+                            .status("PENDING")
+                            .stripeCheckoutSessionId("cs_test_fresh_pending")
+                            .build()
+            );
+            entityManager.createNativeQuery("UPDATE subscriptions SET created_at = :ts WHERE id = :id")
+                    .setParameter("ts", now.minusHours(1))
+                    .setParameter("id", freshPending.getId())
+                    .executeUpdate();
+
+            int updated = subscriptionRepository.cancelStalePendingSubscriptions(cutoff, now);
+
+            assertThat(updated).isGreaterThanOrEqualTo(1);
+            assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo("CANCELLED");
+            assertThat(subscriptionRepository.findById(freshPending.getId()).orElseThrow().getStatus()).isEqualTo("PENDING");
+            assertThat(subscriptionRepository.findById(9101).orElseThrow().getStatus()).isEqualTo("ACTIVE");
+        }
+
+        @Test
+        void shouldExpireOnlyActiveSubscriptionsPastEndDate() {
+            LocalDateTime now = LocalDateTime.of(2026, 12, 9, 12, 0);
+
+            // 9101 is ACTIVE in checkout-test-data.sql -> set end_date in the past ( subscription expired )
+            entityManager.createNativeQuery("UPDATE subscriptions SET end_date = :end WHERE id = :id")
+                    .setParameter("end", now.minusMinutes(1))
+                    .setParameter("id", 9101)
+                    .executeUpdate();
+
+            // Create another ACTIVE subscription whose end_date is still in the future
+            SubscriptionEntity validActive = subscriptionRepository.saveAndFlush(
+                    SubscriptionEntity.builder()
+                            .buyerId(9104)
+                            .apiProject(entityManager.getReference(ApiProjectEntity.class, 9102))
+                            .plan(entityManager.getReference(SubscriptionPlanEntity.class, 9103))
+                            .status("ACTIVE")
+                            .startDate(now.minusDays(5))
+                            .endDate(now.plusDays(25))
+                            .stripeCheckoutSessionId("cs_test_valid_active")
+                            .build()
+            );
+
+            int updated = subscriptionRepository.expireEndedActiveSubscriptions(now);
+
+            assertThat(updated).isGreaterThanOrEqualTo(1);
+            assertThat(subscriptionRepository.findById(9101).orElseThrow().getStatus()).isEqualTo("EXPIRED");
+            assertThat(subscriptionRepository.findById(validActive.getId()).orElseThrow().getStatus()).isEqualTo("ACTIVE");
+            assertThat(subscriptionRepository.findById(9102).orElseThrow().getStatus()).isEqualTo("PENDING");
         }
     }
 }

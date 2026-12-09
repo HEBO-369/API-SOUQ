@@ -39,7 +39,7 @@ public class StripeWebhookService {
 
         switch (event.eventType()) {
             case "checkout.session.completed" -> fulfillmentService.fulfillCheckoutSession(event);
-            case "checkout.session.expired" -> log.info("Received checkout.session.expired for session {}", event.checkoutSessionId());
+            case "checkout.session.expired" -> fulfillmentService.expireCheckoutSession(event);
             case "account.updated" -> log.info("Received account.updated for account {}", event.stripeAccountId());
             default -> log.debug("Ignoring unhandled Stripe event type: {}", event.eventType());
         }

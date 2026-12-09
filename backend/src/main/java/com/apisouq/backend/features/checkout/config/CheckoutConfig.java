@@ -6,8 +6,12 @@ import com.apisouq.backend.features.checkout.service.SubscriptionDateCalculator;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+import java.time.Clock;
 
 @Configuration
+@EnableScheduling
 @EnableConfigurationProperties({PlatformProperties.class, StripeProperties.class})
 public class CheckoutConfig {
 
@@ -22,5 +26,9 @@ public class CheckoutConfig {
     @Bean
     public SubscriptionDateCalculator subscriptionDateCalculator() {
         return new SubscriptionDateCalculator();
+    }
+    @Bean
+    public Clock clock() {
+        return Clock.systemUTC();
     }
 }

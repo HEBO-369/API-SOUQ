@@ -87,4 +87,32 @@ public class FulfillmentService {
         apiProjectRepository.addRevenue(api.getId(), fees.sellerAmount());
         sellerRepository.addRevenue(api.getSeller().getUserId(), fees.sellerAmount());
     }
+
+    public void expireCheckoutSession(ParsedWebhookEvent event) {
+        if (event.checkoutSessionId() == null) {
+            log.warn("Received checkout.session.expired without session ID; acknowledging event {}", event.eventId());
+            return;
+        }
+
+        SubscriptionEntity subscription = subscriptionRepository
+                .findByStripeCheckoutSessionId(event.checkoutSessionId())
+                .orElse(null);
+
+        if (subscription == null) {
+            log.warn("No subscription found for expired Stripe session {}; acknowledging event {}",
+                    event.checkoutSessionId(), event.eventId());
+            return;
+        }
+
+        if (!"PENDING".equalsIgnoreCase(subscription.getStatus())) {
+            log.info("Subscription {} is in status {}; skipping expiration event {}",
+                    subscription.getId(), subscription.getStatus(), event.eventId());
+            return;
+        }
+
+        subscription.setStatus("CANCELLED");
+        subscriptionRepository.saveAndFlush(subscription);
+        log.info("Cancelled subscription {} after Stripe session {} expired",
+                subscription.getId(), event.checkoutSessionId());
+    }
 }

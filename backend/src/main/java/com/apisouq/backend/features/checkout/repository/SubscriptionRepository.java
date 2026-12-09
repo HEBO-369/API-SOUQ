@@ -3,7 +3,11 @@ package com.apisouq.backend.features.checkout.repository;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,4 +18,23 @@ public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity
     List<SubscriptionEntity> findAllByBuyerIdAndPlanIdAndStatus(Integer buyerId, Integer planId, String status);
     @EntityGraph(attributePaths = {"apiProject", "plan"})
     Optional<SubscriptionEntity> findWithDetailsById(Integer id);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE SubscriptionEntity s
+        SET s.status = 'CANCELLED', s.updatedAt = :now
+        WHERE s.status = 'PENDING' AND s.createdAt < :cutoff
+        """)
+    int cancelStalePendingSubscriptions(
+            @Param("cutoff") LocalDateTime cutoff,
+            @Param("now") LocalDateTime now
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE SubscriptionEntity s
+        SET s.status = 'EXPIRED', s.updatedAt = :now
+        WHERE s.status = 'ACTIVE' AND s.endDate < :now
+        """)
+    int expireEndedActiveSubscriptions(@Param("now") LocalDateTime now);
 }
