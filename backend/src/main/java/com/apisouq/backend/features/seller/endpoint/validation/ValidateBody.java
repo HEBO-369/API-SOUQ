@@ -343,7 +343,7 @@ public class ValidateBody {
             return false;
         }
 
-        // S3: Allowed keywords only.
+        // S3: Allowed keywords only..
         Collection<String> fieldNames = node.propertyNames();
 
         Iterator<String> fields = node.propertyNames().iterator();
