@@ -53,6 +53,8 @@ class SubscriptionStatusIT {
                 .andExpect(jsonPath("$.id").value(OWNER_SUBSCRIPTION_ID))
                 .andExpect(jsonPath("$.apiId").value(9101))
                 .andExpect(jsonPath("$.planId").value(9101))
+                .andExpect(jsonPath("$.apiTitle").value("Checkout OCR API"))
+                .andExpect(jsonPath("$.planName").value("Pro Monthly"))
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 

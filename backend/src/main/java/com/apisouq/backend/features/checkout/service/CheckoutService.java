@@ -107,8 +107,25 @@ public class CheckoutService {
         return new CreateCheckoutSessionResponse(subscription.getId(), session.checkoutUrl());
     }
 
+    @Transactional(readOnly = true)
     public SubscriptionStatusResponse getSubscriptionStatus(Integer buyerId, Integer subscriptionId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        SubscriptionEntity subscription = subscriptionRepository.findWithDetailsById(subscriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Subscription not found."));
+
+        if (!subscription.getBuyerId().equals(buyerId)) {
+            throw new ResourceNotFoundException("Subscription not found.");
+        }
+
+        return new SubscriptionStatusResponse(
+                subscription.getId(),
+                subscription.getApiProject().getId(),
+                subscription.getPlan().getId(),
+                subscription.getApiProject().getTitle(),
+                subscription.getPlan().getName(),
+                subscription.getStatus(),
+                subscription.getStartDate(),
+                subscription.getEndDate()
+        );
     }
 
     private boolean isApiPublished(ApiProjectEntity api) {

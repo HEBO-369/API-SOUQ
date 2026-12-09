@@ -33,7 +33,7 @@ public class CheckoutController {
             @AuthenticationPrincipal UserEntity currentUser,
             @PathVariable Integer id
     ) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return checkoutService.getSubscriptionStatus(currentUser.getId(), id);
     }
 
     @GetMapping("/checkout/plans/{planId}")
