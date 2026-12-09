@@ -1,15 +1,21 @@
 package com.apisouq.backend.features.auth.mapper;
 
-import com.apisouq.backend.features.auth.dto.AdminDTO;
-import com.apisouq.backend.features.auth.entity.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.apisouq.backend.features.auth.dto.AdminDTO;
+import com.apisouq.backend.features.auth.entity.AdminEntity;
+import com.apisouq.backend.features.auth.entity.AdminLevel;
+import com.apisouq.backend.features.auth.entity.AdminStatus;
+import com.apisouq.backend.features.auth.entity.AuthenticationProvider;
+import com.apisouq.backend.features.auth.entity.Role;
+import com.apisouq.backend.features.auth.entity.UserEntity;
+
 public class MapperForAdminEntityAndAdminDTO {
 
-    public static AdminDTO fromEntityToDTO(AdminEntity admin){
-        UserEntity user=admin.getUser();
-        AdminDTO adminDto=new AdminDTO();
+    public static AdminDTO fromEntityToDTO(AdminEntity admin) {
+        UserEntity user = admin.getUser();
+        AdminDTO adminDto = new AdminDTO();
         adminDto.setId(admin.getUserId());
         adminDto.setEmail(user.getEmail());
         adminDto.setUsername(user.getUsername());
@@ -21,15 +27,17 @@ public class MapperForAdminEntityAndAdminDTO {
         adminDto.setAdminLevel(admin.getAdminLevel());
         adminDto.setAdminStatus(admin.getAdminStatus());
 
-        return  adminDto;
+        return adminDto;
     }
-    public static AdminEntity fromDTOToEntity(AdminDTO admin){
-        PasswordEncoder passwordEncoder=new BCryptPasswordEncoder();
 
-        AdminEntity adminEntity=new AdminEntity();
-        UserEntity userEntity=new UserEntity();
-        userEntity.setEmail(admin.getEmail());
-        userEntity.setPassword(passwordEncoder.encode(admin.getPassword()) );
+    public static AdminEntity fromDTOToEntity(AdminDTO admin) {
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+        AdminEntity adminEntity = new AdminEntity();
+        UserEntity userEntity = new UserEntity();
+        userEntity.setEmail(admin.getEmail().trim().toLowerCase());
+        userEntity.setUsername(admin.getUsername().trim());
+        userEntity.setPassword(passwordEncoder.encode(admin.getPassword()));
         userEntity.setAuthenticationProvider(AuthenticationProvider.LOCAL);
         userEntity.setRole(Role.NORMAL_ADMIN);
         userEntity.setFirstName(admin.getFirstName());
@@ -38,8 +46,6 @@ public class MapperForAdminEntityAndAdminDTO {
         adminEntity.setAdminStatus(AdminStatus.ACTIVE);
         adminEntity.setUser(userEntity);
 
-        return  adminEntity;
+        return adminEntity;
     }
-
-
 }
