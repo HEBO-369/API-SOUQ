@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.marktplace.controller;
 
+import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
 import com.apisouq.backend.features.marktplace.dto.FilterOptionsDto;
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -66,4 +68,23 @@ public class MarketPlaceController {
     }
 
     public record ErrorResponse(String timestamp, int status, String error, String message) {}
+
+    @GetMapping("/mine")
+    public ResponseEntity<Page<ApiCardDto>> getMyProjects(
+            @AuthenticationPrincipal UserEntity currentUser,
+            @ModelAttribute ApiFilterRequest filter,
+            @PageableDefault(size = 12, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(marketPlaceService.getMyProjects(currentUser.getId(),filter, pageable));
+    }
+
+
+    @GetMapping("/subscribed")
+    public ResponseEntity<Page<ApiCardDto>> getMySubscribedProjects(
+            @AuthenticationPrincipal UserEntity currentUser,
+            @ModelAttribute ApiFilterRequest filter,
+            @PageableDefault(size = 12, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(marketPlaceService.getSubscribedProjects(currentUser.getId(),filter, pageable));
+    }
 }

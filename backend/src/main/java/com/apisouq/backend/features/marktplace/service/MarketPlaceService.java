@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -28,15 +27,20 @@ public class MarketPlaceService {
 
     @Transactional(readOnly = true)
     public Page<ApiCardDto> searchApis(ApiFilterRequest filter, Pageable pageable) {
-        ApiFilterRequest safeFilter = (filter != null) ? filter : ApiFilterRequest.builder().build();
-
-        validateFilter(safeFilter);
-        Specification<ApiProjectEntity> spec = buildSpecification(safeFilter);
-
-        return apiProjectRepository.findAll(spec, resolveSort(pageable))
-                .map(this::mapToCardDto);
+        return searchWithScope(ApiProjectSpecifications.isPublished(), filter, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<ApiCardDto> getMyProjects(Integer userId,ApiFilterRequest filter, Pageable pageable){
+        return searchWithScope(ApiProjectSpecifications.hasSellerId(userId),filter,pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ApiCardDto> getSubscribedProjects(Integer userId, ApiFilterRequest filter, Pageable pageable) {
+        Specification<ApiProjectEntity> scope = ApiProjectSpecifications.isPublished()
+                .and(ApiProjectSpecifications.isSubscribedByBuyer(userId));
+        return searchWithScope(scope, filter, pageable);
+    }
     private void validateFilter(ApiFilterRequest filter) {
         BigDecimal minPrice = filter.getMinPrice();
         BigDecimal maxPrice = filter.getMaxPrice();
@@ -56,13 +60,26 @@ public class MarketPlaceService {
         }
     }
 
-    private Specification<ApiProjectEntity> buildSpecification(ApiFilterRequest filter) {
+    private Page<ApiCardDto> searchWithScope(
+            Specification<ApiProjectEntity> baseSpec,
+            ApiFilterRequest filter,
+            Pageable pageable
+    ){
+        ApiFilterRequest safeFilter = (filter != null) ? filter : ApiFilterRequest.builder().build();
+
+        validateFilter(safeFilter);
+        Specification<ApiProjectEntity> spec = buildSpecification(baseSpec,safeFilter);
+
+        return apiProjectRepository.findAll(spec, resolveSort(pageable))
+                .map(this::mapToCardDto);
+    }
+    private Specification<ApiProjectEntity> buildSpecification(Specification<ApiProjectEntity> baseSpec,ApiFilterRequest filter) {
         LocalDateTime from = (filter.getCreatedFrom() != null)
                 ? filter.getCreatedFrom().atStartOfDay() : null;
         LocalDateTime toExclusive = (filter.getCreatedTo() != null)
                 ? filter.getCreatedTo().plusDays(1).atStartOfDay() : null;
 
-        return ApiProjectSpecifications.isPublished()
+        return baseSpec
                 .and(ApiProjectSpecifications.hasKeyword(filter.getQ()))
                 .and(ApiProjectSpecifications.hasCategories(filter.getCategoryIds()))
                 .and(ApiProjectSpecifications.hasLanguages(filter.getLanguageIds()))
