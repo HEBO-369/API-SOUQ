@@ -1,6 +1,7 @@
 package com.apisouq.backend.common.exception;
 
 import com.apisouq.backend.features.bounty.dto.ApiErrorResponse;
+import com.apisouq.backend.features.seller.validation.ValidationError;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -87,10 +89,38 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ApiErrorResponse("An unexpected error occurred", null));
     }
+    @ExceptionHandler(ValidationExceptionOfProjectOrEndPoint.class)
+    public ResponseEntity<List<ValidationError>>handleInValidate(ValidationExceptionOfProjectOrEndPoint ex){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getErrors())
+                ;
+    }
+    @ExceptionHandler(NotPlansPublishProject.class)
+    public ResponseEntity<String> handleNotPlansPublishProject(NotPlansPublishProject ex){
+        return  ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(" can not publish project with  no plans for this project");
+    }
+    @ExceptionHandler(NotHaveEndpointPublishProject.class)
+    public ResponseEntity<String> handelNotHaveEndpointPublishProject(NotHaveEndpointPublishProject ex){
+        return  ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("can not publish  project with no endpoints ");
+    }
+    @ExceptionHandler(IOSchemaMapperEx.class)
+    public ResponseEntity<String> handleIOSchemaMapp(IOSchemaMapperEx ex){
+        return  ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+
 
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ApiErrorResponse> handleMissingRequestHeader(MissingRequestHeaderException ex) {
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse(ex.getMessage(), null));
     }
+
 }

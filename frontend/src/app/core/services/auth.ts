@@ -4,7 +4,7 @@ import { tap } from 'rxjs';
 import { environment } from '../../../enviroments/enviroment';
 import {AuthResponse, LoginRequest, Role, Session, SignupRequest} from '../../models/auth.model';
 import { CurrentUser } from '../../models/user';
-
+import { Router } from '@angular/router';
 const TOKEN_KEY = 'apihub_token';
 const SESSION_KEY = 'apihub_session';
 
@@ -13,6 +13,7 @@ const SESSION_KEY = 'apihub_session';
 })
 export class Auth {
   private http = inject(HttpClient);
+  private router = inject(Router);
   private base = `${environment.apiBaseUrl}/auth`;
 
   private _session = signal<Session | null>(this.readSession());
@@ -20,7 +21,12 @@ export class Auth {
 
   readonly isLoggedIn = computed(() => this._session() !== null);
   readonly role = computed(() => this._session()?.role ?? null);
-  readonly isAdmin = computed(() => this._session()?.role === 'ADMIN');
+
+  readonly isAdmin = computed(() => {
+  const r = this._session()?.role;
+  return r === 'ADMIN' ;
+});
+readonly isSuperAdmin = computed(() => this._session()?.role === 'ADMIN');
   readonly currentUser = computed<CurrentUser | null>(() => {
     const session = this._session();
     const userId = this.readUserId();
@@ -31,15 +37,15 @@ export class Auth {
 
     const hasBuyerProfile = session.hasBuyerProfile ?? session.role === 'USER';
     const hasSellerProfile = session.hasSellerProfile ?? false;
-
+     const isAdminRole =  session.role === 'ADMIN';
     return {
       id: userId,
       username: session.email,
       firstName: '',
       lastName: '',
-      role: session.role === 'ADMIN'
-        ? 'admin'
-        : hasSellerProfile && !hasBuyerProfile ? 'seller' : 'buyer',
+       role: isAdminRole
+    ? 'admin'
+    : hasSellerProfile && !hasBuyerProfile ? 'seller' : 'buyer',
       hasBuyerProfile,
       hasSellerProfile,
     };
@@ -65,6 +71,7 @@ export class Auth {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(SESSION_KEY);
     this._session.set(null);
+    this.router.navigate(['/auth/login']);
   }
 
   private save(res: AuthResponse) {
@@ -106,6 +113,16 @@ export class Auth {
     }
   }
 
+  homeRoute(): string {
+  switch (this._session()?.role) {
+    case 'ADMIN':  return '/admin/users';
+    // case 'NORMAL_ADMIN': return '/admin/code-review';
+    default:             return '/marketplace'; // your current USER landing page
+  }
+}
+
+
+  
   get userId(): number | null {
   return this.readUserId();
 }

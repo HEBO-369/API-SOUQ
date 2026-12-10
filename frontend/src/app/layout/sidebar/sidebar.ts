@@ -29,7 +29,7 @@ export class Sidebar {
         { label: 'Code Review', route: '/admin/code-review' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },
-        { label: 'Edit Profile', route: '/profile' },
+        // { label: 'Edit Profile', route: '/profile' },
       ];
     }
 

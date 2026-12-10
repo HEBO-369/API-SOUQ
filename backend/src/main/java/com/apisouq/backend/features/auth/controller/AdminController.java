@@ -13,6 +13,7 @@ import java.util.List;
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
 @PreAuthorize("hasRole('ADMIN')")
+@RequestMapping("api")
 public class AdminController {
     @Autowired
     AdminService adminService;
