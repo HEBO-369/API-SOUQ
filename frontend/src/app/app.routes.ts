@@ -94,13 +94,35 @@ export const routes: Routes = [
           import('./features/create_project/my.projects/my.projects')
             .then(m => m.MyProjects),
       },
-      {
-        path: 'checkout',
-        canActivate: [roleGuard(['buyer'])],
-        loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'Checkout & Subscribe' },
-      },
+{
+  path: 'checkout',
+  pathMatch: 'full',
+  redirectTo: 'marketplace',
+},
+{
+  path: 'checkout/success',
+  canActivate: [roleGuard(['buyer'])],
+  loadComponent: () =>
+    import('./features/checkout/pages/checkout-success/checkout-success').then(
+      m => m.CheckoutSuccessPage,
+    ),
+},
+{
+  path: 'checkout/cancel',
+  canActivate: [roleGuard(['buyer'])],
+  loadComponent: () =>
+    import('./features/checkout/pages/checkout-cancel/checkout-cancel').then(
+      m => m.CheckoutCancelPage,
+    ),
+},
+{
+  path: 'checkout/:planId',
+  canActivate: [roleGuard(['buyer'])],
+  loadComponent: () =>
+    import('./features/checkout/pages/checkout-page/checkout-page').then(
+      m => m.CheckoutPage,
+    ),
+},
       {
         path: 'consumer/dashboard',
         canActivate: [roleGuard(['buyer'])],

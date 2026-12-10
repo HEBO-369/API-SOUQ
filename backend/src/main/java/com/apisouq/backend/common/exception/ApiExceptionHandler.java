@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -71,14 +72,14 @@ public class ApiExceptionHandler {
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }
 
-    @ExceptionHandler(BountyNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleNotFound(BountyNotFoundException exception) {
+    @ExceptionHandler({BountyNotFoundException.class, ResourceNotFoundException.class})
+    public ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }
 
-    @ExceptionHandler(BountyConflictException.class)
-    public ResponseEntity<ApiErrorResponse> handleConflict(BountyConflictException exception) {
+    @ExceptionHandler({BountyConflictException.class, IllegalStateException.class})
+    public ResponseEntity<ApiErrorResponse> handleConflict(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiErrorResponse(exception.getMessage(), null));
     }
@@ -114,5 +115,12 @@ public class ApiExceptionHandler {
                 .body(ex.getMessage());
     }
 
+
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingRequestHeader(MissingRequestHeaderException ex) {
+        return ResponseEntity.badRequest()
+                .body(new ApiErrorResponse(ex.getMessage(), null));
+    }
 
 }
