@@ -27,7 +27,7 @@ public class JwtServiceTest {
                 .username("zuhair")
                 .email("zuhair@example.com")
                 .password("encodedPass")
-                .role(Role.NORMAL_ADMIN)
+                .role(Role.ADMIN)
                 .build();
     }
 
@@ -36,7 +36,7 @@ public class JwtServiceTest {
         String token = jwtService.generateToken(user);
         assertNotNull(token);
         assertEquals("zuhair@example.com",jwtService.extractUsername(token));
-        assertEquals("NORMAL_ADMIN",jwtService.extractClaim(token,claims ->claims.get("role",String.class)));
+        assertEquals("ADMIN",jwtService.extractClaim(token,claims ->claims.get("role",String.class)));
         assertEquals((Integer) 42, jwtService.extractClaim(token, claims -> claims.get("userId", Integer.class)));
     }
 

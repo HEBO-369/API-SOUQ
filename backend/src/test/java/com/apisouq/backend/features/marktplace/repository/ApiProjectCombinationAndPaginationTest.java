@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql("/sql/marketplace-test-data.sql")
-@ActiveProfiles("test")
+//@ActiveProfiles("test")
 class ApiProjectCombinationAndPaginationTest {
 
     private static final int TEST_SELLER_ID = 9001;
