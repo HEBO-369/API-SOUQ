@@ -1,0 +1,17 @@
+<section class="checkout-shell">
+  <div class="checkout-card state-box">
+    <span class="status-badge canceled">CANCELED</span>
+    <h1>Payment was canceled</h1>
+    <p class="subtitle">
+      You were not charged. You can try again whenever you're ready or explore other APIs.
+    </p>
+    <div class="state-actions">
+      @if (planId(); as id) {
+        <a class="btn" [routerLink]="['/checkout', id]">Try again</a>
+      } @else {
+        <a class="btn" routerLink="/marketplace">Try again</a>
+      }
+      <a class="btn dark" routerLink="/marketplace">Back to Marketplace</a>
+    </div>
+  </div>
+</section>
