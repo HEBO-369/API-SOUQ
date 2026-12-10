@@ -1,5 +1,5 @@
 // export type Role = "USER" | "ADMIN";
-export type Role = 'USER' | 'NORMAL_ADMIN' | 'SUPER_ADMIN';
+export type Role = 'USER' | 'ADMIN';
 
 export interface LoginRequest{
   email:string;

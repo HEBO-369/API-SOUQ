@@ -24,9 +24,9 @@ export class Auth {
 
   readonly isAdmin = computed(() => {
   const r = this._session()?.role;
-  return r === 'NORMAL_ADMIN' || r === 'SUPER_ADMIN';
+  return r === 'ADMIN' ;
 });
-readonly isSuperAdmin = computed(() => this._session()?.role === 'SUPER_ADMIN');
+readonly isSuperAdmin = computed(() => this._session()?.role === 'ADMIN');
   readonly currentUser = computed<CurrentUser | null>(() => {
     const session = this._session();
     const userId = this.readUserId();
@@ -37,7 +37,7 @@ readonly isSuperAdmin = computed(() => this._session()?.role === 'SUPER_ADMIN');
 
     const hasBuyerProfile = session.hasBuyerProfile ?? session.role === 'USER';
     const hasSellerProfile = session.hasSellerProfile ?? false;
-     const isAdminRole = session.role === 'NORMAL_ADMIN' || session.role === 'SUPER_ADMIN';
+     const isAdminRole =  session.role === 'ADMIN';
     return {
       id: userId,
       username: session.email,
@@ -115,8 +115,8 @@ readonly isSuperAdmin = computed(() => this._session()?.role === 'SUPER_ADMIN');
 
   homeRoute(): string {
   switch (this._session()?.role) {
-    case 'SUPER_ADMIN':  return '/admin/users';
-    case 'NORMAL_ADMIN': return '/admin/code-review';
+    case 'ADMIN':  return '/admin/users';
+    // case 'NORMAL_ADMIN': return '/admin/code-review';
     default:             return '/marketplace'; // your current USER landing page
   }
 }
