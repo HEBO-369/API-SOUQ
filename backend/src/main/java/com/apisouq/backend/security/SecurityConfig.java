@@ -55,6 +55,9 @@ public class SecurityConfig {
                                         "/api/bounties"
                                 )
                                 .permitAll()
+                                // Stripe calls this without a JWT (verified via Stripe-Signature header) must stay before anyRequest()
+                                .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/stripe")
+                                .permitAll()
                                 .anyRequest()
                                 .authenticated()
                 )

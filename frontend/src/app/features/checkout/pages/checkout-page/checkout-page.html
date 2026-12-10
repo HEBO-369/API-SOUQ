@@ -1,0 +1,117 @@
+<section class="checkout-shell">
+  <a class="back-link" routerLink="/marketplace">&larr; Back to Marketplace</a>
+
+  @if (wasCanceled()) {
+    <div class="banner banner-info" role="status">
+      Payment was canceled on Stripe. You were not charged — you can try again below.
+    </div>
+  }
+
+  @if (loadingPlan()) {
+    <div class="checkout-card state-box" aria-busy="true">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading plan details...</p>
+    </div>
+  } @else if (loadError(); as err) {
+    <div class="checkout-card state-box" role="alert">
+      <h2>Unable to load plan</h2>
+      <p class="error-text">{{ err }}</p>
+      <div class="state-actions">
+        @if (canRetryLoad()) {
+          <button type="button" class="btn" (click)="retryLoad()">Try again</button>
+        }
+        <a class="btn dark" routerLink="/marketplace">Browse APIs</a>
+      </div>
+    </div>
+  } @else if (plan(); as currentPlan) {
+    <div class="checkout-card">
+      <header class="card-header">
+        <div>
+          <span class="api-tag">{{ currentPlan.apiName }}</span>
+          <h1>{{ currentPlan.planName }}</h1>
+        </div>
+        <div class="price-block">
+          <span class="price-value">{{ currentPlan.price | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+          <span class="price-duration">/ {{ currentPlan.durationDays }} days</span>
+        </div>
+      </header>
+
+      <dl class="summary-grid">
+        <div class="summary-item">
+          <dt>Duration</dt>
+          <dd>{{ currentPlan.durationDays }} days</dd>
+        </div>
+
+        <div class="summary-item">
+          <dt>Request quota</dt>
+          <dd>
+            @if (currentPlan.requestLimit !== null) {
+              {{ currentPlan.requestLimit | number }} requests
+            } @else {
+              Unlimited
+            }
+          </dd>
+        </div>
+
+        <div class="summary-item">
+          <dt>Rate limit</dt>
+          <dd>
+            @if (currentPlan.rateLimitPerMinute !== null) {
+              {{ currentPlan.rateLimitPerMinute | number }} req / min
+            } @else {
+              Standard
+            }
+          </dd>
+        </div>
+
+        <div class="summary-item">
+          <dt>Status</dt>
+          <dd>
+            <span class="status-pill" [class.inactive]="!currentPlan.active">
+              {{ currentPlan.active ? 'Available' : 'Inactive' }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      @if (!currentPlan.active) {
+        <div class="banner banner-error" role="alert">
+          This plan is no longer active and cannot be purchased.
+        </div>
+      }
+
+      @if (checkoutError(); as errorMsg) {
+        <div class="banner banner-error" role="alert">
+          {{ errorMsg }}
+        </div>
+      }
+
+<footer class="card-footer">
+  @if (currentPlan.active) {
+    <p class="stripe-note">
+      You will be redirected to Stripe to complete your payment securely.
+    </p>
+
+    <button
+      type="button"
+      class="btn pay-btn"
+      [disabled]="!canPay()"
+      (click)="pay()"
+    >
+      @if (submitting()) {
+        <span class="btn-spinner" aria-hidden="true"></span>
+        Redirecting to Stripe...
+      } @else {
+        Pay {{ currentPlan.price | currency: 'USD' : 'symbol' : '1.2-2' }}
+      }
+    </button>
+  } @else {
+    <p class="stripe-note">
+      This plan is currently unavailable for new subscriptions.
+    </p>
+    <a class="btn dark" routerLink="/marketplace">Browse other APIs</a>
+  }
+</footer>
+    </div>
+  }
+</section>

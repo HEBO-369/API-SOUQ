@@ -39,6 +39,13 @@ public class SellerEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "stripe_account_id", length = 255)
+    private String stripeAccountId;
+
+    @Builder.Default
+    @Column(name = "transfers_enabled", nullable = false)
+    private Boolean transfersEnabled = false;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

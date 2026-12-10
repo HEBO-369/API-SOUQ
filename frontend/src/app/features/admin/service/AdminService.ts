@@ -7,9 +7,8 @@ import { environment } from '../../../../enviroments/enviroment';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  private http = inject(HttpClient);
-
-  private readonly baseUrl = environment.apiBaseUrl.replace(/\/api$/, '');
+ private readonly baseUrl = environment.apiBaseUrl;
+   constructor(private http: HttpClient) {}
 
   getAllAdmins(): Observable<Admin[]> {
     return this.http.get<Admin[]>(`${this.baseUrl}/retAllAdmins`);
