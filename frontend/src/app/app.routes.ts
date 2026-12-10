@@ -129,6 +129,28 @@ export const routes: Routes = [
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: '404 - Page Not Found' },
       },
+      {
+        path: 'seller/dashboard',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller/pages/seller/seller').then(m => m.Seller),
+      },
+      {
+        path: 'seller/analytics',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/analytics/pages/analytics-dashboard/analytics-dashboard').then(
+            m => m.AnalyticsDashboardComponent
+          ),
+      },
+      {
+        path: 'seller/analytics/:apiId',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/analytics/pages/analytics-dashboard/analytics-dashboard').then(
+            m => m.AnalyticsDashboardComponent
+          ),
+      },
       { path: '**', redirectTo: '404' },
     ],
   },

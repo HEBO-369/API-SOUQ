@@ -1,0 +1,126 @@
+.souq-analytics-shell {
+  min-height: 100vh;
+  background-color: #081733;
+  color: #ffffff;
+  padding: 2rem 2.5rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.souq-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 2.4rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin: 0;
+  line-height: 1.05;
+}
+
+h1 .amber {
+  color: #f5a623;
+  margin-right: 0.45rem;
+}
+
+h1 .white {
+  color: #ffffff;
+}
+
+.live-badge {
+  background-color: #f5a623;
+  color: #081733;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  transform: rotate(-1.5deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.live-badge .dot {
+  width: 7px;
+  height: 7px;
+  background-color: #081733;
+  border-radius: 50%;
+}
+
+.subtitle {
+  color: #cbd5e1;
+  margin: 0.6rem 0 0;
+  font-size: 0.98rem;
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.selector-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f5a623;
+  letter-spacing: 0.08em;
+}
+
+.api-picker {
+  background-color: #ffffff;
+  color: #081733;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  min-width: 260px;
+  cursor: pointer;
+}
+
+.souq-tabs {
+  display: flex;
+  gap: 0.75rem;
+  border-bottom: 2px solid #1e335c;
+  padding-bottom: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.tab-btn {
+  background-color: #0e2247;
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.65rem 1.25rem;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  background-color: #163163;
+  color: #ffffff;
+}
+
+.tab-btn.active {
+  background-color: #f5a623;
+  color: #081733;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #000000;
+}
