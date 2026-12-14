@@ -1,6 +1,7 @@
 package com.apisouq.backend.common.exception;
 
 import com.apisouq.backend.features.bounty.dto.ApiErrorResponse;
+import com.apisouq.backend.features.gateway.error.GatewayException;
 import com.apisouq.backend.features.seller.validation.ValidationError;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -121,6 +122,18 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleMissingRequestHeader(MissingRequestHeaderException ex) {
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse(ex.getMessage(), null));
+    }
+    @ExceptionHandler(GatewayException.class)
+    public ResponseEntity<Map<String, Object>> handleGatewayException(
+            GatewayException ex
+    ) {
+
+        return ResponseEntity
+                .status(ex.getStatus())
+                .body(Map.of(
+                        "status", ex.getStatus().value(),
+                        "message", ex.getMessage()
+                ));
     }
 
 }
