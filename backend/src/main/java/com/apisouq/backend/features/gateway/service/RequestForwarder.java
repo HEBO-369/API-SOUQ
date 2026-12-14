@@ -1,16 +1,21 @@
 package com.apisouq.backend.features.gateway.service;
 
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
+import com.apisouq.backend.features.gateway.error.GatewayException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import org.springframework.http.HttpStatus;
 
 import java.net.URI;
-import java.util.Locale;
-import java.util.Set;
+import java.net.SocketTimeoutException;
+import java.net.http.HttpTimeoutException;
+
 
 @Component
 @RequiredArgsConstructor
@@ -24,46 +29,81 @@ public class RequestForwarder {
             URI providerUri,
             GatewayRequest request
     ) {
-
-        HttpHeaders requestHeaders =
-                headerPolicy.filterRequestHeaders(
-                        request.getHttpHeaders()
-                );
-
-        RestClient.RequestBodySpec outgoingRequest =
-                gatewayRestClient
-                        .method(HttpMethod.valueOf(request.getHttpMethod()))
-                        .uri(providerUri)
-                        .headers(headers ->
-                                headers.addAll(requestHeaders)
-                        );
-
-        if (request.getBody() != null &&
-                request.getBody().length > 0) {
-
-            outgoingRequest.body(request.getBody());
-        }
-
-        return outgoingRequest.exchange((sentRequest, response) -> {
-
-            HttpHeaders responseHeaders =
-                    headerPolicy.filterResponseHeaders(
-                            response.getHeaders()
+        try {
+            HttpHeaders requestHeaders =
+                    headerPolicy.filterRequestHeaders(
+                            request.getHttpHeaders()
                     );
-            int status = response.getStatusCode().value();
-            byte[] responseBody = null;
 
-            if (status >= 200 && status != 204 && status != 205
-                    && status != 304) {
+            RestClient.RequestBodySpec outgoingRequest =
+                    gatewayRestClient
+                            .method(HttpMethod.valueOf(request.getHttpMethod()))
+                            .uri(providerUri)
+                            .headers(headers ->
+                                    headers.addAll(requestHeaders)
+                            );
 
-                responseBody = response.getBody().readAllBytes();
+            if (request.getBody() != null &&
+                    request.getBody().length > 0) {
+
+                outgoingRequest.body(request.getBody());
             }
 
-            return ResponseEntity
-                    .status(response.getStatusCode())
-                    .headers(responseHeaders)
-                    .body(responseBody);
-        });
+            return outgoingRequest.exchange((sentRequest, response) -> {
 
+                HttpHeaders responseHeaders =
+                        headerPolicy.filterResponseHeaders(
+                                response.getHeaders()
+                        );
+                int status = response.getStatusCode().value();
+                byte[] responseBody = null;
+
+                if (status >= 200 && status != 204 && status != 205
+                        && status != 304) {
+
+                    responseBody = response.getBody().readAllBytes();
+                }
+
+                return ResponseEntity
+                        .status(response.getStatusCode())
+                        .headers(responseHeaders)
+                        .body(responseBody);
+            });
+
+        } catch (
+                RestClientException ex) {
+
+            if (isTimeout(ex)) {
+
+                throw new GatewayException(
+                        HttpStatus.GATEWAY_TIMEOUT,
+                        "Provider request timed out",
+                        ex
+                );
+            }
+
+            throw new GatewayException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Provider is unavailable",
+                    ex
+            );
+        }
+    }
+    private boolean isTimeout(Throwable exception) {
+
+        Throwable cause = exception;
+
+        while (cause != null) {
+
+            if (cause instanceof HttpTimeoutException ||
+                    cause instanceof SocketTimeoutException) {
+
+                return true;
+            }
+
+            cause = cause.getCause();
+        }
+
+        return false;
     }
 }
