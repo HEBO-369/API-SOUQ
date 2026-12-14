@@ -2,7 +2,7 @@ package com.apisouq.backend.features.gateway.service;
 
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -17,7 +17,7 @@ import java.util.Set;
 public class RequestForwarder {
 
     private final RestClient gatewayRestClient;
-
+    private final HeaderPolicy headerPolicy;
 
 
     public ResponseEntity<byte[]> forward(
@@ -25,23 +25,18 @@ public class RequestForwarder {
             GatewayRequest request
     ) {
 
+        HttpHeaders requestHeaders =
+                headerPolicy.filterRequestHeaders(
+                        request.getHttpHeaders()
+                );
+
         RestClient.RequestBodySpec outgoingRequest =
                 gatewayRestClient
                         .method(HttpMethod.valueOf(request.getHttpMethod()))
                         .uri(providerUri)
-                        .headers(headers -> {
-
-                            request.getHttpHeaders().forEach((name, values) -> {
-
-                                if (!"secret_api_key".equals((  //just we not share our secret key
-                                        name.toLowerCase(Locale.ROOT)
-                                ))
-                                ) {
-                                    headers.addAll(name, values);
-                                }
-                            });
-
-                        });
+                        .headers(headers ->
+                                headers.addAll(requestHeaders)
+                        );
 
         if (request.getBody() != null &&
                 request.getBody().length > 0) {
@@ -51,19 +46,24 @@ public class RequestForwarder {
 
         return outgoingRequest.exchange((sentRequest, response) -> {
 
-            byte[] responseBody =
-                    response.getBody().readAllBytes();
+            HttpHeaders responseHeaders =
+                    headerPolicy.filterResponseHeaders(
+                            response.getHeaders()
+                    );
+            int status = response.getStatusCode().value();
+            byte[] responseBody = null;
 
-            ResponseEntity.BodyBuilder result =
-                    ResponseEntity.status(response.getStatusCode());
+            if (status >= 200 && status != 204 && status != 205
+                    && status != 304) {
 
-            if (response.getHeaders().getContentType() != null) { //till now take hearder tell us type of body
-                result.contentType(
-                        response.getHeaders().getContentType()
-                );
+                responseBody = response.getBody().readAllBytes();
             }
 
-            return result.body(responseBody);
+            return ResponseEntity
+                    .status(response.getStatusCode())
+                    .headers(responseHeaders)
+                    .body(responseBody);
         });
+
     }
 }
