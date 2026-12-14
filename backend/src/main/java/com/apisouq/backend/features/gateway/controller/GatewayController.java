@@ -6,17 +6,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
 @RestController
-@RequestMapping("/gateway")
+@RequestMapping("/api/gateway")
 @RequiredArgsConstructor
 public class GatewayController {
 
     private final GatewayService gatewayService;
 
+    @PreAuthorize("hasRole('USER')")
     @RequestMapping("/{slug}/{*path}")
     public ResponseEntity<byte[]> handleRequest(
             @PathVariable("slug") String slug,
@@ -25,7 +27,7 @@ public class GatewayController {
             @RequestBody(required = false) byte[] body,
             HttpServletRequest request
     ) {
-
+//System.out.println("good");
         String prefix = request.getContextPath() //this contextpath if by default it is empty string
                 + "/gateway/" + slug;
 
@@ -41,7 +43,7 @@ public class GatewayController {
         );
 
 
-//        return gatewayService.handleRequest(gatewayRequest);
-        return  ResponseEntity.ok(body);
+        return gatewayService.handleRequest(gatewayRequest);
+//        return  ResponseEntity.ok(body);
     }
 }
