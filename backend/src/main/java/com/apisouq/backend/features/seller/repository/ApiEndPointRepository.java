@@ -2,6 +2,7 @@ package com.apisouq.backend.features.seller.repository;
 
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.HttpMethod;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,4 +16,9 @@ public interface ApiEndPointRepository extends JpaRepository<ApiEndpointEntity,I
 //List<ApiEndpointEntity> findAllByApiProjectEntity(ApiProjectEntity apiProjectEntity);
     List<ApiEndpointEntity> findAllByApiProject_Id(Integer projectId);
     Optional<ApiEndpointEntity> findByNormalizedPathAndApiProject_Id(String normalizedPath,Integer projectId);
+    List<ApiEndpointEntity>
+    findAllByApiProject_IdAndHttpMethod(
+            Integer projectId,
+            HttpMethod httpMethod
+    );
 }

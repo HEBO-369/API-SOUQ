@@ -69,7 +69,7 @@ return apiProjectEntity;
         }
 
         List<ApiEndpointEntity> apiEndpointEntities=apiEndPointRepository
-                .findAllByApiProject_IdAndHttpMethodAndIsActiveTrue(projectId,httpMethod);
+                .findAllByApiProject_IdAndHttpMethod(projectId,httpMethod);
         PathContainer incomingPath=PathContainer.parsePath(
                 path.isEmpty()?"/":path
         );

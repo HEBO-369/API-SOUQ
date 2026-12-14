@@ -26,11 +26,7 @@ public interface ApiProjectRepository extends JpaRepository<ApiProjectEntity, In
     Optional<ApiProjectEntity> findBySlug(String slug);
     List<ApiProjectEntity>findAllBySeller(SellerEntity seller);
     List<ApiProjectEntity> findAllBySeller_UserId(Integer userId);
-    List<ApiEndpointEntity>
-    findAllByApiProject_IdAndHttpMethodAndIsActiveTrue(
-            Integer projectId,
-            HttpMethod httpMethod
-    );
+
     @Modifying
     @Query(value = "UPDATE api_projects SET total_revenue = COALESCE(total_revenue, 0) + :amount WHERE id = :apiId", nativeQuery = true)
     void addRevenue(@Param("apiId") Integer apiId, @Param("amount") BigDecimal amount);
