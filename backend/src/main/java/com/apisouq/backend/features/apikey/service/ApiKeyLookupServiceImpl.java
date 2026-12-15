@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+import tools.jackson.core.JacksonException;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -38,9 +40,10 @@ public class ApiKeyLookupServiceImpl
         String keyHash = apiKeyHasher.hash(rawApiKey);
 
         // 2. Search Redis
+//        Optional<ApiKeyContext> cachedContext =
+//                apiKeyCacheService.get(keyHash);
         Optional<ApiKeyContext> cachedContext =
-                apiKeyCacheService.get(keyHash);
-
+                readFromCache(keyHash);
         // 3. Cache hit
         if (cachedContext.isPresent()) {
 
@@ -52,11 +55,41 @@ public class ApiKeyLookupServiceImpl
         log.debug("API key authentication cache miss");
 
         // 4. Search PostgreSQL
-        Optional<ApiKeyContext> databaseContext;
+        Optional<ApiKeyContext> databaseContext=readFromDatabase(keyHash);
+
+        databaseContext.ifPresent(context ->
+                writeToCache(keyHash, context)
+        );
+
+        return databaseContext;
+    }
+
+
+    private Optional<ApiKeyContext> readFromCache(
+            String keyHash
+    ) {
 
         try {
 
-            databaseContext = apiKeyRepository
+            return apiKeyCacheService.get(keyHash);
+
+        } catch (DataAccessException | JacksonException ex) {
+
+            log.warn(
+                    "Authentication cache read failed: {}",
+                    ex.getClass().getSimpleName()
+            );
+
+            return Optional.empty();
+        }
+    }
+    private Optional<ApiKeyContext> readFromDatabase(
+            String keyHash
+    ) {
+
+        try {
+
+            return apiKeyRepository
                     .findByKeyHash(keyHash)
                     .map(apiKeyContextMapper::toContext);
 
@@ -67,13 +100,23 @@ public class ApiKeyLookupServiceImpl
                     ex
             );
         }
+    }
 
-        // 5. Store in Redis
-        databaseContext.ifPresent(context ->
-                apiKeyCacheService.put(keyHash, context)
-        );
+    private void writeToCache(
+            String keyHash,
+            ApiKeyContext context
+    ) {
 
-        // 6. Return context
-        return databaseContext;
+        try {
+
+            apiKeyCacheService.put(keyHash, context);
+
+        } catch (DataAccessException | JacksonException ex) {
+
+            log.warn(
+                    "Authentication cache write failed: {}",
+                    ex.getClass().getSimpleName()
+            );
+        }
     }
 }
