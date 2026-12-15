@@ -1,0 +1,88 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <h2>API Project Review</h2>
+      <p class="sub">
+        {{ totalElements() }} {{ totalElements() === 1 ? 'project' : 'projects' }} · review oldest submissions first
+      </p>
+    </div>
+    <div class="field">
+      <label for="status-filter">Status</label>
+      <select id="status-filter" [value]="status()" (change)="onStatusChange($event)">
+        @for (option of statuses; track option) {
+          <option [value]="option">{{ option.replace('_', ' ') }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="card table-card">
+    @if (loading()) {
+      <p class="empty" role="status">Loading projects...</p>
+    } @else if (!error() && projects().length === 0) {
+      <p class="empty">No projects found for this status.</p>
+    } @else if (projects().length > 0) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Seller</th>
+              <th>Categories</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th class="right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (project of projects(); track project.id) {
+              <tr>
+                <td>
+                  <span class="strong">{{ project.title }}</span>
+                  @if (project.slug) {
+                    <small class="slug">{{ project.slug }}</small>
+                  }
+                </td>
+                <td>{{ project.sellerName || '—' }}</td>
+                <td>{{ project.categories?.join(', ') || '—' }}</td>
+                <td class="mono">
+                  {{ project.submittedAt ? (project.submittedAt | date: 'dd MMM yyyy, HH:mm') : '—' }}
+                </td>
+                <td>
+                  <span class="tag"
+                    [class.tag-pending]="(project.state ?? project.status) === 'PENDING_REVIEW'"
+                    [class.tag-published]="(project.state ?? project.status) === 'PUBLISHED'"
+                    [class.tag-rejected]="(project.state ?? project.status) === 'REJECTED'">
+                    {{ project.state ?? project.status ?? 'UNKNOWN' }}
+                  </span>
+                </td>
+                <td class="right">
+                  <a class="btn small dark" [routerLink]="['/admin/reviews', project.id]">Review</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <footer class="pager">
+    <span class="mono">
+      Page {{ page() + 1 }} · {{ totalElements() }} {{ totalElements() === 1 ? 'project' : 'projects' }}
+    </span>
+    <div class="pager-actions">
+      <button class="btn small" type="button" (click)="previousPage()" [disabled]="page() === 0 || loading()">
+        Previous
+      </button>
+      <button class="btn small" type="button" (click)="nextPage()"
+        [disabled]="(page() + 1) * size() >= totalElements() || loading()">
+        Next
+      </button>
+    </div>
+  </footer>
+</section>

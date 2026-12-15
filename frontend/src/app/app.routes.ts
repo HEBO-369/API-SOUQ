@@ -150,6 +150,12 @@ export const routes: Routes = [
             .then(m => m.AdminManagementComponent),
       },
       {
+        path: 'admin/reviews',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-review-list/admin-review-list').then(m => m.AdminReviewList),
+      },
+      {
         path: 'profile',
         canActivate: [loggedInGuard],
         loadComponent: () =>
