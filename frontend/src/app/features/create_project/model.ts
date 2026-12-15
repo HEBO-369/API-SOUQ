@@ -18,6 +18,8 @@ export interface Project {
   totalRevenue?: number | null;
   state?: string | null;   // ApiProjectStatus enum
   status?: string | null;  // legacy String field
+  rejectionReason?: string | null;
+  reviewedAt?: string | null;
   thumbnailUrl?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
