@@ -1,6 +1,10 @@
 package com.apisouq.backend.features.gateway.service;
 
+import com.apisouq.backend.features.apikey.dto.ApiKeyContext;
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
+import com.apisouq.backend.features.gateway.security.ApiKeyAuthenticationService;
+import com.apisouq.backend.features.gateway.security.ApiKeyExtractor;
+import com.apisouq.backend.features.gateway.security.SubscriptionAuthorizationService;
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import org.springframework.stereotype.Service;
@@ -22,16 +26,29 @@ public class GatewayService {
 
     private final RequestForwarder requestForwarder;
 
+    private final ApiKeyExtractor apiKeyExtractor;
+    private final ApiKeyAuthenticationService apiKeyAuthenticationService;
+    private final SubscriptionAuthorizationService subscriptionAuthorizationService;
 
     public ResponseEntity<byte[]> handleRequest(
             GatewayRequest request
     ) {
+
+        String rawApiKey = apiKeyExtractor.extract(
+                request.getHttpHeaders()
+        );
+        ApiKeyContext context =
+                apiKeyAuthenticationService.authenticate(rawApiKey);
 
         // 1. Resolve project
         ApiProjectEntity project =
                 endpointResolver.resolveProject(
                         request.getSlug()
                 );
+        subscriptionAuthorizationService.authorize(
+                context,
+                project.getId()
+        );
 
         // 2. Resolve endpoint
         ApiEndpointEntity endpoint =

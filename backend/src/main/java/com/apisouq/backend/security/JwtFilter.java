@@ -36,7 +36,7 @@ public class JwtFilter extends OncePerRequestFilter {
             final FilterChain filterChain) throws ServletException, IOException {
 
             String servletPath = request.getServletPath();
-            if(servletPath.contains("/api/auth")
+            if(servletPath.contains("/api/gateway")||servletPath.contains("/api/auth")
                     || ("GET".equals(request.getMethod())
                     && (servletPath.equals("/api/v1/projects")
                     || servletPath.equals("/api/v1/projects/filters")

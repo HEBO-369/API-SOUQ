@@ -18,7 +18,7 @@ public class GatewayController {
 
     private final GatewayService gatewayService;
 
-    @PreAuthorize("hasRole('USER')")
+//    @PreAuthorize("hasRole('USER')")
     @RequestMapping("/{slug}/{*path}")
     public ResponseEntity<byte[]> handleRequest(
             @PathVariable("slug") String slug,
