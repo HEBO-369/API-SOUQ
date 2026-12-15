@@ -13,6 +13,8 @@ in intilize you not validate baseurl but this better in devolpment to not requir
  */
 
 package com.apisouq.backend.features.seller.service;
+import com.apisouq.backend.features.gateway.security.secret.GatewaySecretEncryptionService;
+import com.apisouq.backend.features.gateway.security.secret.GatewaySecretGenerator;
 import org.springframework.transaction.annotation.Transactional;
 import com.apisouq.backend.common.exception.NotPlansPublishProject;
 import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
@@ -68,7 +70,8 @@ public class ApiProjectService {
 
     @Autowired
     ApiEndPointRepository apiEndPointRepository;
-
+private  final GatewaySecretGenerator gatewaySecretGenerator;
+private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
     ErrorCollector errorCollector=new ErrorCollector();
     BaseUrlValidator baseUrlValidator=new BaseUrlValidator( new  SystemDnsResolver(),errorCollector);
     SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
@@ -97,7 +100,7 @@ public class ApiProjectService {
         initialProjectRequest.setSlug(generatedSlug);
         ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
 
-       System.out.println("tkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
+        apiProjectEntity.setGatewaySecret(gatewaySecretEncryptionService.encrypt(gatewaySecretGenerator.generate(generatedSlug)));
         apiProjectEntity=   apiProjectRepository.save(apiProjectEntity);
 
       return ApiProjectEntityMapper.fromEntityToProjectDTO(apiProjectEntity);
