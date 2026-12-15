@@ -5,6 +5,8 @@ import com.apisouq.backend.common.exception.ResourceNotFoundException;
 import com.apisouq.backend.features.adminreview.dto.AdminProjectDetailsDto;
 import com.apisouq.backend.features.adminreview.dto.AdminProjectSummaryDto;
 import com.apisouq.backend.features.adminreview.mapper.AdminProjectReviewMapper;
+import com.apisouq.backend.features.auth.entity.UserEntity;
+import com.apisouq.backend.features.auth.repository.UserEntityRepository;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
@@ -27,6 +29,7 @@ public class AdminProjectReviewService {
 
     private final ApiProjectRepository apiProjectRepository;
     private final ApiEndPointRepository apiEndPointRepository;
+    private final UserEntityRepository userEntityRepository;
 
     @Transactional(readOnly = true)
     public Page<AdminProjectSummaryDto> getProjects(String status, Pageable pageable) {
@@ -83,6 +86,24 @@ public class AdminProjectReviewService {
                 ))
                 .toList();
 
+        String rejectionReason = project.getRejectionReason();
+        Integer reviewedBy = project.getReviewedBy();
+        var reviewedAt = project.getReviewedAt();
+        AdminProjectDetailsDto.ReviewInfo review = null;
+        if ((rejectionReason != null && !rejectionReason.isBlank())
+                || reviewedBy != null
+                || reviewedAt != null) {
+            String reviewedByName = reviewedBy == null ? null : userEntityRepository.findById(reviewedBy)
+                    .map(AdminProjectReviewService::userDisplayName)
+                    .orElse(null);
+            review = new AdminProjectDetailsDto.ReviewInfo(
+                    rejectionReason,
+                    reviewedBy,
+                    reviewedByName,
+                    reviewedAt
+            );
+        }
+
         return new AdminProjectDetailsDto(
                 project.getId(),
                 project.getTitle(),
@@ -101,8 +122,14 @@ public class AdminProjectReviewService {
                 plans,
                 endpoints,
                 List.of(),
-                null // filled in by task 5
+                review
         );
+    }
+
+    private static String userDisplayName(UserEntity user) {
+        String name = ((user.getFirstName() == null ? "" : user.getFirstName().trim()) + " "
+                + (user.getLastName() == null ? "" : user.getLastName().trim())).trim();
+        return name.isEmpty() ? user.getUsername() : name;
     }
 
     private static ApiProjectStatus parseState(String raw) {
