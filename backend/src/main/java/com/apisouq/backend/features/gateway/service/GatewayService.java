@@ -67,7 +67,8 @@ public class GatewayService {
         // 4. Forward request
         return requestForwarder.forward(
                 providerUri,
-                request
+                request,
+                project.getGatewaySecret()
         );
     }
 }

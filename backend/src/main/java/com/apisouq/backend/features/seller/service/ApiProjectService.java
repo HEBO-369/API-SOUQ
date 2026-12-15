@@ -282,7 +282,7 @@ public void publish(Integer projectId){
      */
     @Transactional(readOnly = true)
     public List<ApiProjectDTO> getAllProjectOfUser(SellerEntity seller){
-        System.out.println("fdddddddddddddddddddddddddddddddddddddddddddddddddd       "+seller.getUserId());
+//        System.out.println("fdddddddddddddddddddddddddddddddddddddddddddddddddd       "+seller.getUserId());
    List<ApiProjectEntity> projects= apiProjectRepository.findAllBySeller(seller);
    List<ApiProjectDTO> dtos=new ArrayList<>();
    for(ApiProjectEntity project:projects){
