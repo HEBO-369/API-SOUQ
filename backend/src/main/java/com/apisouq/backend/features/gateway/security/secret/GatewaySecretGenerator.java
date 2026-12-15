@@ -14,14 +14,19 @@ public class GatewaySecretGenerator {
     private final SecureRandom secureRandom =
             new SecureRandom();
 
-    public String generate() {
-
+    public String generate(String slug) {
+        if (slug == null || slug.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Project slug is required"
+            );
+        }
         byte[] bytes = new byte[SECRET_LENGTH];
 
         secureRandom.nextBytes(bytes);
 
-        return Base64.getUrlEncoder()
+        String randomPart = Base64.getUrlEncoder()
                 .withoutPadding()
                 .encodeToString(bytes);
+        return "gs_" + slug + "_" + randomPart;
     }
 }
