@@ -50,8 +50,8 @@ public class ApiKeyContextMapper {
                 subscription.getEndDate(),
 
                 subscription.getRequestsUsed(),
-                plan.getRequestLimit(),
-                plan.getRateLimitPerMinute()
+                subscription.getRequestLimit(),
+                subscription.getRateLimitPerMinute()
         );
     }
 }
