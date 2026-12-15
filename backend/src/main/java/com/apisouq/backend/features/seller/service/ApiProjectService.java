@@ -275,6 +275,11 @@ public void publish(Integer projectId){
                         .build())
                 .toList();
     }
+
+    /*
+    this need to split into two methods one to return all project with some info not all ApiProjectDTO
+    and one for certain project  to return all ApiProjectDTO
+     */
     @Transactional(readOnly = true)
     public List<ApiProjectDTO> getAllProjectOfUser(SellerEntity seller){
         System.out.println("fdddddddddddddddddddddddddddddddddddddddddddddddddd       "+seller.getUserId());
@@ -282,6 +287,7 @@ public void publish(Integer projectId){
    List<ApiProjectDTO> dtos=new ArrayList<>();
    for(ApiProjectEntity project:projects){
        ApiProjectDTO dto=ApiProjectEntityMapper.fromEntityToProjectDTO(project);
+       dto.setGatewaySecret(gatewaySecretEncryptionService.decrypt(project.getGatewaySecret()));
        dtos.add(dto);
    }
    return  dtos;
