@@ -2,6 +2,7 @@ package com.apisouq.backend.features.adminreview.service;
 
 import com.apisouq.backend.common.exception.InvalidFilterException;
 import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.adminreview.dto.AdminProjectDetailsDto;
 import com.apisouq.backend.features.adminreview.dto.AdminProjectSummaryDto;
 import com.apisouq.backend.features.adminreview.mapper.AdminProjectReviewMapper;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 import java.util.List;
 import java.util.Comparator;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -30,12 +32,40 @@ public class AdminProjectReviewService {
     private final ApiProjectRepository apiProjectRepository;
     private final ApiEndPointRepository apiEndPointRepository;
     private final UserEntityRepository userEntityRepository;
+    private final CurrentUserService currentUserService;
 
     @Transactional(readOnly = true)
     public Page<AdminProjectSummaryDto> getProjects(String status, Pageable pageable) {
         ApiProjectStatus state = parseState(status);
         return apiProjectRepository.findAll(matchesReviewState(state), pageable)
                 .map(AdminProjectReviewMapper::toSummary);
+    }
+
+    @Transactional
+    public AdminProjectDetailsDto approve(Integer id) {
+        ApiProjectEntity project = apiProjectRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Project " + id + " was not found"));
+
+        if (!isPendingReview(project)) {
+            throw new IllegalStateException("Project " + id + " is not waiting for review");
+        }
+
+        LocalDateTime reviewedAt = LocalDateTime.now();
+        project.setState(ApiProjectStatus.PUBLISHED);
+        project.setStatus(ApiProjectStatus.PUBLISHED.name());
+        project.setPublishedAT(reviewedAt);
+        project.setRejectionReason(null);
+        project.setReviewedBy(currentUserService.getCurrentAdminId());
+        project.setReviewedAt(reviewedAt);
+
+        apiProjectRepository.save(project);
+        return getProjectDetails(id);
+    }
+
+    private static boolean isPendingReview(ApiProjectEntity project) {
+        return project.getState() == ApiProjectStatus.PENDING_REVIEW
+                || (project.getState() == null
+                && "PENDING_REVIEW".equalsIgnoreCase(project.getStatus()));
     }
 
     @Transactional(readOnly = true)
