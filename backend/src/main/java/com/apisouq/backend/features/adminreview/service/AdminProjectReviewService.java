@@ -1,0 +1,47 @@
+package com.apisouq.backend.features.adminreview.service;
+
+import com.apisouq.backend.common.exception.InvalidFilterException;
+import com.apisouq.backend.features.adminreview.dto.AdminProjectSummaryDto;
+import com.apisouq.backend.features.adminreview.mapper.AdminProjectReviewMapper;
+import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
+import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Locale;
+
+@Service
+@RequiredArgsConstructor
+public class AdminProjectReviewService {
+
+    private final ApiProjectRepository apiProjectRepository;
+
+    @Transactional(readOnly = true)
+    public Page<AdminProjectSummaryDto> getProjects(String status, Pageable pageable) {
+        ApiProjectStatus state = parseState(status);
+        return apiProjectRepository.findAll(matchesReviewState(state), pageable)
+                .map(AdminProjectReviewMapper::toSummary);
+    }
+
+    private static ApiProjectStatus parseState(String raw) {
+        try {
+            return ApiProjectStatus.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (RuntimeException e) {
+            throw new InvalidFilterException();
+        }
+    }
+
+    /** state is the typed column; older rows only have the legacy status text, so accept both. */
+    static Specification<ApiProjectEntity> matchesReviewState(ApiProjectStatus state) {
+        return (root, query, cb) -> cb.or(
+                cb.equal(root.get("state"), state),
+                cb.and(cb.isNull(root.get("state")),
+                        cb.equal(cb.upper(root.get("status")), state.name()))
+        );
+    }
+}
