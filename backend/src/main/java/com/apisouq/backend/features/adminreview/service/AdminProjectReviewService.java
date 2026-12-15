@@ -62,6 +62,25 @@ public class AdminProjectReviewService {
         return getProjectDetails(id);
     }
 
+    @Transactional
+    public AdminProjectDetailsDto reject(Integer id, String reason) {
+        ApiProjectEntity project = apiProjectRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Project " + id + " was not found"));
+
+        if (!isPendingReview(project)) {
+            throw new IllegalStateException("Project " + id + " is not waiting for review");
+        }
+
+        project.setState(ApiProjectStatus.REJECTED);
+        project.setStatus(ApiProjectStatus.REJECTED.name());
+        project.setRejectionReason(reason.trim());
+        project.setReviewedBy(currentUserService.getCurrentAdminId());
+        project.setReviewedAt(LocalDateTime.now());
+
+        apiProjectRepository.save(project);
+        return getProjectDetails(id);
+    }
+
     private static boolean isPendingReview(ApiProjectEntity project) {
         return project.getState() == ApiProjectStatus.PENDING_REVIEW
                 || (project.getState() == null

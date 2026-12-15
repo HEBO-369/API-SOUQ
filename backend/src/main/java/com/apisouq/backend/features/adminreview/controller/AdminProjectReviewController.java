@@ -2,7 +2,9 @@ package com.apisouq.backend.features.adminreview.controller;
 
 import com.apisouq.backend.features.adminreview.dto.AdminProjectDetailsDto;
 import com.apisouq.backend.features.adminreview.dto.AdminProjectSummaryDto;
+import com.apisouq.backend.features.adminreview.dto.RejectProjectRequest;
 import com.apisouq.backend.features.adminreview.service.AdminProjectReviewService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,5 +44,12 @@ public class AdminProjectReviewController {
     @PostMapping("/{id}/approve")
     public ResponseEntity<AdminProjectDetailsDto> approve(@PathVariable Integer id) {
         return ResponseEntity.ok(adminProjectReviewService.approve(id));
+    }
+
+    @PostMapping("/{id}/reject")
+    public ResponseEntity<AdminProjectDetailsDto> reject(
+            @PathVariable Integer id,
+            @Valid @RequestBody RejectProjectRequest request) {
+        return ResponseEntity.ok(adminProjectReviewService.reject(id, request.reason()));
     }
 }
