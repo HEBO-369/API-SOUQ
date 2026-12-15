@@ -1,10 +1,14 @@
 package com.apisouq.backend.features.adminreview.service;
 
 import com.apisouq.backend.common.exception.InvalidFilterException;
+import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import com.apisouq.backend.features.adminreview.dto.AdminProjectDetailsDto;
 import com.apisouq.backend.features.adminreview.dto.AdminProjectSummaryDto;
 import com.apisouq.backend.features.adminreview.mapper.AdminProjectReviewMapper;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
+import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
+import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,18 +18,91 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.List;
+import java.util.Comparator;
 
 @Service
 @RequiredArgsConstructor
 public class AdminProjectReviewService {
 
     private final ApiProjectRepository apiProjectRepository;
+    private final ApiEndPointRepository apiEndPointRepository;
 
     @Transactional(readOnly = true)
     public Page<AdminProjectSummaryDto> getProjects(String status, Pageable pageable) {
         ApiProjectStatus state = parseState(status);
         return apiProjectRepository.findAll(matchesReviewState(state), pageable)
                 .map(AdminProjectReviewMapper::toSummary);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminProjectDetailsDto getProjectDetails(Integer id) {
+        ApiProjectEntity project = apiProjectRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Project " + id + " was not found"));
+
+        String sellerName = null;
+        String sellerEmail = null;
+        Integer sellerId = null;
+        if (project.getSeller() != null && project.getSeller().getUser() != null) {
+            var user = project.getSeller().getUser();
+            sellerId = project.getSeller().getUserId();
+            sellerEmail = user.getEmail();
+            String name = ((user.getFirstName() == null ? "" : user.getFirstName().trim()) + " "
+                    + (user.getLastName() == null ? "" : user.getLastName().trim())).trim();
+            sellerName = name.isEmpty() ? user.getUsername() : name;
+        }
+
+        List<String> categories = project.getCategories().stream()
+                .map(category -> category.getName())
+                .sorted()
+                .toList();
+
+        List<AdminProjectDetailsDto.PlanDto> plans = project.getSubscriptionPlans().stream()
+                .map(plan -> new AdminProjectDetailsDto.PlanDto(
+                        plan.getId(),
+                        plan.getName(),
+                        plan.getPrice(),
+                        plan.getRequestLimit(),
+                        plan.getRateLimitPerMinute(),
+                        plan.getDurationDays(),
+                        plan.getIsActive()
+                ))
+                .toList();
+
+        List<AdminProjectDetailsDto.EndpointDto> endpoints = apiEndPointRepository
+                .findAllByApiProject_Id(id).stream()
+                .sorted(Comparator.comparing(ApiEndpointEntity::getPath,
+                        Comparator.nullsLast(String::compareTo)))
+                .map(endpoint -> new AdminProjectDetailsDto.EndpointDto(
+                        endpoint.getId(),
+                        endpoint.getName(),
+                        endpoint.getHttpMethod() == null ? null : endpoint.getHttpMethod().name(),
+                        endpoint.getPath(),
+                        endpoint.getDescription(),
+                        endpoint.getIsActive()
+                ))
+                .toList();
+
+        return new AdminProjectDetailsDto(
+                project.getId(),
+                project.getTitle(),
+                project.getDescription(),
+                project.getShortDescription(),
+                project.getHostingType(),
+                project.getExternalBaseUrl(),
+                project.getSlug(),
+                project.getThumbnailUrl(),
+                project.getState() == null ? null : project.getState().name(),
+                project.getStatus(),
+                project.getCreatedAt(),
+                project.getPublishedAT(),
+                new AdminProjectDetailsDto.SellerSummary(sellerId, sellerName, sellerEmail),
+                categories,
+                plans,
+                endpoints,
+                List.of(),
+                null // filled in by task 5
+        );
     }
 
     private static ApiProjectStatus parseState(String raw) {
