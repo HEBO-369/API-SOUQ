@@ -2,8 +2,10 @@ package com.apisouq.backend.common.exception;
 
 import com.apisouq.backend.features.bounty.dto.ApiErrorResponse;
 import com.apisouq.backend.features.gateway.error.GatewayException;
+import com.apisouq.backend.features.ratelimit.error.RateLimitExceededException;
 import com.apisouq.backend.features.seller.validation.ValidationError;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -123,6 +125,20 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse(ex.getMessage(), null));
     }
+    // More specific than the GatewayException handler below, so Spring picks this one for rate-limit 429s.
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleRateLimitExceeded(
+            RateLimitExceededException ex
+    ) {
+        return ResponseEntity
+                .status(ex.getStatus())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(Map.of(
+                        "status", ex.getStatus().value(),
+                        "message", ex.getMessage()
+                ));
+    }
+
     @ExceptionHandler(GatewayException.class)
     public ResponseEntity<Map<String, Object>> handleGatewayException(
             GatewayException ex
