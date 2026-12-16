@@ -39,10 +39,10 @@ function baseUrlValidator(c: AbstractControl): ValidationErrors | null {
   } catch {
     return { urlInvalid: true };
   }
-  if (url.protocol !== 'https:') return { urlHttps: true };
-  if (url.search || v.includes('?')) return { urlQuery: true };
-  if (url.username || url.password) return { urlUserInfo: true };
-  if (url.hash || v.includes('#')) return { urlFragment: true };
+  // if (url.protocol !== 'https:') return { urlHttps: true }; ////////////////////////
+  // if (url.search || v.includes('?')) return { urlQuery: true };///////////////////////////////
+  // if (url.username || url.password) return { urlUserInfo: true };//////////////////////
+  // if (url.hash || v.includes('#')) return { urlFragment: true };//////////////?????/////////
   return null;
 }
 
@@ -74,10 +74,10 @@ export class MyProjects {
   private slugTouched = false;
 
   readonly form = this.fb.nonNullable.group({
-    title: ['', [Validators.required, Validators.maxLength(100)]],
+    title: ['', [Validators.required, Validators.maxLength(100) ]],
     shortDescription: ['', [Validators.required, Validators.maxLength(200)]],
     slug: ['', [Validators.required, slugValidator]],
-    externalBaseUrl: ['', [Validators.required, baseUrlValidator]],
+    externalBaseUrl: ['', [Validators.nullValidator,  Validators.maxLength(100) ]],//baseUrlValidator //////////////////////////////
   });
 
   constructor() {

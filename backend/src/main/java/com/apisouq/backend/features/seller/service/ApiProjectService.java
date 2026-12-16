@@ -84,6 +84,11 @@ private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
 
 @Transactional
     public ApiProjectDTO initializeProject(InitialProjectRequest initialProjectRequest){
+
+//    if(!baseUrlValidator.isValid(initialProjectRequest.getExternalBaseUrl())) {
+//        throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//
+//    } now it comment to test and devolop by mock server
       SellerEntity sellerEntity=new SellerEntity();
         try {
             sellerEntity =currentUserService.getCurrentSeller();
@@ -97,7 +102,7 @@ private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
           errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
       }
-        initialProjectRequest.setSlug(generatedSlug);
+        initialProjectRequest.setSlug(generatedSlug);//can not change slug and we generate it
         ApiProjectEntity apiProjectEntity= ApiProjectEntityMapper.fromInitialTOEntity(sellerEntity,initialProjectRequest);
 
         apiProjectEntity.setGatewaySecret(gatewaySecretEncryptionService.encrypt(gatewaySecretGenerator.generate(generatedSlug)));
@@ -115,18 +120,18 @@ private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
 //        if(!isCurrentUserHaveProject(apiProjectDTO.getId())){
 //            throw new RuntimeException("current user not have access to this project");
 //        }
-        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
-            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
-            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-        }
-        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
-            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-        }
-
-       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
-           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-
-       }
+//        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
+//            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
+//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//        }
+//        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
+//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//        }
+//
+//       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
+//           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
+//
+//       } stop now to use test server
 
 ApiProjectEntity apiProjectEntity=
         apiProjectRepository.findById(apiProjectDTO.getId()).orElseThrow(()->new RuntimeException("no project by id"+apiProjectDTO.getId()));

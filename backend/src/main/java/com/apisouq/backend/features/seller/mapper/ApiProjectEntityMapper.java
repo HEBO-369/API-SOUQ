@@ -110,7 +110,7 @@ for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
         apiProjectEntity.setDescription(apiProjectDTO.getDescription());
         apiProjectEntity.setShortDescription(apiProjectDTO.getShortDescription());
         apiProjectEntity.setExternalBaseUrl(apiProjectDTO.getExternalBaseUrl());
-        apiProjectEntity.setSlug(apiProjectDTO.getSlug());
+//        apiProjectEntity.setSlug(apiProjectDTO.getSlug()); //can not change slug again
         return  apiProjectEntity;
     }
 }

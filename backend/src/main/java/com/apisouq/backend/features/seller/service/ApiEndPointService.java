@@ -7,6 +7,9 @@ there is check also normalize path must be unique this constrain in DB it self p
 
  error controller must update as this design mean every requests use the same object so it collect errors
  from different requests we need change design to make for every request one controller
+
+
+ path not must put when intialize endpoint
  */
 
 package com.apisouq.backend.features.seller.service;
@@ -71,7 +74,7 @@ ApiProjectRepository apiProjectRepository;
             throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
         }
    String normalizedPath=     PathNormalizer.normalize(dto.getPath());
-       if( apiEndPointRepository.findByNormalizedPathAndApiProject_Id(normalizedPath,dto.getApiProjectID()).isPresent()){
+       if( apiEndPointRepository.findByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,dto.getHttpMethod(),dto.getApiProjectID()).isPresent()){
            throw new RuntimeException("two normalized path in same project ");
        }
 
@@ -113,7 +116,7 @@ public EndPointCard initializeEndPoint(EndPointCard endPointCard){
 
         //use this if still put path in initialize endpoint
     String normalizedPath=     PathNormalizer.normalize(endPointCard.getPath());
-    if( apiEndPointRepository.findByNormalizedPathAndApiProject_Id(normalizedPath,endPointCard.getProjectId()).isPresent()){
+    if( apiEndPointRepository.findByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,endPointCard.getHttpMethod(),endPointCard.getProjectId()).isPresent()){
         throw new RuntimeException("two normalized path in same project ");
     }
 
