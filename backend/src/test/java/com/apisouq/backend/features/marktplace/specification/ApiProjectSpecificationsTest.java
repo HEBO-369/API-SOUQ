@@ -2,7 +2,6 @@ package com.apisouq.backend.features.marktplace.specification;
 
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.buyer.entity.BuyerEntity;
-import com.apisouq.backend.features.buyer.entity.SubscriptionEntity;
 import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
@@ -14,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-
+import com.apisouq.backend.features.checkout.entity.SubscriptionEntity
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -78,7 +77,7 @@ class ApiProjectSpecificationsTest {
         SubscriptionPlanEntity expiredPlan = persistPlan(sellerTwoExpiredApi);
 
         em.persist(SubscriptionEntity.builder()
-                .buyer(buyerOne)
+                .buyerId(buyerOne)
                 .apiProject(sellerTwoActiveApi)
                 .plan(activePlan)
                 .startDate(LocalDateTime.now().minusDays(5))
@@ -87,7 +86,7 @@ class ApiProjectSpecificationsTest {
                 .build());
 
         em.persist(SubscriptionEntity.builder()
-                .buyer(buyerOne)
+                .buyerId(buyerOne)
                 .apiProject(sellerTwoExpiredApi)
                 .plan(expiredPlan)
                 .startDate(LocalDateTime.now().minusDays(40))
