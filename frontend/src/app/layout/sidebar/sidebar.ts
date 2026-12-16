@@ -29,7 +29,7 @@ export class Sidebar {
         { label: 'Code Review', route: '/admin/code-review' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },
-        { label: 'Edit Profile', route: '/profile' },
+        // { label: 'Edit Profile', route: '/profile' },
       ];
     }
 
@@ -45,6 +45,7 @@ export class Sidebar {
     if (user.hasSellerProfile) {
       items.push(
         { label: 'Developer Dashboard', route: '/seller/dashboard' },
+        { label: 'Analytics', route: '/seller/analytics' },
         { label: 'Upload/Publish API', route: '/publish' },
         { label: 'Bounty Board', route: '/bounties' },
       );

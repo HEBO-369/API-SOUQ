@@ -26,6 +26,8 @@ public class CurrentUserService {
     private final AdminRepository adminRepository;
 
     public UserEntity getCurrentUser() {
+        System.out.println("here2");
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
                 || !authentication.isAuthenticated()
@@ -53,6 +55,17 @@ public class CurrentUserService {
                 .map(SellerEntity::getUserId)
                 .orElseThrow(() -> new AccessDeniedException("Seller profile was not found."));
     }
+
+    public SellerEntity getCurrentSeller(){
+        //.map(s->s.get)
+        //map(sellerEn::getUser)
+        System.out.println("here");
+        return  sellerRepository.
+                findById(this.getCurrentUserId())
+                .orElseThrow(()->new RuntimeException("not found seller"));
+
+    }
+
 
     public Integer getCurrentAdminId() {
         return adminRepository.findById(getCurrentUserId())

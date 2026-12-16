@@ -1,0 +1,54 @@
+<div class="grid-two">
+  <!-- Subscription Summary Receipt -->
+  <section class="receipt-box">
+    <div class="receipt-top"></div>
+    <div class="receipt-inner">
+      <h3>Subscriber Status</h3>
+      <div class="stat-pair">
+        <div>
+          <span class="lbl">ACTIVE SUBSCRIPTIONS</span>
+          <span class="val green">{{ data()?.activeSubscriptions ?? 0 }}</span>
+        </div>
+        <div>
+          <span class="lbl">EXPIRED / INACTIVE</span>
+          <span class="val">{{ data()?.expiredSubscriptions ?? 0 }}</span>
+        </div>
+      </div>
+
+      <hr class="dashed" />
+
+      <h4>Plan Distribution</h4>
+      @for (plan of data()?.planBreakdown ?? []; track plan.planId) {
+        <div class="plan-row">
+          <span>{{ plan.planName }} ({{ plan.price | currency }})</span>
+          <strong>{{ plan.subscriberCount }} active</strong>
+        </div>
+      } @empty {
+        <p class="muted">No subscription plans configured yet.</p>
+      }
+    </div>
+  </section>
+
+  <!-- Top Consumers Leaderboard -->
+  <section class="terminal-box">
+    <h3>Top Consumers &amp; Quota Usage</h3>
+    @for (c of data()?.topConsumers ?? []; track c.buyerId) {
+      <div class="consumer-item">
+        <div class="consumer-meta">
+          <span class="uname">{{ c.username }}</span>
+          <span class="plan-badge">{{ c.planName }}</span>
+          <span class="quota-num">
+            {{ c.requestsUsed | number }} / {{ c.requestLimit ? (c.requestLimit | number) : '∞' }}
+          </span>
+        </div>
+        @if (c.requestLimit) {
+          <div class="bar-track">
+            <div class="bar-fill" [style.width.%]="quotaPct(c.requestsUsed, c.requestLimit)"></div>
+          </div>
+        }
+      </div>
+    } @empty {
+      <p class="muted-dark">No active consumers yet.</p>
+    }
+  </section>
+</div>

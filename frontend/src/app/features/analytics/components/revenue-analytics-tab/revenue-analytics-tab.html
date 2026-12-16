@@ -1,0 +1,39 @@
+<div class="rev-controls">
+  @for (r of ['7d', '30d', '90d']; track r) {
+    <button type="button" class="pill" [class.active]="range() === r" (click)="setRange(r)">
+      {{ r }}
+    </button>
+  }
+</div>
+
+<section class="receipt-payout">
+  <div class="bar"></div>
+  <div class="body">
+    <div class="money-grid">
+      <div>
+        <span class="lbl">GROSS SALES</span>
+        <span class="amt">{{ data()?.grossRevenue ?? 0 | currency }}</span>
+      </div>
+      <div>
+        <span class="lbl">PLATFORM FEES</span>
+        <span class="amt fee">- {{ data()?.platformFees ?? 0 | currency }}</span>
+      </div>
+      <div>
+        <span class="lbl">NET VENDOR PAYOUT</span>
+        <span class="amt net">{{ data()?.netSellerRevenue ?? 0 | currency }}</span>
+      </div>
+    </div>
+
+    <hr class="dashed" />
+
+    <h3>Revenue by Plan</h3>
+    @for (item of data()?.revenueByPlan ?? []; track item.planName) {
+      <div class="ledger-row">
+        <span>{{ item.planName }} ({{ item.transactions }} tx)</span>
+        <strong>{{ item.totalNetRevenue | currency }}</strong>
+      </div>
+    } @empty {
+      <p class="empty">No completed transactions in this period.</p>
+    }
+  </div>
+</section>

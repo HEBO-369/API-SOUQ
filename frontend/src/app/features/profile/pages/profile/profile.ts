@@ -202,10 +202,20 @@ export class Profile implements OnInit {
       this.editing === 'lastName'  ? this.profileService.updateLastName(this.userId, value) :
                                      this.profileService.updateEmail(this.userId, value);
 
-    request$.subscribe({
-      next: () => this.onSuccess(`${this.currentConfig?.label} updated successfully.`),
-      error: (err) => this.onFail(typeof err?.error === 'string' && err.error ? err.error : 'Update failed. Please try again.')
-    });
+ request$.subscribe({
+  next: () => {
+    if (this.editing === 'email') {
+      this.auth.logout();
+    } else {
+      this.onSuccess(`${this.currentConfig?.label} updated successfully.`);
+    }
+  },
+  error: (err) => this.onFail(
+    typeof err?.error === 'string' && err.error
+      ? err.error
+      : 'Update failed. Please try again.'
+  )
+});
   }
 
   private onSuccess(message: string): void {
