@@ -89,6 +89,8 @@ for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
                 .totalRevenue(apiProjectEntity.getTotalRevenue() != null ? apiProjectEntity.getTotalRevenue() : BigDecimal.ZERO)
                 .state(apiProjectEntity.getState())
                 .status(apiProjectEntity.getStatus())
+                .rejectionReason(apiProjectEntity.getRejectionReason())
+                .reviewedAt(apiProjectEntity.getReviewedAt())
                 .thumbnailUrl(apiProjectEntity.getThumbnailUrl())
                 .createdAt(apiProjectEntity.getCreatedAt())
                 .updatedAt(apiProjectEntity.getUpdatedAt())

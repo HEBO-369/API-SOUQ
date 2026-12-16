@@ -38,6 +38,15 @@
                 <span class="date">{{ p.createdAt | date: 'mediumDate' }}</span>
               }
             </div>
+            @if (badge(p) === 'REJECTED' && p.rejectionReason) {
+              <div>
+                <span class="tag">Rejection reason</span>
+                <p>{{ p.rejectionReason }}</p>
+                @if (p.reviewedAt) {
+                  <span class="date">{{ p.reviewedAt | date: 'medium' }}</span>
+                }
+              </div>
+            }
           </button>
         </li>
       }
