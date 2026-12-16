@@ -3,6 +3,7 @@ import { Shell } from './layout/shell/shell';
 import { loggedInGuard, roleGuard } from './core/guards/role.guard';
 import { AppComponent } from './layout/landing-page/app';
 import { ProjectLayout } from './layout/new_layout/project.layout/project.layout';
+import {Placeholder} from './shared/placeholder/placeholder';
 
 export const routes: Routes = [
   // Project Layout (separate from Shell)
@@ -80,12 +81,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/bounty/pages/bounty/bounty').then(m => m.Bounty),
       },
+      // TODO(other-task): add the bounty details route for /bounties/:id
       {
         path: 'bounties/submit',
         canActivate: [roleGuard(['buyer'])],
         loadComponent: () =>
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: 'Submit Bounty' },
+      },
+      {
+        path: 'profile/projects/:apiId',
+        canActivate: [loggedInGuard],
+        component: Placeholder,
       },
       {
         path: 'publish',
