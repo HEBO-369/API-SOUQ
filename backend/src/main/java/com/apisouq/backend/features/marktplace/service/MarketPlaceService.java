@@ -1,10 +1,21 @@
 package com.apisouq.backend.features.marktplace.service;
 
+import com.apisouq.backend.common.exception.ApiProjectNotFoundException;
+import com.apisouq.backend.features.marktplace.dto.ApiAnalyticsDto;
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
+import com.apisouq.backend.features.marktplace.dto.ApiDetailsDto;
+import com.apisouq.backend.features.marktplace.dto.ApiEndpointDto;
+import com.apisouq.backend.features.marktplace.dto.ApiMediaDto;
+import com.apisouq.backend.features.marktplace.dto.SellerSummaryDto;
+import com.apisouq.backend.features.marktplace.dto.SubscriptionPlanDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
 import com.apisouq.backend.features.marktplace.specification.ApiProjectSpecifications;
+import com.apisouq.backend.features.seller.entity.ApiAnalyticsEntity;
+import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
+import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
+import com.apisouq.backend.features.seller.repository.ApiMediaRepository;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -24,6 +37,8 @@ import java.util.Map;
 public class MarketPlaceService {
 
     private final ApiProjectRepository apiProjectRepository;
+    private final ApiEndPointRepository apiEndPointRepository;
+    private final ApiMediaRepository apiMediaRepository;
 
     @Transactional(readOnly = true)
     public Page<ApiCardDto> searchApis(ApiFilterRequest filter, Pageable pageable) {
@@ -41,6 +56,110 @@ public class MarketPlaceService {
                 .and(ApiProjectSpecifications.isSubscribedByBuyer(userId));
         return searchWithScope(scope, filter, pageable);
     }
+    @Transactional(readOnly = true)
+    public ApiDetailsDto getApiDetailsById(Integer id) {
+        ApiProjectEntity entity = apiProjectRepository.findById(id)
+                .filter(this::isPublishedStatus)
+                .orElseThrow(() -> new ApiProjectNotFoundException("API project not found with id: " + id));
+        return mapToDetailsDto(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public ApiDetailsDto getApiDetailsBySlug(String slug) {
+        if (slug == null || slug.isBlank()) {
+            throw new ApiProjectNotFoundException("API project slug cannot be empty");
+        }
+        ApiProjectEntity entity = apiProjectRepository.findBySlugIgnoreCase(slug.trim())
+                .filter(this::isPublishedStatus)
+                .orElseThrow(() -> new ApiProjectNotFoundException("API project not found with slug: " + slug));
+        return mapToDetailsDto(entity);
+    }
+
+    private boolean isPublishedStatus(ApiProjectEntity entity) {
+        String status = entity.getStatus();
+        return status != null && ("ACTIVE".equalsIgnoreCase(status) || "PUBLISHED".equalsIgnoreCase(status));
+    }
+
+    private ApiDetailsDto mapToDetailsDto(ApiProjectEntity entity) {
+        SellerSummaryDto sellerDto = null;
+        if (entity.getSeller() != null && entity.getSeller().getUser() != null) {
+            var user = entity.getSeller().getUser();
+            sellerDto = new SellerSummaryDto(user.getId(), user.getFirstName(), user.getLastName());
+        }
+
+        ApiAnalyticsEntity analyticsEntity = entity.getAnalytics();
+        ApiAnalyticsDto analyticsDto = analyticsEntity == null ? null : new ApiAnalyticsDto(
+                analyticsEntity.getTotalRequests(),
+                analyticsEntity.getSuccessRate(),
+                analyticsEntity.getAverageLatencyMs(),
+                analyticsEntity.getLastUpdatedAt()
+        );
+
+        List<ApiEndpointDto> endpoints = apiEndPointRepository.findAllByApiProject_Id(entity.getId())
+                .stream()
+                .sorted(Comparator.comparing(ApiEndpointEntity::getId,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(ep -> new ApiEndpointDto(
+                        ep.getId(),
+                        ep.getName(),
+                        ep.getDescription(),
+                        ep.getHttpMethod() == null ? null : ep.getHttpMethod().name(),
+                        ep.getPath(),
+                        ep.getIoSchema(),
+                        ep.getDummyInputData(),
+                        ep.getDummyOutputData()
+                ))
+                .toList();
+
+        List<ApiMediaDto> media = apiMediaRepository.findAllByApiProject_IdOrderByIdAsc(entity.getId())
+                .stream()
+                .map(m -> new ApiMediaDto(m.getId(), m.getMediaUrl(), m.getMediaType()))
+                .toList();
+
+        List<SubscriptionPlanDto> plans = entity.getSubscriptionPlans() == null
+                ? List.of()
+                : entity.getSubscriptionPlans().stream()
+                    .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
+                    .sorted(Comparator
+                            .comparing(SubscriptionPlanEntity::getPrice,
+                                    Comparator.nullsLast(Comparator.naturalOrder()))
+                            .thenComparing(SubscriptionPlanEntity::getId,
+                                    Comparator.nullsLast(Comparator.naturalOrder())))
+                    .map(p -> new SubscriptionPlanDto(
+                            p.getId(),
+                            p.getName(),
+                            p.getPrice(),
+                            p.getRequestLimit(),
+                            p.getRateLimitPerMinute(),
+                            p.getDurationDays()
+                    ))
+                    .toList();
+
+        return new ApiDetailsDto(
+                entity.getId(),
+                entity.getTitle(),
+                entity.getSlug(),
+                entity.getDescription(),
+                "PLATFORM_HOSTED".equalsIgnoreCase(entity.getHostingType()) ? "HOSTED" : entity.getHostingType(),
+                entity.getStatus(),
+                entity.getThumbnailUrl(),
+                findLowestActivePlanPrice(entity),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt(),
+                sellerDto,
+                entity.getCategories() == null ? List.of()
+                        : entity.getCategories().stream().map(c -> c.getName()).sorted().toList(),
+                entity.getLanguages() == null ? List.of()
+                        : entity.getLanguages().stream().map(l -> l.getName()).sorted().toList(),
+                entity.getFrameworks() == null ? List.of()
+                        : entity.getFrameworks().stream().map(f -> f.getName()).sorted().toList(),
+                analyticsDto,
+                endpoints,
+                media,
+                plans
+        );
+    }
+
     private void validateFilter(ApiFilterRequest filter) {
         BigDecimal minPrice = filter.getMinPrice();
         BigDecimal maxPrice = filter.getMaxPrice();
