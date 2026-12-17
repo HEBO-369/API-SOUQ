@@ -41,10 +41,7 @@ public class RequestForwarder {
                     );
 
 
-            String gatewaySecret =
-                    gatewaySecretEncryptionService.decrypt(
-                            encryptedGatewaySecret
-                    );
+    String gatewaySecret = decryptGatewaySecret(encryptedGatewaySecret);
 
             requestHeaders.set(GATEWAY_SECRET_HEADER, gatewaySecret);
             RestClient.RequestBodySpec outgoingRequest =
@@ -117,5 +114,28 @@ public class RequestForwarder {
         }
 
         return false;
+    }
+
+    private String decryptGatewaySecret(String encryptedGatewaySecret) {
+        try {
+            if (encryptedGatewaySecret == null ||
+                    encryptedGatewaySecret.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "Gateway secret is missing"
+                );
+            }
+
+            return gatewaySecretEncryptionService.decrypt(
+                    encryptedGatewaySecret
+            );
+
+        } catch (RuntimeException ex) {
+            throw new GatewayException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Gateway configuration error",
+                    ex
+            );
+        }
     }
 }

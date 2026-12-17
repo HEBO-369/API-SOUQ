@@ -107,8 +107,9 @@ private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
 
         apiProjectEntity.setGatewaySecret(gatewaySecretEncryptionService.encrypt(gatewaySecretGenerator.generate(generatedSlug)));
         apiProjectEntity=   apiProjectRepository.save(apiProjectEntity);
-
-      return ApiProjectEntityMapper.fromEntityToProjectDTO(apiProjectEntity);
+ApiProjectDTO apiProjectDTO=ApiProjectEntityMapper.fromEntityToProjectDTO(apiProjectEntity);
+apiProjectDTO.setGatewaySecret(gatewaySecretEncryptionService.decrypt(apiProjectEntity.getGatewaySecret()));
+      return apiProjectDTO;
 
     }
 

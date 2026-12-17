@@ -74,14 +74,17 @@ ApiProjectRepository apiProjectRepository;
             throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
         }
    String normalizedPath=     PathNormalizer.normalize(dto.getPath());
-       if( apiEndPointRepository.findByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,dto.getHttpMethod(),dto.getApiProjectID()).isPresent()){
+
+       for( ApiEndpointEntity e: apiEndPointRepository.findAllByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,dto.getHttpMethod(),dto.getApiProjectID())){
+           if(e.getId().equals(dto.getId()))continue;
            throw new RuntimeException("two normalized path in same project ");
        }
+
 
         ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId()).orElseThrow();
 
         ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project,apiEndpointEntity);
-
+entity.setNormalizedPath(normalizedPath);
         ApiEndpointEntity savedEntity = apiEndPointRepository.save(entity);
 
         return EndPointMapp.toDTO(savedEntity);
@@ -116,13 +119,13 @@ public EndPointCard initializeEndPoint(EndPointCard endPointCard){
 
         //use this if still put path in initialize endpoint
     String normalizedPath=     PathNormalizer.normalize(endPointCard.getPath());
-    if( apiEndPointRepository.findByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,endPointCard.getHttpMethod(),endPointCard.getProjectId()).isPresent()){
+    if( !apiEndPointRepository.findAllByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,endPointCard.getHttpMethod(),endPointCard.getProjectId()).isEmpty()){
         throw new RuntimeException("two normalized path in same project ");
     }
 
 
         ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(endPointCard.getProjectId())
-                .orElseThrow(()->new RuntimeException("now project with this id"));
+                .orElseThrow(()->new RuntimeException("no project with this id"));
         ApiEndpointEntity apiEndpointEntity=new ApiEndpointEntity();
          apiEndpointEntity=EndPointMapp.toEntityFromCard(endPointCard,apiProjectEntity,apiEndpointEntity);
             apiEndpointEntity=apiEndPointRepository.save(apiEndpointEntity);

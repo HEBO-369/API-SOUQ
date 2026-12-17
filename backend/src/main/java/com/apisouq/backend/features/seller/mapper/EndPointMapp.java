@@ -59,7 +59,7 @@ public class EndPointMapp {
      entity.setName(dto.getName());
      entity.setDescription(dto.getDescription());
      entity.setHttpMethod(dto.getHttpMethod());
-     entity.setPath(dto.getPath());
+//     entity.setPath(dto.getPath());
      return  entity;
 
  }
