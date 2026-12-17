@@ -73,8 +73,9 @@ export const routes: Routes = [
       {
         path: 'marketplace/:apiId',
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'API Details & Sandbox' },
+          import('./features/marketplace/pages/api-details/api-details-page').then(
+            m => m.ApiDetailsPage,
+          ),
       },
       {
         path: 'bounties',
