@@ -30,6 +30,7 @@ public class FulfillmentService {
     private final SellerRepository sellerRepository;
     private final FeeCalculator feeCalculator;
     private final SubscriptionDateCalculator subscriptionDateCalculator;
+    private final ApiKeyService apiKeyService;
 
     @Transactional
     public void fulfillCheckoutSession(ParsedWebhookEvent event) {
@@ -72,6 +73,8 @@ public class FulfillmentService {
         subscription.setStartDate(LocalDateTime.ofInstant(startInstant, ZoneOffset.UTC));
         subscription.setEndDate(LocalDateTime.ofInstant(endInstant, ZoneOffset.UTC));
         subscriptionRepository.saveAndFlush(subscription);
+
+        apiKeyService.issueInitialApiKey(subscription);
 
         FeeBreakdown fees = feeCalculator.calculate(plan.getPrice());
         PaymentTransactionEntity transaction = PaymentTransactionEntity.builder()
