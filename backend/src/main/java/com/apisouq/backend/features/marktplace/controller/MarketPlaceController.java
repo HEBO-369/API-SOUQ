@@ -1,7 +1,9 @@
 package com.apisouq.backend.features.marktplace.controller;
 
 import com.apisouq.backend.features.auth.entity.UserEntity;
+import com.apisouq.backend.common.exception.ApiProjectNotFoundException;
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
+import com.apisouq.backend.features.marktplace.dto.ApiDetailsDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
 import com.apisouq.backend.features.marktplace.dto.FilterOptionsDto;
 import com.apisouq.backend.features.marktplace.service.FilterOptionsService;
@@ -18,6 +20,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -45,6 +48,28 @@ public class MarketPlaceController {
     @GetMapping("/filters")
     public ResponseEntity<FilterOptionsDto> getFilterOptions() {
         return ResponseEntity.ok(filterOptionsService.getFilterOptions());
+    }
+
+    @GetMapping("/{id:\\d+}")
+    public ResponseEntity<ApiDetailsDto> getProjectById(@PathVariable Integer id) {
+        return ResponseEntity.ok(marketPlaceService.getApiDetailsById(id));
+    }
+
+    @GetMapping("/slug/{slug}")
+    public ResponseEntity<ApiDetailsDto> getProjectBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(marketPlaceService.getApiDetailsBySlug(slug));
+    }
+
+
+    @ExceptionHandler(ApiProjectNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ApiProjectNotFoundException ex) {
+        ErrorResponse body = new ErrorResponse(
+                Instant.now().toString(),
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
