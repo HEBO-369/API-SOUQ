@@ -44,7 +44,7 @@ public class EndPointMapp {
         dto.setName(entity.getName());
         dto.setDescription(entity.getDescription());
         dto.setHttpMethod(entity.getHttpMethod());
-        dto.setPath(entity.getPath());
+//        dto.setPath(entity.getPath());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
 
@@ -54,7 +54,7 @@ public class EndPointMapp {
          ,ApiProjectEntity apiProject
          ,ApiEndpointEntity entity){
         if(dto==null)return null;
-     entity.setId(dto.getId());
+//     entity.setId(dto.getId());
      entity.setApiProject(apiProject);
      entity.setName(dto.getName());
      entity.setDescription(dto.getDescription());
@@ -74,7 +74,7 @@ public class EndPointMapp {
         }
 
 
-        entity.setId(dto.getId());
+//        entity.setId(dto.getId());
         entity.setApiProject(apiProject);
         entity.setName(dto.getName());
         entity.setDescription(dto.getDescription());

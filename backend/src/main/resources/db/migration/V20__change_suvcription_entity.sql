@@ -10,5 +10,8 @@ ALTER TABLE api_projects
     ADD CONSTRAINT chk_gateway_secret_not_blank
     CHECK (TRIM(gateway_secret) <> '');
 
-ALTER TABLE api_endpoints
-    ALTER COLUMN path DROP NOT NULL;
+    ALTER TABLE api_endpoints
+        ALTER COLUMN path DROP NOT NULL;
+
+    ALTER TABLE api_endpoints
+        ALTER COLUMN normalized_path DROP NOT NULL;

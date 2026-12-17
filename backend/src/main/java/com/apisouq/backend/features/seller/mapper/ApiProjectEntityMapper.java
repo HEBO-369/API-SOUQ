@@ -62,7 +62,7 @@ for(FrameworkEntity frameworkEntity:apiProjectEntity.getFrameworks()){
             .projectId(apiProjectEntity.getId())
             .id(frameworkEntity.getId())
             .name(frameworkEntity.getName())
-            .type(frameworkEntity.getName())
+            .type(frameworkEntity.getType())
             .build();
     frameworks.add(frameWorkDTO);
 }
@@ -85,7 +85,7 @@ for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
                 .hostingType(apiProjectEntity.getHostingType())
                 .externalBaseUrl(apiProjectEntity.getExternalBaseUrl())
                 .slug(apiProjectEntity.getSlug())
-                .gatewaySecret(apiProjectEntity.getGatewaySecret())
+//                .gatewaySecret(apiProjectEntity.getGatewaySecret())
                 .totalRevenue(apiProjectEntity.getTotalRevenue() != null ? apiProjectEntity.getTotalRevenue() : BigDecimal.ZERO)
                 .state(apiProjectEntity.getState())
                 .status(apiProjectEntity.getStatus())
