@@ -52,6 +52,8 @@ public class SecurityConfig {
                                         HttpMethod.GET,
                                         "/api/v1/projects",
                                         "/api/v1/projects/filters",
+                                        "/api/v1/projects/{id:[0-9]+}",
+                                        "/api/v1/projects/slug/{slug}",
                                         "/api/bounties"
                                 )
                                 .permitAll()
@@ -107,3 +109,4 @@ public class SecurityConfig {
         return source;
     }
 }
+
