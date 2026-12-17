@@ -202,6 +202,7 @@ public void publish(Integer projectId){
 ////        return;
 //    }
     apiProjectEntity.setState(ApiProjectStatus.PENDING_REVIEW);
+    apiProjectEntity.setStatus(ApiProjectStatus.PENDING_REVIEW.name());
     apiProjectRepository.save(apiProjectEntity);
 
 
@@ -284,3 +285,4 @@ public void publish(Integer projectId){
    return  dtos;
     }
 }
+
