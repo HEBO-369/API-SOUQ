@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.gateway.service;
 
+import com.apisouq.backend.features.analytics.service.RequestLogIngestionService;
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
 import com.apisouq.backend.features.gateway.dto.GatewayRequestLog;
 import com.apisouq.backend.features.gateway.error.GatewayException;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.http.client.MockClientHttpResponse;
@@ -28,7 +30,11 @@ import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 
@@ -38,7 +44,9 @@ class RequestForwarderTest {
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(client).build();
     private final GatewaySecretEncryptionService secrets = mock(GatewaySecretEncryptionService.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-01-02T03:04:05Z"), ZoneOffset.UTC);
-    private final RequestForwarder forwarder = new RequestForwarder(client.build(), new HeaderPolicy(), clock, secrets);
+    private final RequestLogIngestionService ingestion = mock(RequestLogIngestionService.class);
+    private final RequestForwarder forwarder = new RequestForwarder(
+            client.build(), new HeaderPolicy(), clock, ingestion, secrets);
     private final GatewayRequest request = new GatewayRequest(
             "project", "/ping", "/ping", "GET", null, new HttpHeaders(), null);
     private final GatewayRequestLog.Builder call = GatewayRequestLog.builder();
@@ -65,6 +73,7 @@ class RequestForwarderTest {
         assertThat(log.statusCode()).isEqualTo(200);
         assertThat(log.responseSizeBytes()).isEqualTo(3);
         assertThat(log.errorType()).isNull();
+        verify(ingestion).recordGatewayCall(call.build());
         server.verify();
     }
 
@@ -79,6 +88,7 @@ class RequestForwarderTest {
         assertThat(response.getStatusCode().value()).isEqualTo(status);
         assertThat(call.build().statusCode()).isEqualTo(status);
         assertThat(call.build().errorType()).isEqualTo(errorType);
+        verify(ingestion).recordGatewayCall(call.build());
         assertThat(call.build().responseSizeBytes()).isEqualTo(size);
     }
 
@@ -101,6 +111,7 @@ class RequestForwarderTest {
                         ex -> assertThat(ex.getStatus().value()).isEqualTo(status));
         assertThat(call.build().statusCode()).isEqualTo(status);
         assertThat(call.build().errorType()).isEqualTo(errorType);
+        verify(ingestion).recordGatewayCall(call.build());
         assertThat(call.build().responseSizeBytes()).isZero();
     }
 
@@ -128,6 +139,33 @@ class RequestForwarderTest {
                 .isInstanceOfSatisfying(GatewayException.class,
                         ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR));
         assertThat(call.build().startedAt()).isNull();
+        verifyNoInteractions(ingestion);
         server.verify();
+    }
+
+    @Test
+    void rejectedSubmissionPreservesProviderResponse() {
+        doThrow(new TaskRejectedException("busy")).when(ingestion).recordGatewayCall(any());
+        server.expect(requestTo(uri)).andRespond(outgoing ->
+                new MockClientHttpResponse(new byte[]{7}, HttpStatus.CREATED));
+
+        var response = forwarder.forward(uri, request, "encrypted", call);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).containsExactly(7);
+        verify(ingestion).recordGatewayCall(any());
+    }
+
+    @Test
+    void rejectedSubmissionPreservesOriginalGatewayFailure() {
+        doThrow(new TaskRejectedException("busy")).when(ingestion).recordGatewayCall(any());
+        server.expect(requestTo(uri)).andRespond(outgoing -> {
+            throw new SocketTimeoutException();
+        });
+
+        assertThatThrownBy(() -> forwarder.forward(uri, request, "encrypted", call))
+                .isInstanceOfSatisfying(GatewayException.class,
+                        ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.GATEWAY_TIMEOUT));
+        verify(ingestion).recordGatewayCall(any());
     }
 }

@@ -1,10 +1,8 @@
 package com.apisouq.backend.features.gateway.service;
 
-import com.apisouq.backend.features.analytics.service.RequestLogIngestionService;
 import com.apisouq.backend.features.apikey.dto.ApiKeyContext;
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
 import com.apisouq.backend.features.gateway.dto.GatewayRequestLog;
-import com.apisouq.backend.features.gateway.error.GatewayException;
 import com.apisouq.backend.features.gateway.security.ApiKeyAuthenticationService;
 import com.apisouq.backend.features.gateway.security.ApiKeyExtractor;
 import com.apisouq.backend.features.gateway.security.SubscriptionAuthorizationService;
@@ -35,7 +33,6 @@ public class GatewayService {
     private final ApiKeyAuthenticationService apiKeyAuthenticationService;
     private final SubscriptionAuthorizationService subscriptionAuthorizationService;
     private final RequestLimitGuard requestLimitGuard;
-    private final RequestLogIngestionService requestLogIngestionService;
 
     public ResponseEntity<byte[]> handleRequest(
             GatewayRequest request
@@ -80,6 +77,7 @@ public class GatewayService {
         );
         requestLimitGuard.checkBeforeForward(limitContext);
 
+        // 5. Pass only the resolved identifiers and method to the exchange logger.
         GatewayRequestLog.Builder call = GatewayRequestLog.builder()
                 .requestId(UUID.randomUUID().toString())
                 .buyerId(context.buyerId())
@@ -89,22 +87,11 @@ public class GatewayService {
                 .endpointId(endpoint.getId())
                 .httpMethod(request.getHttpMethod());
 
-        ResponseEntity<byte[]> response;
-        try {
-            response = requestForwarder.forward(providerUri, request, project.getGatewaySecret(), call);
-        } catch (GatewayException ex) {
-            GatewayRequestLog failure = call.build();
-            if (failure.startedAt() != null) {
-                requestLogIngestionService.recordGatewayCall(failure);
-            }
-            throw ex;
-        }
-
-        requestLogIngestionService.recordGatewayCall(call.build());
-        int statusCode = response.getStatusCode().value();
+        ResponseEntity<byte[]> response = requestForwarder.forward(
+                providerUri, request, project.getGatewaySecret(), call);
 
         // 6. Count the request against the quota only if the provider answered 2xx
-        requestLimitGuard.recordAfterResponse(limitContext, statusCode);
+        requestLimitGuard.recordAfterResponse(limitContext, response.getStatusCode().value());
         return response;
     }
 }
