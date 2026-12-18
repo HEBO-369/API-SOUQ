@@ -5,6 +5,7 @@ public record SubmittedApiSummary(
         String title,
         String slug,
         String shortDescription,
-        String status
+        String status,
+        String thumbnailUrl
 ) {
 }

@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.bounty.mapper;
 
+import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.bounty.dto.BountyResponse;
 import com.apisouq.backend.features.bounty.dto.BountySubmissionResponse;
 import com.apisouq.backend.features.bounty.dto.MyBountyResponse;
@@ -77,14 +78,22 @@ public class BountyMapper {
                 api.getTitle(),
                 api.getSlug(),
                 api.getShortDescription(),
-                api.getState() != null ? api.getState().name() : api.getStatus()
+                api.getState() != null ? api.getState().name() : api.getStatus(),
+                api.getThumbnailUrl()
         );
+
+        UserEntity sellerUser = submission.getSeller().getUser();
+        String first = sellerUser.getFirstName() != null ? sellerUser.getFirstName().trim() : "";
+        String last = sellerUser.getLastName() != null ? sellerUser.getLastName().trim() : "";
+        String fullName = (first + " " + last).trim();
+        String sellerName = fullName.isEmpty() ? sellerUser.getUsername() : fullName;
 
         return new BountySubmissionResponse(
                 submission.getId(),
                 submission.getBounty().getId(),
                 submission.getSeller().getUserId(),
-                submission.getSeller().getUser().getUsername(),
+                sellerUser.getUsername(),
+                sellerName,
                 api != null ? api.getId() : null,
                 apiSummary,
                 submission.getCodePayload(),

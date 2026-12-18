@@ -3,11 +3,14 @@ package com.apisouq.backend.features.bounty.repository;
 import com.apisouq.backend.features.bounty.entity.BountySubmissionEntity;
 import com.apisouq.backend.features.bounty.enums.BountySubmissionStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface BountySubmissionRepository
         extends JpaRepository<BountySubmissionEntity, Integer> {
@@ -54,5 +57,33 @@ public interface BountySubmissionRepository
     List<BountySubmissionEntity> findByBountyIdAndSellerIdWithDetails(
             @Param("bountyId") Integer bountyId,
             @Param("sellerId") Integer sellerId
+    );
+
+    @Query("""
+            select s from BountySubmissionEntity s
+            join fetch s.seller seller
+            join fetch seller.user
+            left join fetch s.apiProject
+            where s.id = :submissionId and s.bounty.id = :bountyId
+            """)
+    Optional<BountySubmissionEntity> findByIdAndBountyIdWithDetails(
+            @Param("submissionId") Integer submissionId,
+            @Param("bountyId") Integer bountyId
+    );
+
+    @Modifying
+    @Query("""
+            update BountySubmissionEntity s
+            set s.status = :rejectedStatus, s.updatedAt = :updatedAt
+            where s.bounty.id = :bountyId
+              and s.id <> :acceptedSubmissionId
+              and s.status = :pendingStatus
+            """)
+    int rejectOtherPendingSubmissions(
+            @Param("bountyId") Integer bountyId,
+            @Param("acceptedSubmissionId") Integer acceptedSubmissionId,
+            @Param("pendingStatus") BountySubmissionStatus pendingStatus,
+            @Param("rejectedStatus") BountySubmissionStatus rejectedStatus,
+            @Param("updatedAt") LocalDateTime updatedAt
     );
 }
