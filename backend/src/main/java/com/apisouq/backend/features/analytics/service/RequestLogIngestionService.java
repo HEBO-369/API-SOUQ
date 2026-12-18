@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -19,7 +18,6 @@ public class RequestLogIngestionService {
     private final VendorAnalyticsRepository analyticsRepository;
 
     @Async
-    @Transactional
     public void recordGatewayCall(GatewayRequestLog call) {
         try {
             ApiRequestLog requestLog = ApiRequestLog.builder()
@@ -38,12 +36,19 @@ public class RequestLogIngestionService {
                     .createdAt(call.startedAt())
                     .build();
 
+            // JpaRepository.save commits before the independent analytics transaction.
             logRepository.save(requestLog);
-
-            boolean isSuccess = call.statusCode() >= 200 && call.statusCode() < 400;
-            analyticsRepository.upsertRequestMetrics(call.apiId(), isSuccess, call.latencyMs(), call.responseSizeBytes());
-        } catch (Exception ex) {
+        } catch (RuntimeException ex) {
             log.warn("Failed to persist gateway request log for requestId={}: {}",
+                    call.requestId(), ex.getClass().getSimpleName());
+            return;
+        }
+
+        try {
+            boolean isSuccess = call.errorType() == null && call.statusCode() >= 200 && call.statusCode() < 400;
+            analyticsRepository.upsertRequestMetrics(call.apiId(), isSuccess, call.latencyMs(), call.responseSizeBytes());
+        } catch (RuntimeException ex) {
+            log.warn("Failed to update gateway analytics for requestId={}: {}",
                     call.requestId(), ex.getClass().getSimpleName());
         }
     }
