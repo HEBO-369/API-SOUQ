@@ -3,6 +3,7 @@ package com.apisouq.backend.features.analytics.service;
 import com.apisouq.backend.features.analytics.entity.ApiRequestLog;
 import com.apisouq.backend.features.analytics.repository.VendorAnalyticsRepository;
 import com.apisouq.backend.features.analytics.repository.ApiRequestLogRepository;
+import com.apisouq.backend.features.gateway.dto.GatewayRequestLog;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -19,43 +20,31 @@ public class RequestLogIngestionService {
 
     @Async
     @Transactional
-    public void recordGatewayCall(
-            String requestId,
-            Integer buyerId,
-            Integer subscriptionId,
-            Integer apiKeyId,
-            Integer apiId,
-            Integer endpointId,
-            String httpMethod,
-            int statusCode,
-            int latencyMs,
-            int responseSizeBytes,
-            String errorType,
-            String countryCode
-    ) {
+    public void recordGatewayCall(GatewayRequestLog call) {
         try {
             ApiRequestLog requestLog = ApiRequestLog.builder()
-                    .requestId(requestId)
-                    .buyerId(buyerId)
-                    .subscriptionId(subscriptionId)
-                    .apiKeyId(apiKeyId)
-                    .apiId(apiId)
-                    .endpointId(endpointId)
-                    .httpMethod(httpMethod != null ? httpMethod.toUpperCase() : null)
-                    .statusCode(statusCode)
-                    .latencyMs(latencyMs)
-                    .responseSizeBytes(responseSizeBytes)
-                    .errorType(errorType)
-                    .countryCode(countryCode != null ? countryCode.toUpperCase() : null)
+                    .requestId(call.requestId())
+                    .buyerId(call.buyerId())
+                    .subscriptionId(call.subscriptionId())
+                    .apiKeyId(call.apiKeyId())
+                    .apiId(call.apiId())
+                    .endpointId(call.endpointId())
+                    .httpMethod(call.httpMethod())
+                    .statusCode(call.statusCode())
+                    .latencyMs(call.latencyMs())
+                    .responseSizeBytes(call.responseSizeBytes())
+                    .errorType(call.errorType())
+                    .countryCode(call.countryCode())
+                    .createdAt(call.startedAt())
                     .build();
 
             logRepository.save(requestLog);
 
-            boolean isSuccess = statusCode >= 200 && statusCode < 400;
-            analyticsRepository.upsertRequestMetrics(apiId, isSuccess, latencyMs, responseSizeBytes);
+            boolean isSuccess = call.statusCode() >= 200 && call.statusCode() < 400;
+            analyticsRepository.upsertRequestMetrics(call.apiId(), isSuccess, call.latencyMs(), call.responseSizeBytes());
         } catch (Exception ex) {
             log.warn("Failed to persist gateway request log for requestId={}: {}",
-                    requestId, ex.getClass().getSimpleName());
+                    call.requestId(), ex.getClass().getSimpleName());
         }
     }
 }

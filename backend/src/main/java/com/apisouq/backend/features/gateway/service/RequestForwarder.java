@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.gateway.service;
 
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
+import com.apisouq.backend.features.gateway.dto.GatewayRequestLog;
 import com.apisouq.backend.features.gateway.error.GatewayException;
 import com.apisouq.backend.features.gateway.security.secret.GatewaySecretEncryptionService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,9 @@ import org.springframework.http.HttpStatus;
 import java.net.URI;
 import java.net.SocketTimeoutException;
 import java.net.http.HttpTimeoutException;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.concurrent.TimeUnit;
 
 
 @Component
@@ -24,6 +28,7 @@ public class RequestForwarder {
 
     private final RestClient gatewayRestClient;
     private final HeaderPolicy headerPolicy;
+    private final Clock clock;
 
     private final GatewaySecretEncryptionService gatewaySecretEncryptionService;
 
@@ -32,7 +37,8 @@ public class RequestForwarder {
     public ResponseEntity<byte[]> forward(
             URI providerUri,
             GatewayRequest request,
-            String encryptedGatewaySecret
+            String encryptedGatewaySecret,
+            GatewayRequestLog.Builder call
     ) {
         try {
             HttpHeaders requestHeaders =
@@ -41,7 +47,7 @@ public class RequestForwarder {
                     );
 
 
-    String gatewaySecret = decryptGatewaySecret(encryptedGatewaySecret);
+            String gatewaySecret = decryptGatewaySecret(encryptedGatewaySecret);
 
             requestHeaders.set(GATEWAY_SECRET_HEADER, gatewaySecret);
             RestClient.RequestBodySpec outgoingRequest =
@@ -58,27 +64,24 @@ public class RequestForwarder {
                 outgoingRequest.body(request.getBody());
             }
 
-            return outgoingRequest.exchange((sentRequest, response) -> {
-
-                HttpHeaders responseHeaders =
-                        headerPolicy.filterResponseHeaders(
-                                response.getHeaders()
-                        );
-                int status = response.getStatusCode().value();
-                byte[] responseBody = null;
-
-                if (status >= 200 && status != 204 && status != 205
-                        && status != 304) {
-
-                    responseBody = response.getBody().readAllBytes();
-                }
-
-                return ResponseEntity
-                        .status(response.getStatusCode())
-                        .headers(responseHeaders)
-                        .body(responseBody);
-            });
-
+            call.startedAt(LocalDateTime.now(clock));
+            long startNanos = System.nanoTime();
+            try {
+                return outgoingRequest.exchange((sentRequest, response) -> {
+                    int status = response.getStatusCode().value();
+                    call.statusCode(status).errorType(status >= 400 ? "UPSTREAM_ERROR" : null);
+                    byte[] body = null;
+                    if (status >= 200 && status != 204 && status != 205 && status != 304) {
+                        body = response.getBody().readAllBytes();
+                        call.responseSizeBytes(body.length);
+                    }
+                    return ResponseEntity.status(status)
+                            .headers(headerPolicy.filterResponseHeaders(response.getHeaders()))
+                            .body(body);
+                });
+            } finally {
+                call.latencyMs((int) TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos));
+            }
         } catch (
                 RestClientException ex) {
 

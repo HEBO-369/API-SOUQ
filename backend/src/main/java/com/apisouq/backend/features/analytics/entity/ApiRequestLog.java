@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "api_request_logs")
@@ -51,7 +50,6 @@ public class ApiRequestLog {
     @Column(name = "error_type", length = 100)
     private String errorType;
     
-    @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
     

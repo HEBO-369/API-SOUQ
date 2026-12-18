@@ -3,6 +3,7 @@ package com.apisouq.backend.features.gateway.service;
 import com.apisouq.backend.features.analytics.service.RequestLogIngestionService;
 import com.apisouq.backend.features.apikey.dto.ApiKeyContext;
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
+import com.apisouq.backend.features.gateway.dto.GatewayRequestLog;
 import com.apisouq.backend.features.gateway.error.GatewayException;
 import com.apisouq.backend.features.gateway.security.ApiKeyAuthenticationService;
 import com.apisouq.backend.features.gateway.security.ApiKeyExtractor;
@@ -80,59 +81,30 @@ public class GatewayService {
         );
         requestLimitGuard.checkBeforeForward(limitContext);
 
-        // 5. Forward request
-        String requestId = UUID.randomUUID().toString();
-        long startNanos = System.nanoTime();
+        GatewayRequestLog.Builder call = GatewayRequestLog.builder()
+                .requestId(UUID.randomUUID().toString())
+                .buyerId(context.buyerId())
+                .subscriptionId(context.subscriptionId())
+                .apiKeyId(context.apiKeyId())
+                .apiId(project.getId())
+                .endpointId(endpoint.getId())
+                .httpMethod(request.getHttpMethod());
+
         ResponseEntity<byte[]> response;
         try {
-            response = requestForwarder.forward(
-                    providerUri,
-                    request,
-                    project.getGatewaySecret()
-            );
+            response = requestForwarder.forward(providerUri, request, project.getGatewaySecret(), call);
         } catch (GatewayException ex) {
-            int latencyMs = (int) ((System.nanoTime() - startNanos) / 1_000_000L);
-            int statusCode = ex.getStatus().value();
-            String errorType = ex.getStatus() == HttpStatus.GATEWAY_TIMEOUT
-                    ? "TIMEOUT"
-                    : "CONNECTION_FAILURE";
-
-            requestLogIngestionService.recordGatewayCall(
-                    requestId,
-                    context.buyerId(),
-                    context.subscriptionId(),
-                    context.apiKeyId(),
-                    project.getId(),
-                    endpoint.getId(),
-                    request.getHttpMethod(),
-                    statusCode,
-                    latencyMs,
-                    0,
-                    errorType,
-                    null
-            );
+            GatewayRequestLog failure = call.statusCode(ex.getStatus().value())
+                    .errorType(ex.getStatus() == HttpStatus.GATEWAY_TIMEOUT ? "TIMEOUT" : "CONNECTION_FAILURE")
+                    .build();
+            if (failure.startedAt() != null) {
+                requestLogIngestionService.recordGatewayCall(failure);
+            }
             throw ex;
         }
 
-        int latencyMs = (int) ((System.nanoTime() - startNanos) / 1_000_000L);
+        requestLogIngestionService.recordGatewayCall(call.build());
         int statusCode = response.getStatusCode().value();
-        int responseSizeBytes = response.getBody() != null ? response.getBody().length : 0;
-        String errorType = statusCode >= 400 ? "UPSTREAM_ERROR" : null;
-
-        requestLogIngestionService.recordGatewayCall(
-                requestId,
-                context.buyerId(),
-                context.subscriptionId(),
-                context.apiKeyId(),
-                project.getId(),
-                endpoint.getId(),
-                request.getHttpMethod(),
-                statusCode,
-                latencyMs,
-                responseSizeBytes,
-                errorType,
-                null
-        );
 
         // 6. Count the request against the quota only if the provider answered 2xx
         requestLimitGuard.recordAfterResponse(limitContext, statusCode);
