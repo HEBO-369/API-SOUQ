@@ -77,7 +77,7 @@ class ApiProjectSpecificationsTest {
         SubscriptionPlanEntity expiredPlan = persistPlan(sellerTwoExpiredApi);
 
         em.persist(SubscriptionEntity.builder()
-                .buyerId(buyerOne)
+                .buyerId(buyerOne.getUserId())
                 .apiProject(sellerTwoActiveApi)
                 .plan(activePlan)
                 .startDate(LocalDateTime.now().minusDays(5))
@@ -86,7 +86,7 @@ class ApiProjectSpecificationsTest {
                 .build());
 
         em.persist(SubscriptionEntity.builder()
-                .buyerId(buyerOne)
+                .buyerId(buyerOne.getUserId())
                 .apiProject(sellerTwoExpiredApi)
                 .plan(expiredPlan)
                 .startDate(LocalDateTime.now().minusDays(40))
@@ -106,6 +106,7 @@ class ApiProjectSpecificationsTest {
                 .description("Test description")
                 .hostingType("EXTERNAL")
                 .status("published")
+                .gatewaySecret("fdfffffffffffffffffffffffffffffffff")
                 .build());
     }
 
