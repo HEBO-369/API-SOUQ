@@ -39,7 +39,6 @@ export class EndpointsList {
   readonly form = this.fb.nonNullable.group({
     httpMethod: ['GET'],
     name: [''],
-    path: [''],
     description: [''],
   });
 
@@ -63,7 +62,7 @@ export class EndpointsList {
   }
 
   openModal(): void {
-    this.form.reset({ httpMethod: 'GET', name: '', path: '', description: '' });
+    this.form.reset({ httpMethod: 'GET', name: '', description: '' });
     this.serverErrors.set([]);
     this.modalOpen.set(true);
   }

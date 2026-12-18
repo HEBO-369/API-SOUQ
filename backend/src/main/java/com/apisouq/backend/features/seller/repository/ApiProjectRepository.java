@@ -1,6 +1,8 @@
 package com.apisouq.backend.features.seller.repository;
 
+import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.HttpMethod;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -29,4 +31,6 @@ public interface ApiProjectRepository extends JpaRepository<ApiProjectEntity, In
     @Query(value = "UPDATE api_projects SET total_revenue = COALESCE(total_revenue, 0) + :amount WHERE id = :apiId", nativeQuery = true)
     void addRevenue(@Param("apiId") Integer apiId, @Param("amount") BigDecimal amount);
 
+
+    Optional<ApiProjectEntity> findBySlugIgnoreCase(String slug);
 }

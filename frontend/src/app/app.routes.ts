@@ -3,6 +3,7 @@ import { Shell } from './layout/shell/shell';
 import { loggedInGuard, roleGuard } from './core/guards/role.guard';
 import { AppComponent } from './layout/landing-page/app';
 import { ProjectLayout } from './layout/new_layout/project.layout/project.layout';
+import {Placeholder} from './shared/placeholder/placeholder';
 
 export const routes: Routes = [
   // Project Layout (separate from Shell)
@@ -74,20 +75,30 @@ export const routes: Routes = [
       {
         path: 'marketplace/:apiId',
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'API Details & Sandbox' },
+          import('./features/marketplace/pages/api-details/api-details-page').then(
+            m => m.ApiDetailsPage,
+          ),
       },
       {
         path: 'bounties',
         loadComponent: () =>
           import('./features/bounty/pages/bounty/bounty').then(m => m.Bounty),
       },
+      // TODO(other-task): add the bounty details route for /bounties/:id
       {
         path: 'bounties/submit',
         canActivate: [roleGuard(['buyer'])],
         loadComponent: () =>
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: 'Submit Bounty' },
+      },
+      {
+
+        path: 'bounties/:id',
+        loadComponent: () =>
+          import('./features/bounty/pages/bounty-details/bounty-details').then(
+            m => m.BountyDetails,
+          ),
       },
       {
         path: 'publish',
@@ -149,6 +160,19 @@ export const routes: Routes = [
             .then(m => m.AdminManagementComponent),
       },
       {
+        path: 'admin/reviews',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-review-list/admin-review-list').then(m => m.AdminReviewList),
+      },
+      {
+        path: 'admin/reviews/:id',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-review-details/admin-review-details')
+            .then(m => m.AdminReviewDetails),
+      },
+      {
         path: 'profile',
         canActivate: [loggedInGuard],
         loadComponent: () =>
@@ -192,6 +216,53 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: '404 - Page Not Found' },
+      },
+
+      {
+        path: 'seller/dashboard',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller/pages/seller/seller').then(m => m.Seller),
+      },
+      {
+        path: 'seller/analytics',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/analytics/pages/analytics-dashboard/analytics-dashboard').then(
+            m => m.AnalyticsDashboardComponent
+          ),
+      },
+      {
+        path: 'seller/analytics/:apiId',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/analytics/pages/analytics-dashboard/analytics-dashboard').then(
+            m => m.AnalyticsDashboardComponent
+          ),
+      },
+      {
+        path: 'seller/payouts',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller-stripe/pages/seller-payouts/seller-payouts').then(
+            m => m.SellerPayoutsPage
+          ),
+      },
+      {
+        path: 'seller/stripe/return',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller-stripe/pages/seller-stripe-return/seller-stripe-return').then(
+            m => m.SellerStripeReturnPage
+          ),
+      },
+      {
+        path: 'seller/stripe/refresh',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller-stripe/pages/seller-stripe-refresh/seller-stripe-refresh').then(
+            m => m.SellerStripeRefreshPage
+          ),
       },
       { path: '**', redirectTo: '404' },
     ],

@@ -54,4 +54,8 @@ export class ProjectService {
   removeLanguage(tag: ProjectTag): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/programming-languages`, { body: tag });
   }
+  regenerateGatewaySecret(projectId: number): Observable<{ gatewaySecret: string }> {
+  return this.http.post<{ gatewaySecret: string }>(
+    `${this.baseUrl}/gateway-secret/regenerate`, { projectId });
+}
 }

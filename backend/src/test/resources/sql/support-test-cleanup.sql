@@ -1,0 +1,5 @@
+DELETE FROM support_tickets WHERE id IN (9201, 9202, 9203) OR user_id IN (9201, 9202, 9203);
+DELETE FROM api_projects WHERE id IN (9201, 9202);
+DELETE FROM buyers WHERE user_id IN (9202, 9203);
+DELETE FROM sellers WHERE user_id IN (9201);
+DELETE FROM users WHERE id IN (9201, 9202, 9203);

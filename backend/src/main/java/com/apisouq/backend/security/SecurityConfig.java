@@ -4,6 +4,7 @@ import com.apisouq.backend.features.auth.repository.UserEntityRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -19,6 +20,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -35,7 +37,8 @@ public class SecurityConfig {
             "/api/auth/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
-            "/swagger-ui.html"
+            "/swagger-ui.html",
+            "/api/gateway/**"
     };
 
     @Bean
@@ -45,19 +48,31 @@ public class SecurityConfig {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth ->
+                .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        request -> request.getRequestURI().startsWith("/api/tickets")
+                ))                .authorizeHttpRequests(auth ->
                         auth.requestMatchers(PUBLIC_URLS)
                                 .permitAll()
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/v1/projects",
                                         "/api/v1/projects/filters",
-                                        "/api/bounties"
+                                        "/api/v1/projects/{id:[0-9]+}",
+                                        "/api/v1/projects/slug/{slug}",
+                                        
+
+                                        "/api/bounties",
+                                        "/api/bounties/{id:[0-9]+}"
+
                                 )
                                 .permitAll()
                                 // Stripe calls this without a JWT (verified via Stripe-Signature header) must stay before anyRequest()
                                 .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/stripe")
                                 .permitAll()
+                                // AdminLevel restrictions for approve/reject are deferred.
+                                .requestMatchers("/api/v1/admin/**")
+                                .hasRole("ADMIN")
                                 .anyRequest()
                                 .authenticated()
                 )
@@ -104,3 +119,4 @@ public class SecurityConfig {
         return source;
     }
 }
+

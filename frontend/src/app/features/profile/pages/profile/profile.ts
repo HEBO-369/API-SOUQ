@@ -1,22 +1,23 @@
-import { Component, HostListener, OnInit,inject } from '@angular/core';
+import { Component, HostListener, OnInit,inject,signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl, FormBuilder, FormControl, FormGroup,
   ReactiveFormsModule, ValidationErrors, Validators
 } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute,Router } from '@angular/router';
 import { User } from '../../model/user';
 import { ProfileService } from '../../service/ProfileService';
 import { Auth } from '../../../../core/services/auth';
- 
+import { UserProjectsList } from '../../components/user-projects-list/user-projects-list';
 type TextField = 'firstName' | 'lastName' | 'email';
 type EditField = TextField | 'password';
+type ProfileTab = 'profile' | 'published' | 'subscribed';
 interface Feedback { type: 'success' | 'error'; text: string; }
 
 @Component({
   selector: 'app-edit-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule,UserProjectsList],
   templateUrl: './profile.html',
   styleUrls: ['./profile.css']
 })
@@ -26,17 +27,19 @@ export class Profile implements OnInit {
   user: User | null = null;
   loading = true;
   loadError = '';
- 
+
+  private router = inject(Router);
+  activeTab = signal<ProfileTab>("profile");
   // modal state
   editing: EditField | null = null;
   saving = false;
   modalError = '';
   pageSuccess = '';
   show = { old: false, new: false, confirm: false };
- 
+
   textControl = new FormControl('', { nonNullable: true });
   passwordForm!: FormGroup;
- 
+
   readonly configs: Record<TextField, TextFieldConfig> = {
     firstName: {
       title: 'Update First Name',
@@ -59,14 +62,18 @@ export class Profile implements OnInit {
       label: 'Email address', inputType: 'email', maxLength: 255
     }
   };
- 
+
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private profileService: ProfileService
   ) {}
- 
+
   ngOnInit(): void {
+    const initialtab = this.route.snapshot.queryParamMap.get('tab');
+    if(initialtab === 'published' || initialtab === 'subscribed' || initialtab === 'profile') {
+      this.activeTab.set(initialtab);
+    }
     this.passwordForm = this.fb.group(
       {
         oldPassword: ['', Validators.required],
@@ -85,32 +92,43 @@ export class Profile implements OnInit {
     this.userId = id;
     this.loadUser();
   }
+
+  setTab(tab: ProfileTab): void {
+    this.activeTab.set(tab);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   get fullName(): string {
     return [this.user?.firstName, this.user?.lastName].filter(Boolean).join(' ') || this.user?.email || '';
   }
- 
+
   get initial(): string {
     return (this.fullName.charAt(0) || '?').toUpperCase();
   }
- 
+
   get isLocalUser(): boolean {
     return this.user?.authenticationProvider === 'LOCAL';
   }
- 
+
   get currentConfig(): TextFieldConfig | null {
     return this.editing && this.editing !== 'password' ? this.configs[this.editing] : null;
   }
- 
+
   get modalTitle(): string {
     return this.editing === 'password' ? 'Change Password' : this.currentConfig?.title ?? '';
   }
- 
+
   get modalDescription(): string {
     return this.editing === 'password'
       ? 'Enter your current password, then choose a new one of at least 8 characters.'
       : this.currentConfig?.description ?? '';
   }
- 
+
   /** Save is enabled only when the value is valid AND actually changed */
   get canSave(): boolean {
     if (this.saving || !this.editing) return false;
@@ -119,12 +137,12 @@ export class Profile implements OnInit {
     const value = this.textControl.value.trim();
     return this.textControl.valid && value.length > 0 && value !== original;
   }
- 
+
   private passwordsMatch(group: AbstractControl): ValidationErrors | null {
     return group.get('newPassword')?.value === group.get('confirmPassword')?.value
       ? null : { mismatch: true };
   }
- 
+
   loadUser(): void {
       console.log('loadUser called');
     this.profileService.getUser(this.userId).subscribe({
@@ -132,7 +150,7 @@ export class Profile implements OnInit {
       error: () => { this.loadError = 'Could not load your profile. Please try again.'; this.loading = false; }
     });
   }
- 
+
   // ---------- modal ----------
   openEdit(field: EditField): void {
     this.editing = field;
@@ -140,7 +158,7 @@ export class Profile implements OnInit {
     this.pageSuccess = '';
     this.saving = false;
     this.show = { old: false, new: false, confirm: false };
- 
+
     if (field === 'password') {
       this.passwordForm.reset();
     } else {
@@ -154,19 +172,19 @@ export class Profile implements OnInit {
     }
     setTimeout(() => document.getElementById('modal-first-input')?.focus());
   }
- 
+
   @HostListener('document:keydown.escape')
   closeModal(): void {
     if (this.saving) return;
     this.editing = null;
     this.modalError = '';
   }
- 
+
   save(): void {
     if (!this.canSave || !this.editing) return;
     this.saving = true;
     this.modalError = '';
- 
+
     if (this.editing === 'password') {
       const { oldPassword, newPassword } = this.passwordForm.value;
       this.profileService.updatePassword(this.userId, oldPassword, newPassword).subscribe({
@@ -177,12 +195,13 @@ export class Profile implements OnInit {
       });
       return;
     }
- 
+
     const value = this.textControl.value.trim();
     const request$ =
       this.editing === 'firstName' ? this.profileService.updateFirstName(this.userId, value) :
       this.editing === 'lastName'  ? this.profileService.updateLastName(this.userId, value) :
                                      this.profileService.updateEmail(this.userId, value);
+
  request$.subscribe({
   next: () => {
     if (this.editing === 'email') {
@@ -198,14 +217,14 @@ export class Profile implements OnInit {
   )
 });
   }
- 
+
   private onSuccess(message: string): void {
     this.saving = false;
     this.editing = null;
     this.pageSuccess = message;
     this.loadUser();
   }
- 
+
   private onFail(message: string): void {
     this.saving = false;
     this.modalError = message;

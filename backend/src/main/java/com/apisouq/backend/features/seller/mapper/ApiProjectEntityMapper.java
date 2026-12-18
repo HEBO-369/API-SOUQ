@@ -62,7 +62,7 @@ for(FrameworkEntity frameworkEntity:apiProjectEntity.getFrameworks()){
             .projectId(apiProjectEntity.getId())
             .id(frameworkEntity.getId())
             .name(frameworkEntity.getName())
-            .type(frameworkEntity.getName())
+            .type(frameworkEntity.getType())
             .build();
     frameworks.add(frameWorkDTO);
 }
@@ -85,10 +85,12 @@ for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
                 .hostingType(apiProjectEntity.getHostingType())
                 .externalBaseUrl(apiProjectEntity.getExternalBaseUrl())
                 .slug(apiProjectEntity.getSlug())
-                .gatewaySecret(apiProjectEntity.getGatewaySecret())
+//                .gatewaySecret(apiProjectEntity.getGatewaySecret())
                 .totalRevenue(apiProjectEntity.getTotalRevenue() != null ? apiProjectEntity.getTotalRevenue() : BigDecimal.ZERO)
                 .state(apiProjectEntity.getState())
                 .status(apiProjectEntity.getStatus())
+                .rejectionReason(apiProjectEntity.getRejectionReason())
+                .reviewedAt(apiProjectEntity.getReviewedAt())
                 .thumbnailUrl(apiProjectEntity.getThumbnailUrl())
                 .createdAt(apiProjectEntity.getCreatedAt())
                 .updatedAt(apiProjectEntity.getUpdatedAt())
@@ -110,7 +112,7 @@ for(ProgrammingLanguageEntity p : apiProjectEntity.getLanguages()){
         apiProjectEntity.setDescription(apiProjectDTO.getDescription());
         apiProjectEntity.setShortDescription(apiProjectDTO.getShortDescription());
         apiProjectEntity.setExternalBaseUrl(apiProjectDTO.getExternalBaseUrl());
-        apiProjectEntity.setSlug(apiProjectDTO.getSlug());
+//        apiProjectEntity.setSlug(apiProjectDTO.getSlug()); //can not change slug again
         return  apiProjectEntity;
     }
 }
