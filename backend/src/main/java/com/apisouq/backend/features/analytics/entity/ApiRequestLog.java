@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "api_request_logs")
@@ -15,7 +16,10 @@ import lombok.*;
 public class ApiRequestLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
+
+    @Column(name = "request_id", length = 64)
+    private String requestId;
 
     @Column(name = "buyer_id", nullable = false)
     private Integer buyerId;
@@ -32,6 +36,9 @@ public class ApiRequestLog {
     @Column(name = "endpoint_id", nullable = false)
     private Integer endpointId;
 
+    @Column(name = "http_method", length = 10)
+    private String httpMethod;
+
     @Column(name = "status_code")
     private Integer statusCode;
     
@@ -44,6 +51,7 @@ public class ApiRequestLog {
     @Column(name = "error_type", length = 100)
     private String errorType;
     
+    @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
     
