@@ -240,6 +240,30 @@ export const routes: Routes = [
             m => m.AnalyticsDashboardComponent
           ),
       },
+      {
+        path: 'seller/payouts',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller-stripe/pages/seller-payouts/seller-payouts').then(
+            m => m.SellerPayoutsPage
+          ),
+      },
+      {
+        path: 'seller/stripe/return',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller-stripe/pages/seller-stripe-return/seller-stripe-return').then(
+            m => m.SellerStripeReturnPage
+          ),
+      },
+      {
+        path: 'seller/stripe/refresh',
+        canActivate: [roleGuard(['seller'])],
+        loadComponent: () =>
+          import('./features/seller-stripe/pages/seller-stripe-refresh/seller-stripe-refresh').then(
+            m => m.SellerStripeRefreshPage
+          ),
+      },
       { path: '**', redirectTo: '404' },
 
     ],

@@ -4,6 +4,7 @@ import com.apisouq.backend.features.checkout.entity.ProcessedWebhookEventEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway.ParsedWebhookEvent;
 import com.apisouq.backend.features.checkout.repository.ProcessedWebhookEventRepository;
+import com.apisouq.backend.features.seller.service.SellerStripeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -19,6 +20,7 @@ public class StripeWebhookService {
     private final ProcessedWebhookEventRepository processedWebhookEventRepository;
     private final FulfillmentService fulfillmentService;
     private final TransactionTemplate transactionTemplate;
+    private final SellerStripeService sellerStripeService;
 
     public void handleWebhook(String rawPayload, String signatureHeader) {
         ParsedWebhookEvent event = stripeGateway.verifyAndParseWebhook(rawPayload, signatureHeader);
@@ -40,7 +42,7 @@ public class StripeWebhookService {
         switch (event.eventType()) {
             case "checkout.session.completed" -> fulfillmentService.fulfillCheckoutSession(event);
             case "checkout.session.expired" -> fulfillmentService.expireCheckoutSession(event);
-            case "account.updated" -> log.info("Received account.updated for account {}", event.stripeAccountId());
+            case "account.updated" -> sellerStripeService.syncTransfersEnabled(event.stripeAccountId(), event.transfersActive());
             default -> log.debug("Ignoring unhandled Stripe event type: {}", event.eventType());
         }
 
