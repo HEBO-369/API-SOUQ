@@ -3,7 +3,6 @@ package com.apisouq.backend.features.seller.service;
 import com.apisouq.backend.features.gateway.security.secret.GatewaySecretEncryptionService;
 import com.apisouq.backend.features.gateway.security.secret.GatewaySecretGenerator;
 import org.springframework.transaction.annotation.Transactional;
-import com.apisouq.backend.common.exception.NotPlansPublishProject;
 import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
 import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.auth.entity.UserEntity;
@@ -20,13 +19,10 @@ import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import com.apisouq.backend.features.seller.mapper.ApiProjectEntityMapper;
 import com.apisouq.backend.features.seller.mapper.SellerMapper;
-import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
-import com.apisouq.backend.features.seller.validation.BaseUrlValidator;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import com.apisouq.backend.features.seller.validation.SlugPolicy;
-import com.apisouq.backend.features.seller.validation.SystemDnsResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -45,20 +41,15 @@ public class ApiProjectService {
     private  final   CategoryRepository categoryRepository;
     private  final   FrameworkRepository frameworkRepository;
     private  final   ProgrammingLanguageRepository programmingLanguageRepository;
-    private  final   ApiEndPointRepository apiEndPointRepository;
 private  final GatewaySecretGenerator gatewaySecretGenerator;
 private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
-private  final  ProjectOwnershipService projectOwnershipService;
+    private final ProjectOwnershipService projectOwnershipService;
+    private final ProjectPublishingValidator publishingValidator;
 
 @Transactional
     public ApiProjectDTO initializeProject(InitialProjectRequest initialProjectRequest){
 ErrorCollector errorCollector=new ErrorCollector();
 SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
-BaseUrlValidator baseUrlValidator=new BaseUrlValidator(new SystemDnsResolver(),errorCollector);
-//    if(!baseUrlValidator.isValid(initialProjectRequest.getExternalBaseUrl())) {
-//        throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//
-//    } now it comment to test and devolop by mock server
       SellerEntity sellerEntity=new SellerEntity();
         try {
             sellerEntity =currentUserService.getCurrentSeller();
@@ -83,30 +74,9 @@ apiProjectDTO.setGatewaySecret(gatewaySecretEncryptionService.decrypt(apiProject
 
     }
 
-    public ApiProjectDTO updateProject(ApiProjectDTO apiProjectDTO){
-        ErrorCollector errorCollector=new ErrorCollector();
-        SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
-        BaseUrlValidator baseUrlValidator=new BaseUrlValidator(new SystemDnsResolver(),errorCollector);
-//        if(!SlugPolicy.validate(apiProjectDTO.getSlug())){
-//            //return error from ErrorController
-//            return  null;
-//        }
-
-//        if(  apiProjectRepository.findBySlug(apiProjectDTO.getSlug()).isPresent()){
-//            errorCollector.add("slug","NOT_UNIQ_SLUG","change title or slug value");
-//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//        }
-//        if(!slugPolicy.isValidate(apiProjectDTO.getSlug())){
-//            throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//        }
-//
-//       if(!baseUrlValidator.isValid(apiProjectDTO.getExternalBaseUrl())) {
-//           throw new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-//
-//       } stop now to use test server
-
-ApiProjectEntity apiProjectEntity=
-        projectOwnershipService.requireOwnedProject(apiProjectDTO.getId());
+    @Transactional
+    public ApiProjectDTO updateProject(ApiProjectDTO apiProjectDTO) {
+        ApiProjectEntity apiProjectEntity = projectOwnershipService.requireEditableProject(apiProjectDTO.getId());
          apiProjectEntity=ApiProjectEntityMapper.fromDTOToEntity(apiProjectEntity,apiProjectDTO);
 
         apiProjectEntity=  apiProjectRepository.save(apiProjectEntity);
@@ -117,7 +87,7 @@ ApiProjectEntity apiProjectEntity=
 @Transactional
 public CategoryDTO addCategory(CategoryDTO categoryDTO){
     ApiProjectEntity apiProjectEntity=
-            projectOwnershipService.requireOwnedProject(categoryDTO.getId());
+            projectOwnershipService.requireEditableProject(categoryDTO.getProjectId());
     CategoryEntity categoryEntity =categoryRepository.findById(categoryDTO.getId()).orElseThrow( );
 //    categoryEntity=categoryRepository.save(categoryEntity);
     apiProjectEntity.getCategories().add(categoryEntity);
@@ -131,7 +101,7 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
 
         Integer projectId=categoryDTO.getProjectId();
         ApiProjectEntity apiProjectEntity=
-                projectOwnershipService.requireOwnedProject(projectId);
+                projectOwnershipService.requireEditableProject(projectId);
      CategoryEntity categoryEntity=   categoryRepository.findById(categoryDTO.getId()).orElseThrow();
 
         apiProjectEntity.getCategories().remove(categoryEntity);
@@ -144,7 +114,7 @@ public CategoryDTO addCategory(CategoryDTO categoryDTO){
 public FrameWorkDTO addFrameWork(FrameWorkDTO frameWorkDTO){
         Integer projectId=frameWorkDTO.getProjectId();
         ApiProjectEntity apiProjectEntity=
-                projectOwnershipService.requireOwnedProject(projectId);
+                projectOwnershipService.requireEditableProject(projectId);
                 FrameworkEntity frameworkEntity=frameworkRepository.findById(frameWorkDTO.getId()).orElseThrow();
 //                frameworkEntity=frameworkRepository.save(frameworkEntity);
                 apiProjectEntity.getFrameworks().add(frameworkEntity);
@@ -159,7 +129,7 @@ public FrameWorkDTO addFrameWork(FrameWorkDTO frameWorkDTO){
 public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto){
     Integer projectId=pdto.getProjectId();
         ApiProjectEntity apiProjectEntity=
-                projectOwnershipService.requireOwnedProject(projectId);
+                projectOwnershipService.requireEditableProject(projectId);
  ProgrammingLanguageEntity programmingLanguageEntity=   programmingLanguageRepository.findById(pdto.getId()).orElseThrow();
 //    programmingLanguageEntity=programmingLanguageRepository.save(programmingLanguageEntity);
     apiProjectEntity.getLanguages().add(programmingLanguageEntity);
@@ -169,25 +139,24 @@ public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto
 
 
 
-public void publish(Integer projectId){
-    ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(projectId).orElseThrow();
-//    check first have active plans at least one
-//    if(apiEndPointRepository.findByApiProjectEntityId(apiProjectEntity.getId()).isEmpty()){
-//        throw new NotPlansPublishProject("no plans");
-////        return;
-//    }
-    apiProjectEntity.setState(ApiProjectStatus.PENDING_REVIEW);
-    apiProjectEntity.setStatus(ApiProjectStatus.PENDING_REVIEW.name());
-    apiProjectRepository.save(apiProjectEntity);
+    @Transactional
+    public ApiProjectDTO publish(Integer projectId) {
+        ApiProjectEntity project = projectOwnershipService.requireEditableProject(projectId);
+        if (project.getState() != ApiProjectStatus.DRAFT) {
+            throw new IllegalStateException("Only draft projects can be submitted for review.");
+        }
+        publishingValidator.validate(project);
+        project.setState(ApiProjectStatus.PENDING_REVIEW);
+        project.setStatus(ApiProjectStatus.PENDING_REVIEW.name());
+        return ApiProjectEntityMapper.fromEntityToProjectDTO(apiProjectRepository.saveAndFlush(project));
+    }
 
-
-}
     @Transactional
     public void deleteFrameWork(FrameWorkDTO frameWorkDTO) {
 
         Integer projectId = frameWorkDTO.getProjectId();
         ApiProjectEntity apiProjectEntity=
-                projectOwnershipService.requireOwnedProject(projectId);
+                projectOwnershipService.requireEditableProject(projectId);
         FrameworkEntity frameworkEntity = frameworkRepository.findById(frameWorkDTO.getId())
                 .orElseThrow();
 
@@ -201,7 +170,7 @@ public void publish(Integer projectId){
         Integer projectId = pdto.getProjectId();
 
         ApiProjectEntity apiProjectEntity=
-                projectOwnershipService.requireOwnedProject(pdto.getProjectId());
+                projectOwnershipService.requireEditableProject(pdto.getProjectId());
         ProgrammingLanguageEntity programmingLanguageEntity =
                 programmingLanguageRepository.findById(pdto.getId())
                         .orElseThrow();

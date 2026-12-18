@@ -55,8 +55,8 @@ class AdminReviewSecurityIT {
     }
 
     @Test
-    void missingTokenRetainsForbiddenResponse() throws Exception {
+    void missingTokenIsUnauthorized() throws Exception {
         mockMvc.perform(get(PROJECTS_URL))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

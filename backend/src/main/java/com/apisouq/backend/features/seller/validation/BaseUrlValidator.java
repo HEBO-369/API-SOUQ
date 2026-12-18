@@ -6,141 +6,72 @@ import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 
 public class BaseUrlValidator {
- private  final    DnsResolver dnsResolver;
- private  final ErrorCollector errorCollector;
- private          URI uri;
+    private final DnsResolver dnsResolver;
+    private final ErrorCollector errors;
 
-    public BaseUrlValidator  (DnsResolver dnsResolver, ErrorCollector errorCollector){
-        this.dnsResolver=dnsResolver;
-        this.errorCollector=errorCollector;
+    public BaseUrlValidator(DnsResolver dnsResolver, ErrorCollector errors) {
+        this.dnsResolver = dnsResolver;
+        this.errors = errors;
     }
 
-    public boolean isValid(String baseURL){
-        if(!validateStructureBaseURL(baseURL)){
-            return false;
+    public boolean isValid(String baseUrl) {
+        if (baseUrl == null || baseUrl.isBlank()) {
+            return invalid("BASE_URL_REQUIRED", "Enter an external HTTPS base URL in Hub Listing.");
         }
-        if(!validateIPOfBaseURL(uri.getHost())){
-            return  false;
+        URI uri;
+        try {
+            uri = new URI(baseUrl);
+        } catch (URISyntaxException ex) {
+            return invalid("INVALID_BASE_URL", "Enter a valid external HTTPS base URL.");
         }
-        return  true;
-    }
-
-public boolean validateStructureBaseURL(String baseURL ){
-        try{
-         this.uri=new URI(baseURL);
-
-        } catch (URISyntaxException e) {
-errorCollector.add("External_BaseURl", "INVALID_BASE_URL","not valid base url");
-return false;
-
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || host.equalsIgnoreCase("localhost")
+                || uri.getPort() == 0 || uri.getPort() > 65535) {
+            return invalid("INVALID_BASE_URL", "Use HTTPS and a public hostname with a valid port.");
         }
-//https
-        if(!"https".equalsIgnoreCase(uri.getScheme())){
-            errorCollector.add("External_BaseURl", "INVALID_BASE_URL_NOT_HTTPS","no https");
-            return false;
+        if (uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) {
+            return invalid("INVALID_BASE_URL", "Remove credentials, query parameters and fragments from the URL.");
         }
-        if(uri.getHost()==null || uri.getHost().isBlank()||ValidationConstants.NOT_ALLOWED_LOCAL_HOST.contains( uri.getHost()) ){
-            errorCollector.add("External_BaseURl", "NOT_VALID_HOSTNAME_INVALID_BASE","not valid hosted name");
-            return false;
-        }
-        if(uri.getUserInfo()!=null){
-            errorCollector.add("External_BaseURl", "INVALID_BASE_NO_ACCEPTED_USERINFO","not accepted userinfo name");
-            return false;
-        }
-    if (uri.getQuery() != null) {
-        errorCollector.add(
-                "externalBaseUrl",
-                "URL_CONTAINS_QUERY",
-                "URL must not contain query parameters"
-        );
-        return false;
-    }
-
-    if (uri.getFragment() != null) {
-        errorCollector.add(
-                "externalBaseUrl",
-                "URL_CONTAINS_FRAGMENT",
-                "URL must not contain fragments"
-        );
-        return false;
-    }
-
-return  true;
-
-}
-
-public  boolean validateIPOfBaseURL(String host) {
-    InetAddress[] addresses;
-    try {
-        addresses = dnsResolver.resolve(host);
-
-    } catch (UnknownHostException e) {
-        errorCollector.add(
-                "externalBaseUrl",
-                "DNS_RESOLUTION_FAILED",
-                "Unable to resolve hostname"
-        );
-        return false;
-    }
-    if (addresses == null || addresses.length == 0) {
-        errorCollector.add(
-                "externalBaseUrl",
-                "DNS_RESOLUTION_FAILED",
-                "Hostname resolved to no IP addresses"
-        );
-        return false;
-    }
-
-
-        for (InetAddress address : addresses) {
-
-            if (address == null || isUnsafeIP(address)) {
-                errorCollector.add(
-                        "externalBaseUrl",
-                        "UNSAFE_IP_ADDRESS",
-                        "Hostname resolves to an unsafe IP address"
-                );
-
-                return false;
+        try {
+            InetAddress[] addresses = dnsResolver.resolve(host);
+            if (addresses == null || addresses.length == 0) {
+                return invalid("DNS_RESOLUTION_FAILED", "The base URL hostname has no IP addresses.");
             }
+            for (InetAddress address : addresses) {
+                if (address == null || unsafe(address)) {
+                    return invalid("UNSAFE_IP_ADDRESS", "The base URL must resolve only to public addresses.");
+                }
+            }
+            return true;
+        } catch (UnknownHostException ex) {
+            return invalid("DNS_RESOLUTION_FAILED", "The base URL hostname could not be resolved.");
         }
-        return true;
     }
 
+    private boolean invalid(String code, String message) {
+        errors.add("externalBaseUrl", code, message);
+        return false;
+    }
 
-
-
-private boolean isUnsafeIP(InetAddress address){
-    return address.isAnyLocalAddress()
-//            || address.isLoopbackAddress()// mean localhost address
-            || address.isLinkLocalAddress()
-            || address.isSiteLocalAddress()
-            || address.isMulticastAddress();
-}
-
-
-
-
-
-
-
-
-
-
-    public static void main(String[] args) {
-
-        InetAddress address ;
-try {
-    address  = InetAddress.getByName("127.0.0.1");
-
-} catch (UnknownHostException e) {
-    throw new RuntimeException(e);
-}
-
-        System.out.println(address.isLoopbackAddress());
-        System.out.println(address.isSiteLocalAddress());
-        System.out.println(address.isLinkLocalAddress());
-        System.out.println(address.isAnyLocalAddress());
-        System.out.println(address.isMulticastAddress());
+    private boolean unsafe(InetAddress address) {
+        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress() || address.isMulticastAddress()) {
+            return true;
+        }
+        byte[] bytes = address.getAddress();
+        int first = Byte.toUnsignedInt(bytes[0]);
+        int second = Byte.toUnsignedInt(bytes[1]);
+        if (bytes.length == 16) {
+            // Only global unicast IPv6 addresses, excluding documentation addresses.
+            return (first & 0xe0) != 0x20
+                    || (first == 0x20 && second == 1 && bytes[2] == 0x0d && bytes[3] == (byte) 0xb8);
+        }
+        int third = Byte.toUnsignedInt(bytes[2]);
+        return first == 0 || first >= 240
+                || (first == 100 && second >= 64 && second <= 127)
+                || (first == 198 && (second == 18 || second == 19))
+                || (first == 192 && second == 0 && (third == 0 || third == 2))
+                || (first == 198 && second == 51 && third == 100)
+                || (first == 203 && second == 0 && third == 113);
     }
 }
