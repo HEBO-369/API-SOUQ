@@ -1,9 +1,9 @@
 package com.apisouq.backend.features.checkout.service;
 
-import com.apisouq.backend.features.checkout.entity.ApiKeyEntity;
-import com.apisouq.backend.features.checkout.entity.ApiKeyStatus;
+import com.apisouq.backend.features.apikey.entity.ApiKeyEntity;
+import com.apisouq.backend.features.apikey.entity.ApiKeyStatus;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
-import com.apisouq.backend.features.checkout.repository.ApiKeyRepository;
+import com.apisouq.backend.features.apikey.repository.ApiKeyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

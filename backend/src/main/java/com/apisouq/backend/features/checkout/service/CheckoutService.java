@@ -1,14 +1,14 @@
 package com.apisouq.backend.features.checkout.service;
 
 import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import com.apisouq.backend.features.apikey.entity.ApiKeyStatus;
 import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.dto.CheckoutPlanSummaryResponse;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionResponse;
 import com.apisouq.backend.features.checkout.dto.SubscriptionStatusResponse;
-import com.apisouq.backend.features.checkout.entity.ApiKeyStatus;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway;
-import com.apisouq.backend.features.checkout.repository.ApiKeyRepository;
+import com.apisouq.backend.features.apikey.repository.ApiKeyRepository;
 import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SellerEntity;

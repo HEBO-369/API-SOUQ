@@ -1,6 +1,6 @@
 package com.apisouq.backend.features.checkout.job;
 
-import com.apisouq.backend.features.checkout.repository.ApiKeyRepository;
+import com.apisouq.backend.features.apikey.repository.ApiKeyRepository;
 import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
