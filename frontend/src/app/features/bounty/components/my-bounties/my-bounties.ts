@@ -23,6 +23,7 @@ export class MyBounties implements OnInit {
   @Output() closed = new EventEmitter<void>();
   @Output() edit = new EventEmitter<BuyerBounty>();
   @Output() post = new EventEmitter<void>();
+  @Output() changed = new EventEmitter<void>();
 
   private readonly service = inject(BountyService);
   private readonly destroyRef = inject(DestroyRef);
@@ -66,7 +67,10 @@ export class MyBounties implements OnInit {
       this.isLoading.set(true);
       this.errorMessage.set('');
       this.service.closeBounty(bounty.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => this.load(),
+        next: () => {
+          this.load();
+          this.changed.emit();
+        },
         error: () => {
           this.isLoading.set(false);
           this.errorMessage.set('Could not close this bounty. Please try again.');

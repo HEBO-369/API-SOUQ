@@ -61,6 +61,7 @@ export interface SubmittedApiSummary {
   slug: string;
   shortDescription?: string | null;
   status?: string | null;
+  thumbnailUrl?: string | null;
 }
 
 export interface BountySubmissionResponse {
@@ -68,6 +69,7 @@ export interface BountySubmissionResponse {
   bountyId: number;
   sellerId: number;
   sellerUsername: string;
+  sellerName?: string | null;
   apiId: number | null;
   api: SubmittedApiSummary | null;
   codePayload: string | null;
