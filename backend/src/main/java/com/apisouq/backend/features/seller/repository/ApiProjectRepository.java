@@ -1,6 +1,8 @@
 package com.apisouq.backend.features.seller.repository;
 
+import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.HttpMethod;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

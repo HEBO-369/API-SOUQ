@@ -83,6 +83,27 @@ export class HubListing {
   }
 
   // ---------- form ----------
+  baseUrlInsecure(): boolean {
+  const v = this.form.controls.externalBaseUrl.value.trim();
+  // return !!v && !v.startsWith('https://');       ////////////////////////////////////////////////////////////////////////////
+  return false;
+}
+readonly revealSecret = signal(false);
+readonly copied = signal(false);
+
+toggleSecret(): void {
+  this.revealSecret.update((v) => !v);
+}
+
+async copySecret(value: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(value);
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 1500);
+  } catch {
+    // clipboard blocked; the user can reveal and copy by hand
+  }
+}
   resetForm(): void {
     const p = this.store.project();
     if (!p) return;

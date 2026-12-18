@@ -75,3 +75,6 @@ h1 { font-family: var(--slab); font-weight: 400; font-size: clamp(2rem, 4vw, 3re
   .card { padding: 20px 16px; }
   .add { flex-direction: column; }
 }
+.field input[readonly] { background: var(--paper); cursor: text; }
+.card .warn { display: block; margin-top: 12px; }
+.field input[readonly] { background: var(--paper); cursor: text; }

@@ -36,5 +36,4 @@ export interface InitialProjectRequest {
   title: string;
   shortDescription: string;
   externalBaseUrl: string;
-  slug: string;
 }

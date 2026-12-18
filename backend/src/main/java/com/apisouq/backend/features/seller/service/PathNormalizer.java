@@ -31,7 +31,7 @@ public class PathNormalizer {
     private  static String normalizeSegment(String seg){
         if(seg.startsWith("{") && seg.endsWith("}")  )return "{param}"; //   product/{id}
         if(seg.startsWith(":"))return  "{param}";  //    product/:
-    if(seg.startsWith("\\d+")) return  "{param}"; //     product/52
+    if(seg.matches("\\d+")) return  "{param}"; //     product/52        //there was error here
 return  seg;
     }
 

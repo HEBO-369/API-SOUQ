@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.bounty.entity;
 
 import com.apisouq.backend.features.bounty.enums.BountySubmissionStatus;
+import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -30,7 +31,11 @@ public class BountySubmissionEntity {
     @JoinColumn(name = "seller_id", nullable = false)
     private SellerEntity seller;
 
-    @Column(name = "code_payload", nullable = false, columnDefinition = "TEXT")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "api_id")
+    private ApiProjectEntity apiProject;
+
+    @Column(name = "code_payload", columnDefinition = "TEXT")
     private String codePayload;
 
     @Enumerated(EnumType.STRING)
@@ -44,6 +49,18 @@ public class BountySubmissionEntity {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    void setSubmissionTimestamps() {
+        LocalDateTime now = LocalDateTime.now();
+        if (submissionDate == null) submissionDate = now;
+        if (updatedAt == null) updatedAt = now;
+    }
+
+    @PreUpdate
+    void setUpdatedAt() {
+        updatedAt = LocalDateTime.now();
+    }
 
     @Override
     public boolean equals(Object o) {

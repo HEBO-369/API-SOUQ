@@ -7,7 +7,6 @@ export interface EndPointCard {
   httpMethod: string;
   name: string;
   description?: string | null;
-  path: string;
   createdAt?: string | null;
   updatedAt?: string | null;
 }

@@ -91,9 +91,12 @@ export const routes: Routes = [
         data: { title: 'Submit Bounty' },
       },
       {
-        path: 'profile/projects/:apiId',
-        canActivate: [loggedInGuard],
-        component: Placeholder,
+
+        path: 'bounties/:id',
+        loadComponent: () =>
+          import('./features/bounty/pages/bounty-details/bounty-details').then(
+            m => m.BountyDetails,
+          ),
       },
       {
         path: 'publish',

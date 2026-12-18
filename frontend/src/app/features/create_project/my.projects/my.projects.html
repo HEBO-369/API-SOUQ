@@ -29,7 +29,6 @@
             <h3>{{ p.title }}</h3>
             <p class="desc">{{ p.shortDescription || 'No description yet.' }}</p>
             <div class="rule"></div>
-            <p class="slug">{{ p.slug }}</p>
             <div class="foot">
               <span class="tag" [class.live]="badge(p).toLowerCase() === 'published' || badge(p).toLowerCase() === 'active'">
                 {{ badge(p) }}
@@ -72,13 +71,6 @@
           <label for="shortDescription">Short description</label>
           <input id="shortDescription" type="text" formControlName="shortDescription" placeholder="Daily forecasts for any city" autocomplete="off" />
           @if (fieldError('shortDescription'); as err) { <small class="err">{{ err }}</small> }
-        </div>
-
-        <div class="field">
-          <label for="slug">Slug</label>
-          <input id="slug" type="text" formControlName="slug" class="mono" placeholder="weather-api" autocomplete="off" (input)="onSlugInput()" />
-          <small class="note">Created from the title. 3 to 40 characters: lowercase letters, digits and hyphens.</small>
-          @if (fieldError('slug'); as err) { <small class="err">{{ err }}</small> }
         </div>
 
         <div class="field">

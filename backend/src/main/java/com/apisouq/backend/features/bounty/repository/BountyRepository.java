@@ -57,4 +57,20 @@ public interface BountyRepository extends JpaRepository<BountyEntity, Integer> {
             @Param("id") Integer id,
             @Param("buyerId") Integer buyerId
     );
+
+    @Query("""
+            select b from BountyEntity b
+            join fetch b.buyer buyer
+            join fetch buyer.user
+            where b.id = :id
+            """)
+    Optional<BountyEntity> findByIdWithBuyer(@Param("id") Integer id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select b from BountyEntity b
+            join fetch b.buyer buyer
+            where b.id = :id
+            """)
+    Optional<BountyEntity> findByIdForUpdate(@Param("id") Integer id);
 }

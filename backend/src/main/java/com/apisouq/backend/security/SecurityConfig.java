@@ -35,7 +35,8 @@ public class SecurityConfig {
             "/api/auth/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
-            "/swagger-ui.html"
+            "/swagger-ui.html",
+            "/api/gateway/**"
     };
 
     @Bean
@@ -54,7 +55,11 @@ public class SecurityConfig {
                                         "/api/v1/projects/filters",
                                         "/api/v1/projects/{id:[0-9]+}",
                                         "/api/v1/projects/slug/{slug}",
-                                        "/api/bounties"
+                                        
+
+                                        "/api/bounties",
+                                        "/api/bounties/{id:[0-9]+}"
+
                                 )
                                 .permitAll()
                                 // Stripe calls this without a JWT (verified via Stripe-Signature header) must stay before anyRequest()
