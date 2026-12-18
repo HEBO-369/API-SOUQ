@@ -16,9 +16,10 @@
             <span
               class="status-badge"
               [class.open]="b.status === 'OPEN'"
-              [class.in-review]="b.status === 'IN_REVIEW'"
+              [class.pending]="b.status === 'PENDING'"
               [class.fulfilled]="b.status === 'FULFILLED'"
               [class.closed]="b.status === 'CLOSED'"
+              [class.rejected]="b.status === 'REJECTED'"
             >
               {{ statusLabels[b.status] }}
             </span>
@@ -123,11 +124,17 @@
                       [class.pending]="sub.status === 'PENDING'"
                       [class.accepted]="sub.status === 'ACCEPTED'"
                       [class.rejected]="sub.status === 'REJECTED'"
+                      [class.closed]="sub.status === 'CLOSED'"
+                      [attr.title]="sub.status === 'CLOSED' ? 'Bounty ended before review' : null"
                     >
                       {{ submissionStatusLabels[sub.status] }}
                     </span>
                     <span class="submission-date">{{ formatDate(sub.submissionDate) }}</span>
                   </div>
+
+                  @if (sub.status === 'CLOSED') {
+                    <p class="closed-note">Bounty ended before review</p>
+                  }
 
                   @if (isOwner()) {
                     <p class="seller-line">
@@ -208,7 +215,7 @@
         <div><span>Developer payout (90% after 10% fee)</span><strong>{{ netSellerPayout() | number:'1.2-2' }} USD</strong></div>
       </div>
       <p class="confirm-warning">
-        This marks the bounty as <strong>Fulfilled</strong>, rejects all other pending submissions,
+        This marks the bounty as <strong>Fulfilled</strong>, closes all other pending submissions,
         and awards the net reward to the developer. This cannot be undone.
       </p>
       <div class="confirm-actions">

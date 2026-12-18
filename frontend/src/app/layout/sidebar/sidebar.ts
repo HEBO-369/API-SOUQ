@@ -27,6 +27,7 @@ export class Sidebar {
       return [
         { label: 'Marketplace', route: '/marketplace' },
         { label: 'Code Review', route: '/admin/code-review' },
+        { label: 'Bounty Review', route: '/admin/bounties' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },
         // { label: 'Edit Profile', route: '/profile' },

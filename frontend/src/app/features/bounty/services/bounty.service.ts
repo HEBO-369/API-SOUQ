@@ -12,7 +12,7 @@ import {
   BountySubmissionResponse,
 } from '../models/bounty.model';
 
-// ENDPOINT: GET /api/bounties?status=<OPEN|IN_REVIEW|FULFILLED|CLOSED>  (status optional)
+// ENDPOINT: GET /api/bounties?status=<OPEN|FULFILLED|CLOSED>  (status optional)
 const ENDPOINT = '/api/bounties';
 
 @Injectable({

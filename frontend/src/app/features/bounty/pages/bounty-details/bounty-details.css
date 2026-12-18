@@ -150,7 +150,6 @@
   background: var(--mint);
 }
 
-.status-badge.in-review,
 .status-badge.pending {
   background: var(--sun);
   color: var(--ink);
@@ -271,6 +270,13 @@ button:disabled {
 .seller-line {
   margin: 0 0 10px;
   font-size: 0.88rem;
+}
+
+.closed-note {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-family: var(--mono);
+  color: #555;
 }
 
 .linked-api {

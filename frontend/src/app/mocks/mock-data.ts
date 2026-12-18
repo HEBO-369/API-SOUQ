@@ -42,7 +42,7 @@ export const MOCK_API_SUMMARIES: ApiSummary[] = [
 
 export const MOCK_BOUNTIES: Bounty[] = [
   { id: 1, title: 'Handwritten Arabic to text, as an API.', requirements: '', rewardAmount: 250, status: 'OPEN', submissionsCount: 2, createdAt: '2026-11-10T09:00:00Z' },
-  { id: 2, title: 'Egyptian addresses to map coordinates.', requirements: '', rewardAmount: 50, status: 'IN_REVIEW', submissionsCount: 1, createdAt: '2026-11-12T09:00:00Z' },
+  { id: 2, title: 'Egyptian addresses to map coordinates.', requirements: '', rewardAmount: 50, status: 'OPEN', submissionsCount: 1, createdAt: '2026-11-12T09:00:00Z' },
   { id: 3, title: 'Detect profanity in Franco-Arab chat messages.', requirements: '', rewardAmount: 150, status: 'OPEN', submissionsCount: 0, createdAt: '2026-11-15T09:00:00Z' },
 ];
 export const MOCK_IS_LOGGED_IN = true;

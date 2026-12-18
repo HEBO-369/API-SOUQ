@@ -21,7 +21,7 @@ import { ModalShell } from '../../components/modal-shell/modal-shell';
 import { PostBountyForm } from '../../components/post-bounty-form/post-bounty-form';
 import { MyBounties } from '../../components/my-bounties/my-bounties';
 
-type BountyFilter = 'ALL' | 'OPEN' | 'IN_REVIEW' | 'FULFILLED';
+type BountyFilter = 'ALL' | 'OPEN' | 'FULFILLED' | 'CLOSED';
 type BountySort = 'NEWEST' | 'REWARD';
 
 @Component({
@@ -51,8 +51,8 @@ export class Bounty {
   readonly filters: { value: BountyFilter; label: string }[] = [
     { value: 'ALL', label: 'All' },
     { value: 'OPEN', label: 'Open' },
-    { value: 'IN_REVIEW', label: 'In review' },
     { value: 'FULFILLED', label: 'Fulfilled' },
+    { value: 'CLOSED', label: 'Closed' },
   ];
 
   readonly statusLabels = BOUNTY_STATUS_LABELS;
@@ -144,8 +144,8 @@ export class Bounty {
 
   emptyMessage(): string {
     if (this.activeFilter() === 'OPEN') return 'No open bounties here yet';
-    if (this.activeFilter() === 'IN_REVIEW') return 'No bounties in review here yet';
     if (this.activeFilter() === 'FULFILLED') return 'No fulfilled bounties here yet';
+    if (this.activeFilter() === 'CLOSED') return 'No closed bounties here yet';
     return 'No bounties here yet';
   }
 

@@ -14,10 +14,10 @@ import { ApplyBounty } from '../../components/apply-bounty/apply-bounty';
 import { ModalShell } from '../../components/modal-shell/modal-shell';
 import {
   BOUNTY_STATUS_LABELS,
+  BOUNTY_SUBMISSION_STATUS_LABELS,
   Bounty,
   BountyApiError,
   BountySubmissionResponse,
-  BountySubmissionStatus,
   parseRequirementSections,
 } from '../../models/bounty.model';
 import { BountyService } from '../../services/bounty.service';
@@ -37,11 +37,7 @@ export class BountyDetails {
   readonly auth = inject(Auth);
 
   readonly statusLabels = BOUNTY_STATUS_LABELS;
-  readonly submissionStatusLabels: Record<BountySubmissionStatus, string> = {
-    PENDING: 'Pending',
-    ACCEPTED: 'Accepted',
-    REJECTED: 'Rejected',
-  };
+  readonly submissionStatusLabels = BOUNTY_SUBMISSION_STATUS_LABELS;
 
   readonly bounty = signal<Bounty | null>(null);
   readonly loading = signal(true);
@@ -62,10 +58,7 @@ export class BountyDetails {
     return !!b && !!user && b.buyerId != null && user.id === b.buyerId;
   });
 
-  readonly isOpenForSubmission = computed(() => {
-    const status = this.bounty()?.status;
-    return status === 'OPEN' || status === 'IN_REVIEW';
-  });
+  readonly isOpenForSubmission = computed(() => this.bounty()?.status === 'OPEN');
 
   readonly canSubmit = computed(() => {
     const user = this.auth.currentUser();
@@ -135,7 +128,7 @@ export class BountyDetails {
             list.map((item) => {
               if (item.id === accepted.id) return accepted;
               if (item.status === 'PENDING') {
-                return { ...item, status: 'REJECTED', updatedAt: accepted.updatedAt };
+                return { ...item, status: 'CLOSED', updatedAt: accepted.updatedAt };
               }
               return item;
             }),
@@ -200,7 +193,15 @@ export class BountyDetails {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          const closedAt = new Date().toISOString();
           this.bounty.update((curr) => (curr ? { ...curr, status: 'CLOSED' } : curr));
+          this.submissions.update((list) =>
+            list.map((item) =>
+              item.status === 'PENDING'
+                ? { ...item, status: 'CLOSED', updatedAt: closedAt }
+                : item,
+            ),
+          );
           this.actionBusy.set(false);
           this.confirmingClose.set(false);
         },

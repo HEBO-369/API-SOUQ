@@ -176,6 +176,13 @@ export const routes: Routes = [
             .then(m => m.AdminReviewDetails),
       },
       {
+        path: 'admin/bounties',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-bounty-review/admin-bounty-review')
+            .then(m => m.AdminBountyReview),
+      },
+      {
         path: 'profile',
         canActivate: [loggedInGuard],
         loadComponent: () =>

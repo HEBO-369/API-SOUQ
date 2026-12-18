@@ -61,11 +61,6 @@
   background: var(--mint);
 }
 
-.status-badge.in-review {
-  background: var(--sun);
-  color: var(--ink);
-}
-
 .status-badge.fulfilled {
   background: var(--lapis);
 }
@@ -94,6 +89,16 @@
 .submission-count {
   margin-top: 5px;
   font-size: 0.78rem;
+}
+
+.rejection-reason {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid #8c3a32;
+  background: rgba(140, 58, 50, 0.08);
+  color: #6b231c;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .buyer-dates,
