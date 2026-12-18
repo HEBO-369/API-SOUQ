@@ -12,7 +12,6 @@ import com.apisouq.backend.features.ratelimit.dto.RateLimitContext;
 import com.apisouq.backend.features.ratelimit.service.RequestLimitGuard;
 import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -94,9 +93,7 @@ public class GatewayService {
         try {
             response = requestForwarder.forward(providerUri, request, project.getGatewaySecret(), call);
         } catch (GatewayException ex) {
-            GatewayRequestLog failure = call.statusCode(ex.getStatus().value())
-                    .errorType(ex.getStatus() == HttpStatus.GATEWAY_TIMEOUT ? "TIMEOUT" : "CONNECTION_FAILURE")
-                    .build();
+            GatewayRequestLog failure = call.build();
             if (failure.startedAt() != null) {
                 requestLogIngestionService.recordGatewayCall(failure);
             }
