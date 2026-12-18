@@ -1,3 +1,45 @@
 <section class="payouts-shell">
-  <h1>Stripe payouts</h1>
+  <div class="payouts-card">
+    @switch (state()) {
+      @case ('confirming') {
+        <div class="spinner" aria-hidden="true"></div>
+        <h1>Confirming your Stripe account...</h1>
+        <p class="subtitle">
+          We're waiting for Stripe to confirm your details. This usually takes a few seconds.
+        </p>
+      }
+
+      @case ('active') {
+        <span class="status-badge active">ACTIVE</span>
+        <h1>Payouts are active!</h1>
+        <p class="subtitle">Your Stripe account is connected and ready to receive payouts.</p>
+      }
+
+      @case ('pending') {
+        <span class="status-badge pending">PENDING</span>
+        <h1>Almost there</h1>
+        <p class="subtitle">
+          Stripe is still verifying your details, or onboarding is not finished yet.
+        </p>
+        @if (errorMessage(); as message) {
+          <p class="error-text" role="alert">{{ message }}</p>
+        }
+        <div class="state-actions">
+          <button type="button" class="btn" [disabled]="busy()" (click)="completeSetup()">
+            Complete Setup
+          </button>
+        </div>
+      }
+
+      @case ('error') {
+        <span class="status-badge failed">ERROR</span>
+        <h1>We couldn't check your Stripe status</h1>
+        <p class="error-text" role="alert">{{ errorMessage() }}</p>
+      }
+    }
+
+    <div class="state-actions link-row">
+      <a class="btn dark" routerLink="/seller/payouts">Back to Payouts</a>
+    </div>
+  </div>
 </section>

@@ -2,3 +2,91 @@
   max-width: 680px;
   margin: 24px auto 48px;
 }
+
+.payouts-card {
+  background: var(--pink);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--lapis);
+  padding: 40px 28px;
+  text-align: center;
+}
+
+.status-badge {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.status-badge.active {
+  background: var(--mint);
+  color: var(--pink);
+}
+
+.status-badge.pending {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.status-badge.failed {
+  background: #c1121f;
+  color: var(--pink);
+}
+
+h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  max-width: 480px;
+  margin: 0 auto 24px;
+  opacity: 0.85;
+}
+
+.error-text {
+  color: #8a0f18;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.state-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  border-top-color: var(--sun);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.warning-banner {
+  margin: 0 0 24px;
+  padding: 12px 14px;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 600;
+  text-align: left;
+}

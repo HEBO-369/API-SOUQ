@@ -21,18 +21,18 @@ public class SellerStripeController {
     @PostMapping("/onboard")
     @PreAuthorize("hasRole('USER')")
     public StripeOnboardingResponse onboard() {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        return sellerStripeService.onboard();
     }
 
     @GetMapping("/status")
     @PreAuthorize("hasRole('USER')")
     public SellerStripeStatusResponse status() {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        return sellerStripeService.getStatus();
     }
 
     @PostMapping("/dashboard-link")
     @PreAuthorize("hasRole('USER')")
     public StripeDashboardLinkResponse dashboardLink() {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        return sellerStripeService.createDashboardLink();
     }
 }

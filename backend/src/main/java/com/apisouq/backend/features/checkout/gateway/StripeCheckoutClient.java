@@ -8,6 +8,7 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.Account;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
+import com.stripe.model.LoginLink;
 import com.stripe.model.StripeObject;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
@@ -16,13 +17,24 @@ import com.stripe.param.checkout.SessionCreateParams;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import tools.jackson.databind.json.JsonMapper;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Map;
 @Component
 @RequiredArgsConstructor
 public class StripeCheckoutClient implements StripeGateway {
 
     private final StripeProperties stripeProperties;
     private final PlatformProperties platformProperties;
+    private static final String STRIPE_API_BASE = "https://api.stripe.com";
+    private static final String STRIPE_V2_VERSION = "2026-12-16.preview";
 
+    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
     @Override
     public StripeCheckoutSessionResult createCheckoutSession(StripeCheckoutSessionCommand command) {
         String successUrl = stripeProperties.getSuccessUrl()
@@ -121,21 +133,133 @@ public class StripeCheckoutClient implements StripeGateway {
 
     @Override
     public String createExpressAccount(Integer sellerId, String contactEmail) {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        Map<String, Object> body = Map.of(
+                "contact_email", contactEmail,
+                "identity", Map.of("country", "US"),
+                "dashboard", "express",
+                "defaults", Map.of(
+                        "responsibilities", Map.of(
+                                "fees_collector", "stripe",
+                                "losses_collector", "stripe"
+                        )
+                ),
+                "configuration", Map.of(
+                        "merchant", Map.of(
+                                "capabilities", Map.of(
+                                        "card_payments", Map.of("requested", true)
+                                )
+                        ),
+                        "recipient", Map.of(
+                                "capabilities", Map.of(
+                                        "stripe_balance", Map.of(
+                                                "stripe_transfers", Map.of("requested", true)
+                                        )
+                                )
+                        )
+                ),
+                "metadata", Map.of("sellerId", String.valueOf(sellerId))
+        );
+
+        Map<String, Object> response = sendV2Request(
+                "POST",
+                "/v2/core/accounts",
+                body,
+                "seller-v2-account-" + sellerId
+        );
+        return (String) response.get("id");
     }
+
     @Override
     public String createAccountLink(String accountId) {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        Map<String, Object> body = Map.of(
+                "account", accountId,
+                "use_case", Map.of(
+                        "type", "account_onboarding",
+                        "account_onboarding", Map.of(
+                                "refresh_url", stripeProperties.getOnboardingRefreshUrl(),
+                                "return_url", stripeProperties.getOnboardingReturnUrl()
+                        )
+                )
+        );
+
+        Map<String, Object> response = sendV2Request("POST", "/v2/core/account_links", body, null);
+        return (String) response.get("url");
     }
 
     @Override
     public boolean isTransfersActive(String accountId) {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        Map<String, Object> response = sendV2Request(
+                "GET",
+                "/v2/core/accounts/" + accountId + "?include[]=configuration.recipient",
+                null,
+                null
+        );
+
+        Object status = nestedValue(
+                response,
+                "configuration", "recipient", "capabilities", "stripe_balance", "stripe_transfers", "status"
+        );
+        return status instanceof String s && "active".equalsIgnoreCase(s);
     }
 
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> sendV2Request(String method, String path, Object body, String idempotencyKey) {
+        try {
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
+                    .uri(URI.create(STRIPE_API_BASE + path))
+                    .header("Authorization", "Bearer " + stripeProperties.getSecretKey())
+                    .header("Stripe-Version", STRIPE_V2_VERSION);
+
+            if (idempotencyKey != null) {
+                builder.header("Idempotency-Key", idempotencyKey);
+            }
+
+            if ("POST".equals(method)) {
+                builder.header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(jsonMapper.writeValueAsString(body)));
+            } else {
+                builder.GET();
+            }
+
+            HttpResponse<String> response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new RuntimeException("Stripe v2 API error (" + response.statusCode() + "): " + response.body());
+            }
+            return jsonMapper.readValue(response.body(), Map.class);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted calling Stripe v2 API", e);
+        } catch (Exception e) {
+            if (e instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new RuntimeException("Failed to call Stripe v2 API: " + e.getMessage(), e);
+        }
+    }
+
+    private static Object nestedValue(Map<?, ?> root, String... keys) {
+        Object current = root;
+        for (String key : keys) {
+            if (!(current instanceof Map<?, ?> map)) {
+                return null;
+            }
+            current = map.get(key);
+        }
+        return current;
+    }
     @Override
     public String createLoginLink(String accountId) {
-        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+        try {
+            return LoginLink.createOnAccount(accountId, apiKeyOptions()).getUrl();
+        } catch (StripeException e) {
+            throw new RuntimeException("Failed to create Stripe login link: " + e.getMessage(), e);
+        }
+    }
+
+    private RequestOptions apiKeyOptions() {
+        return RequestOptions.builder()
+                .setApiKey(stripeProperties.getSecretKey())
+                .build();
     }
 
     private StripeObject extractStripeObject(Event event) {

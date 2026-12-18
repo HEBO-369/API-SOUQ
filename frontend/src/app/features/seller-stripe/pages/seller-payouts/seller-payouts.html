@@ -1,3 +1,68 @@
 <section class="payouts-shell">
-  <h1>Payouts</h1>
+  <div class="payouts-card">
+    <h1>Payouts</h1>
+
+    @if (loading()) {
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="subtitle">Loading payout status...</p>
+    } @else {
+      @if (errorMessage(); as message) {
+        <p class="error-text" role="alert">{{ message }}</p>
+        @if (!status()) {
+          <div class="state-actions">
+            <button type="button" class="btn" (click)="reload()">Try again</button>
+          </div>
+        }
+      }
+
+      @if (status(); as current) {
+        @switch (current.status) {
+          @case ('ACTIVE') {
+            <span class="status-badge active">ACTIVE</span>
+            <h2>Payouts Active</h2>
+            <p class="subtitle">Your Stripe account is ready to receive payouts for paid plans.</p>
+            <div class="state-actions">
+              <button type="button" class="btn dark" [disabled]="busy()" (click)="openDashboard()">
+                Open Stripe Dashboard
+              </button>
+            </div>
+          }
+
+          @case ('PENDING') {
+            <p class="warning-banner" role="status">
+              Paid plans can't be purchased until you connect Stripe payouts. Free plans are not
+              affected.
+            </p>
+            <span class="status-badge pending">PENDING</span>
+            <h2>Finish your Stripe setup</h2>
+            <p class="subtitle">
+              Your Stripe account was created but is not ready to receive payouts yet.
+            </p>
+            <div class="state-actions">
+              <button type="button" class="btn" [disabled]="busy()" (click)="connect()">
+                Complete Setup
+              </button>
+            </div>
+          }
+
+          @default {
+            <p class="warning-banner" role="status">
+              Paid plans can't be purchased until you connect Stripe payouts. Free plans are not
+              affected.
+            </p>
+            <span class="status-badge failed">NOT CONNECTED</span>
+            <h2>Connect your payout account</h2>
+            <p class="subtitle">
+              Connect Stripe to receive payouts when buyers subscribe to your paid plans.
+            </p>
+            <div class="state-actions">
+              <button type="button" class="btn" [disabled]="busy()" (click)="connect()">
+                Connect with Stripe
+              </button>
+            </div>
+          }
+        }
+      }
+    }
+  </div>
 </section>
