@@ -58,4 +58,10 @@ public class SubscriptionEntity {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Column(name = "request_limit")
+    private Integer requestLimit;
+
+    @Column(name = "rate_limit_per_minute")
+    private Integer rateLimitPerMinute;
 }

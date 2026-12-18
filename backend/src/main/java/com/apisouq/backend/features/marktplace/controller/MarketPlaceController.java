@@ -1,6 +1,9 @@
 package com.apisouq.backend.features.marktplace.controller;
 
+import com.apisouq.backend.features.auth.entity.UserEntity;
+import com.apisouq.backend.common.exception.ApiProjectNotFoundException;
 import com.apisouq.backend.features.marktplace.dto.ApiCardDto;
+import com.apisouq.backend.features.marktplace.dto.ApiDetailsDto;
 import com.apisouq.backend.features.marktplace.dto.ApiFilterRequest;
 import com.apisouq.backend.features.marktplace.dto.FilterOptionsDto;
 import com.apisouq.backend.features.marktplace.service.FilterOptionsService;
@@ -12,10 +15,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -45,6 +50,28 @@ public class MarketPlaceController {
         return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
+    @GetMapping("/{id:\\d+}")
+    public ResponseEntity<ApiDetailsDto> getProjectById(@PathVariable Integer id) {
+        return ResponseEntity.ok(marketPlaceService.getApiDetailsById(id));
+    }
+
+    @GetMapping("/slug/{slug}")
+    public ResponseEntity<ApiDetailsDto> getProjectBySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(marketPlaceService.getApiDetailsBySlug(slug));
+    }
+
+
+    @ExceptionHandler(ApiProjectNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ApiProjectNotFoundException ex) {
+        ErrorResponse body = new ErrorResponse(
+                Instant.now().toString(),
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         return buildBadRequest(ex.getMessage());
@@ -66,4 +93,23 @@ public class MarketPlaceController {
     }
 
     public record ErrorResponse(String timestamp, int status, String error, String message) {}
+
+    @GetMapping("/mine")
+    public ResponseEntity<Page<ApiCardDto>> getMyProjects(
+            @AuthenticationPrincipal UserEntity currentUser,
+            @ModelAttribute ApiFilterRequest filter,
+            @PageableDefault(size = 12, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(marketPlaceService.getMyProjects(currentUser.getId(),filter, pageable));
+    }
+
+
+    @GetMapping("/subscribed")
+    public ResponseEntity<Page<ApiCardDto>> getMySubscribedProjects(
+            @AuthenticationPrincipal UserEntity currentUser,
+            @ModelAttribute ApiFilterRequest filter,
+            @PageableDefault(size = 12, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(marketPlaceService.getSubscribedProjects(currentUser.getId(),filter, pageable));
+    }
 }

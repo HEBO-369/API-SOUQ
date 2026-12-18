@@ -88,6 +88,8 @@ public  boolean validateIPOfBaseURL(String host) {
                 "DNS_RESOLUTION_FAILED",
                 "Hostname resolved to no IP addresses"
         );
+        return false;
+    }
 
 
         for (InetAddress address : addresses) {
@@ -106,8 +108,6 @@ public  boolean validateIPOfBaseURL(String host) {
     }
 
 
-    return true;
-}
 
 
 private boolean isUnsafeIP(InetAddress address){

@@ -41,6 +41,8 @@ public class ApiProjectDTO {
 
     private ApiProjectStatus state;
     private String status;
+    private String rejectionReason;
+    private LocalDateTime reviewedAt;
 
     private String thumbnailUrl;
 

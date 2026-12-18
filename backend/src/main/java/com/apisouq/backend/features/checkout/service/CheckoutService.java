@@ -89,6 +89,9 @@ public class CheckoutService {
                 .plan(plan)
                 .status(SubscriptionStatus.PENDING)
                 .requestsUsed(0)
+                // Snapshot of the plan limits: later plan edits must not change existing subscriptions.
+                .requestLimit(plan.getRequestLimit())
+                .rateLimitPerMinute(plan.getRateLimitPerMinute())
                 .build();
         subscription = subscriptionRepository.saveAndFlush(subscription);
 

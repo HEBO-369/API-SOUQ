@@ -46,6 +46,5 @@ public class RequestLogIngestionService {
 
         boolean isSuccess = statusCode >= 200 && statusCode < 400;
         analyticsRepository.upsertRequestMetrics(apiId, isSuccess, latencyMs, responseSizeBytes);
-        logRepository.incrementSubscriptionUsage(subscriptionId);
     }
 }

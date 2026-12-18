@@ -16,7 +16,7 @@ public class EndPointCard {
     private   HttpMethod httpMethod;
     private  String name;
     private  String description;
-    private  String path;
+//    private  String path;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

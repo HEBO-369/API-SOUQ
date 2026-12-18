@@ -38,12 +38,12 @@ INSERT INTO frameworks (id, name, type) VALUES
 (9002, 'Spring Boot', 'backend'),
 (9003, 'PyTorch', 'ml_library');
 
-INSERT INTO api_projects (id, seller_id, title, description, hosting_type, slug, status, created_at) VALUES
-(9001, 9001, 'Invoice OCR Engine', 'Extract text from PDF receipts accurately', 'HOSTED', 'test-ocr-engine', 'published', '2026-10-01 10:00:00'),
-(9002, 9001, 'Global Currency Converter', 'Real-time currency conversion rates', 'EXTERNAL', 'test-currency-converter', 'published', '2026-10-02 10:00:00'),
-(9003, 9001, 'Sentiment Analysis', 'Analyze customer reviews using NLP', 'HOSTED', 'test-sentiment-analysis', 'published', '2026-10-03 10:00:00'),
-(9004, 9001, 'Pending OCR Tool', 'Waiting for admin code review', 'HOSTED', 'test-pending-ocr', 'pending_review', '2026-10-04 10:00:00'),
-(9005, 9001, 'Rejected API', 'Failed security review', 'EXTERNAL', 'test-rejected-api', 'rejected', '2026-10-05 10:00:00');
+INSERT INTO api_projects (id, seller_id,gateway_secret ,title, description, hosting_type, slug, status, created_at) VALUES
+(9001, 9001,'fffffdddddddd' ,'Invoice OCR Engine', 'Extract text from PDF receipts accurately', 'HOSTED', 'test-ocr-engine', 'published', '2026-10-01 10:00:00'),
+(9002, 9001, 'fffffddddddddfd','Global Currency Converter', 'Real-time currency conversion rates', 'EXTERNAL', 'test-currency-converter', 'published', '2026-10-02 10:00:00'),
+(9003, 9001,'fffffdddddddddsafdsa' ,'Sentiment Analysis', 'Analyze customer reviews using NLP', 'HOSTED', 'test-sentiment-analysis', 'published', '2026-10-03 10:00:00'),
+(9004, 9001,'fffffddddddddslakdf' ,'Pending OCR Tool', 'Waiting for admin code review', 'HOSTED', 'test-pending-ocr', 'pending_review', '2026-10-04 10:00:00'),
+(9005, 9001,'fdsasfadsf51548sd4af' ,'Rejected API', 'Failed security review', 'EXTERNAL', 'test-rejected-api', 'rejected', '2026-10-05 10:00:00');
 
 INSERT INTO api_categories (api_id, category_id) VALUES
 (9001, 9001), (9001, 9003), -- OCR: AI + Utilities
