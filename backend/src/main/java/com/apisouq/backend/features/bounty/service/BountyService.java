@@ -8,6 +8,7 @@ import com.apisouq.backend.features.bounty.dto.MyBountyResponse;
 import com.apisouq.backend.common.exception.BountyConflictException;
 import com.apisouq.backend.common.exception.BountyNotFoundException;
 import com.apisouq.backend.common.exception.InvalidFilterException;
+import com.apisouq.backend.common.exception.ResourceNotFoundException;
 import com.apisouq.backend.features.bounty.entity.BountyEntity;
 import com.apisouq.backend.features.bounty.entity.BountySubmissionEntity;
 import com.apisouq.backend.features.bounty.enums.BountyStatus;
@@ -18,14 +19,18 @@ import com.apisouq.backend.features.bounty.repository.BountySubmissionCount;
 import com.apisouq.backend.features.bounty.repository.BountySubmissionRepository;
 import com.apisouq.backend.features.buyer.entity.BuyerEntity;
 import com.apisouq.backend.features.buyer.repository.BuyerRepository;
+import com.apisouq.backend.features.checkout.config.PlatformProperties;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
+import com.apisouq.backend.features.seller.repository.SellerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +45,8 @@ public class BountyService {
     private final BountyMapper bountyMapper;
     private final BuyerRepository buyerRepository;
     private final ApiProjectRepository apiProjectRepository;
+    private final SellerRepository sellerRepository;
+    private final PlatformProperties platformProperties;
 
     @Transactional(readOnly = true)
     public List<BountyResponse> listBounties(BountyStatus status) {
@@ -213,5 +220,113 @@ public class BountyService {
         return api.getState() == ApiProjectStatus.PUBLISHED
                 || "ACTIVE".equalsIgnoreCase(api.getStatus())
                 || "PUBLISHED".equalsIgnoreCase(api.getStatus());
+    }
+
+    @Transactional
+    public BountySubmissionResponse acceptSubmission(
+            Integer bountyId,
+            Integer submissionId,
+            Integer currentUserId
+    ) {
+        BountySubmissionEntity submission =
+                loadPendingSubmissionForReview(bountyId, submissionId, currentUserId, "accepted");
+        BountyEntity bounty = submission.getBounty();
+        LocalDateTime now = LocalDateTime.now();
+
+        submission.setStatus(BountySubmissionStatus.ACCEPTED);
+        submission.setUpdatedAt(now);
+        bountySubmissionRepository.save(submission);
+
+        bountySubmissionRepository.rejectOtherPendingSubmissions(
+                bountyId,
+                submissionId,
+                BountySubmissionStatus.PENDING,
+                BountySubmissionStatus.REJECTED,
+                now
+        );
+
+        bounty.setStatus(BountyStatus.FULFILLED);
+        bounty.setUpdatedAt(now);
+        bountyRepository.save(bounty);
+
+        BigDecimal reward = bounty.getRewardAmount().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal platformFee = reward
+                .multiply(platformProperties.getFeePercent())
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal sellerAward = reward.subtract(platformFee);
+        sellerRepository.addRevenue(submission.getSeller().getUserId(), sellerAward);
+
+        return bountyMapper.toSubmissionResponse(submission);
+    }
+
+    @Transactional
+    public BountySubmissionResponse rejectSubmission(
+            Integer bountyId,
+            Integer submissionId,
+            Integer currentUserId
+    ) {
+        BountySubmissionEntity submission =
+                loadPendingSubmissionForReview(bountyId, submissionId, currentUserId, "rejected");
+
+        submission.setStatus(BountySubmissionStatus.REJECTED);
+        submission.setUpdatedAt(LocalDateTime.now());
+        bountySubmissionRepository.save(submission);
+
+        return bountyMapper.toSubmissionResponse(submission);
+    }
+
+    @Transactional
+    public MyBountyResponse closeBounty(Integer bountyId, Integer currentUserId) {
+        BountyEntity bounty = bountyRepository.findByIdForUpdate(bountyId)
+                .orElseThrow(BountyNotFoundException::new);
+
+        if (!bounty.getBuyer().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("Only the bounty creator can close this bounty");
+        }
+
+        if (bounty.getStatus() != BountyStatus.OPEN && bounty.getStatus() != BountyStatus.IN_REVIEW) {
+            throw new BountyConflictException("Only open or in-review bounties can be closed");
+        }
+
+        bounty.setStatus(BountyStatus.CLOSED);
+        bounty.setUpdatedAt(LocalDateTime.now());
+        bountyRepository.save(bounty);
+
+        long submissionCount = bountySubmissionRepository.countByBounty_Id(bountyId);
+        return bountyMapper.toMyBountyResponse(bounty, submissionCount);
+    }
+
+    private BountySubmissionEntity loadPendingSubmissionForReview(
+            Integer bountyId,
+            Integer submissionId,
+            Integer currentUserId,
+            String actionVerb
+    ) {
+        BountyEntity bounty = bountyRepository.findByIdForUpdate(bountyId)
+                .orElseThrow(BountyNotFoundException::new);
+
+        if (!bounty.getBuyer().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("Only the bounty creator can review submissions");
+        }
+
+        if (bounty.getStatus() == BountyStatus.FULFILLED || bounty.getStatus() == BountyStatus.CLOSED) {
+            throw new BountyConflictException(
+                    "This bounty is already " + bounty.getStatus().name().toLowerCase()
+            );
+        }
+
+        if (bounty.getStatus() != BountyStatus.OPEN && bounty.getStatus() != BountyStatus.IN_REVIEW) {
+            throw new BountyConflictException("This bounty is not open for review");
+        }
+
+        BountySubmissionEntity submission = bountySubmissionRepository
+                .findByIdAndBountyIdWithDetails(submissionId, bountyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Submission not found"));
+
+        if (submission.getStatus() != BountySubmissionStatus.PENDING) {
+            throw new BountyConflictException("Only pending submissions can be " + actionVerb);
+        }
+
+        return submission;
     }
 }

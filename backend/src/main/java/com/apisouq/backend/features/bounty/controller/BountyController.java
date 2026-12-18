@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,6 +34,7 @@ import java.util.List;
         methods = {org.springframework.web.bind.annotation.RequestMethod.GET,
                 org.springframework.web.bind.annotation.RequestMethod.POST,
                 org.springframework.web.bind.annotation.RequestMethod.PUT,
+                org.springframework.web.bind.annotation.RequestMethod.PATCH,
                 org.springframework.web.bind.annotation.RequestMethod.DELETE},
         allowedHeaders = {"Authorization", "Content-Type"}
 )
@@ -94,6 +96,32 @@ public class BountyController {
     ) {
         Integer userId = currentUserService.getCurrentUserId();
         return ResponseEntity.ok(bountyService.getBountySubmissions(bountyId, userId));
+    }
+
+    @PostMapping("/{bountyId}/submissions/{submissionId}/accept")
+    public ResponseEntity<BountySubmissionResponse> acceptSubmission(
+            @PathVariable Integer bountyId,
+            @PathVariable Integer submissionId
+    ) {
+        Integer userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(bountyService.acceptSubmission(bountyId, submissionId, userId));
+    }
+
+    @PostMapping("/{bountyId}/submissions/{submissionId}/reject")
+    public ResponseEntity<BountySubmissionResponse> rejectSubmission(
+            @PathVariable Integer bountyId,
+            @PathVariable Integer submissionId
+    ) {
+        Integer userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(bountyService.rejectSubmission(bountyId, submissionId, userId));
+    }
+
+    @PatchMapping("/{bountyId}/close")
+    public ResponseEntity<MyBountyResponse> closeBounty(
+            @PathVariable Integer bountyId
+    ) {
+        Integer userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(bountyService.closeBounty(bountyId, userId));
     }
 
     private Integer resolveOptionalUserId() {

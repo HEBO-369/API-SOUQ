@@ -9,6 +9,7 @@ public record BountySubmissionResponse(
         Integer bountyId,
         Integer sellerId,
         String sellerUsername,
+        String sellerName,
         Integer apiId,
         SubmittedApiSummary api,
         String codePayload,

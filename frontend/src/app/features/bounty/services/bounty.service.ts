@@ -65,14 +65,37 @@ export class BountyService {
     }));
   }
 
-  // ENDPOINT: PUT /api/bounties/{id}/close or backend close endpoint
+  // ENDPOINT: PATCH /api/bounties/{id}/close
   closeBounty(id: number): Observable<BuyerBounty> {
-    // TODO: replace with the backend close endpoint once it is defined
-    void id;
-    return throwError(() => ({
-      status: 501,
-      message: 'Closing bounties is not implemented by the backend yet.',
-    }));
+    return this.http.patch<BuyerBounty>(`${ENDPOINT}/${id}/close`, {}).pipe(
+      catchError((error) => throwError(() => this.toApiError(error))),
+    );
+  }
+
+  // ENDPOINT: POST /api/bounties/{bountyId}/submissions/{submissionId}/accept
+  acceptSubmission(
+    bountyId: number,
+    submissionId: number,
+  ): Observable<BountySubmissionResponse> {
+    return this.http
+      .post<BountySubmissionResponse>(
+        `${ENDPOINT}/${bountyId}/submissions/${submissionId}/accept`,
+        {},
+      )
+      .pipe(catchError((error) => throwError(() => this.toApiError(error))));
+  }
+
+  // ENDPOINT: POST /api/bounties/{bountyId}/submissions/{submissionId}/reject
+  rejectSubmission(
+    bountyId: number,
+    submissionId: number,
+  ): Observable<BountySubmissionResponse> {
+    return this.http
+      .post<BountySubmissionResponse>(
+        `${ENDPOINT}/${bountyId}/submissions/${submissionId}/reject`,
+        {},
+      )
+      .pipe(catchError((error) => throwError(() => this.toApiError(error))));
   }
 
   // ENDPOINT: GET /api/bounties/{bountyId}/submissions
