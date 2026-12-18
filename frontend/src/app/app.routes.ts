@@ -50,8 +50,7 @@ export const routes: Routes = [
       {
         path: 'settings',
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'Settings' },
+          import('./features/create_project/project.settings/project.settings').then(m => m.ProjectSettings),
       },
     ],
   },
