@@ -19,6 +19,13 @@ public class ProjectPublishingValidator {
     private final ApiEndPointRepository endpoints;
     private final SubscriptionPlanRepository plans;
 
+    public void validatePublishedUrl(String url) {
+        ErrorCollector errors = new ErrorCollector();
+        if (!new BaseUrlValidator(dns, errors).isValid(url)) {
+            throw new ValidationExceptionOfProjectOrEndPoint(errors.getErrors());
+        }
+    }
+
     public void validate(ApiProjectEntity project) {
         ErrorCollector errors = new ErrorCollector();
         new BaseUrlValidator(dns, errors).isValid(project.getExternalBaseUrl());

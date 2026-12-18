@@ -58,6 +58,25 @@ class ProjectPublishingIT {
     }
 
     @Test
+    void legacySecretCannotBlockSellerDashboardOrLeakThroughProjectList() throws Exception {
+        mvc.perform(get("/api/projects/getAllProjectsOfProvider"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(9101))
+                .andExpect(jsonPath("$[0].gatewaySecret").isEmpty());
+    }
+
+    @Test
+    void changingPublishedProviderCannotBypassBaseUrlValidation() throws Exception {
+        jdbc.update("UPDATE api_projects SET state='PUBLISHED' WHERE id=9101");
+        mvc.perform(put("/api/projects").contentType("application/json")
+                        .content("""
+                                {"id":9101,"externalBaseUrl":"http://localhost"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$[0].field").value("externalBaseUrl"));
+    }
+
+    @Test
     void submitsOnlyOnceAndFreezesEditsUntilReview() throws Exception {
         endpoint(9201, true, """
                 {"responses":[{"status":404},{"status":200}]}

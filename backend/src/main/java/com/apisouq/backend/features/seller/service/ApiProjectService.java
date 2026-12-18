@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 //@RequiredArgsConstructor
@@ -77,7 +78,11 @@ apiProjectDTO.setGatewaySecret(gatewaySecretEncryptionService.decrypt(apiProject
     @Transactional
     public ApiProjectDTO updateProject(ApiProjectDTO apiProjectDTO) {
         ApiProjectEntity apiProjectEntity = projectOwnershipService.requireEditableProject(apiProjectDTO.getId());
-         apiProjectEntity=ApiProjectEntityMapper.fromDTOToEntity(apiProjectEntity,apiProjectDTO);
+        if (apiProjectEntity.isPublished() && "EXTERNAL".equals(apiProjectEntity.getHostingType())
+                && !Objects.equals(apiProjectEntity.getExternalBaseUrl(), apiProjectDTO.getExternalBaseUrl())) {
+            publishingValidator.validatePublishedUrl(apiProjectDTO.getExternalBaseUrl());
+        }
+        apiProjectEntity = ApiProjectEntityMapper.fromDTOToEntity(apiProjectEntity, apiProjectDTO);
 
         apiProjectEntity=  apiProjectRepository.save(apiProjectEntity);
         apiProjectDTO.setUpdatedAt(apiProjectEntity.getUpdatedAt());
@@ -215,20 +220,19 @@ public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto
                 .toList();
     }
 
-    /*
-    this need to split into two methods one to return all project with some info not all ApiProjectDTO
-    and one for certain project  to return all ApiProjectDTO
-     */
     @Transactional(readOnly = true)
-    public List<ApiProjectDTO> getAllProjectOfUser(SellerEntity seller){
-   List<ApiProjectEntity> projects= apiProjectRepository.findAllBySeller(seller);
-   List<ApiProjectDTO> dtos=new ArrayList<>();
-   for(ApiProjectEntity project:projects){
-       ApiProjectDTO dto=ApiProjectEntityMapper.fromEntityToProjectDTO(project);
-       dto.setGatewaySecret(gatewaySecretEncryptionService.decrypt(project.getGatewaySecret()));
-       dtos.add(dto);
-   }
-   return  dtos;
+    public List<ApiProjectDTO> getAllProjectOfUser(SellerEntity seller) {
+        List<ApiProjectDTO> projects = new ArrayList<>();
+        for (ApiProjectEntity project : apiProjectRepository.findAllBySeller(seller)) {
+            ApiProjectDTO dto = ApiProjectEntityMapper.fromEntityToProjectDTO(project);
+            try {
+                dto.setGatewaySecret(gatewaySecretEncryptionService.decrypt(project.getGatewaySecret()));
+            } catch (IllegalArgumentException | IllegalStateException ex) {
+                // A legacy secret must never be returned as plaintext or block access to the dashboard.
+                dto.setGatewaySecret(null);
+            }
+            projects.add(dto);
+        }
+        return projects;
     }
 }
-
