@@ -1,0 +1,145 @@
+<section class="bounty-details-page">
+  <div class="wrap">
+    <a routerLink="/bounties" class="back-link">&larr; Back to Bounty Board</a>
+
+    @if (loading() && !bounty()) {
+      <div class="panel state-panel" aria-live="polite">Loading bounty details...</div>
+    } @else if (errorMessage() && !bounty()) {
+      <div class="panel state-panel error" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="primary-button" (click)="reload()">Try again</button>
+      </div>
+    } @else if (bounty(); as b) {
+      <article class="panel hero-card">
+        <div class="hero-top">
+          <div class="hero-meta">
+            <span
+              class="status-badge"
+              [class.open]="b.status === 'OPEN'"
+              [class.in-review]="b.status === 'IN_REVIEW'"
+              [class.fulfilled]="b.status === 'FULFILLED'"
+              [class.closed]="b.status === 'CLOSED'"
+            >
+              {{ statusLabels[b.status] }}
+            </span>
+            <span class="submission-pill">
+              {{ b.submissionsCount }}
+              {{ b.submissionsCount === 1 ? 'submission' : 'submissions' }}
+            </span>
+          </div>
+
+          <div class="reward-box">
+            <strong>{{ b.rewardAmount | number:'1.0-0' }} USD</strong>
+            <small>reward on approval</small>
+          </div>
+        </div>
+
+        <h1>{{ b.title }}</h1>
+        <p class="posted-meta">
+          Posted {{ formatDate(b.createdAt) }} by {{ b.buyerUsername }}
+        </p>
+
+        <div class="requirements-block">
+          <h2>Requirements</h2>
+          @for (section of requirementSections(); track $index) {
+            <p [class.requirement-io]="section.title">
+              @if (section.title) {
+                <strong>{{ section.title }}:</strong>
+              }
+              {{ section.text }}
+            </p>
+          }
+        </div>
+      </article>
+
+      <div class="details-grid">
+        <section id="submit-solution" class="panel section-card">
+          <h2>Submit Solution</h2>
+
+          @if (!isOpenForSubmission()) {
+            <p class="notice">
+              This bounty is {{ statusLabels[b.status].toLowerCase() }} and no longer accepting submissions.
+            </p>
+          } @else if (!auth.isLoggedIn()) {
+            <div class="notice-box">
+              <p>Sign in with a seller account to submit one of your active APIs.</p>
+              <a routerLink="/auth/login" class="primary-button link-button">Log in</a>
+            </div>
+          } @else if (isOwner()) {
+            <p class="notice">
+              You posted this bounty. Review incoming developer solutions in the submissions panel.
+            </p>
+          } @else if (!auth.currentUser()?.hasSellerProfile) {
+            <div class="notice-box">
+              <p>A seller profile and an active API are required to submit a solution.</p>
+              <a routerLink="/publish" class="primary-button link-button">Publish an API</a>
+            </div>
+          } @else {
+            <app-apply-bounty
+              [bounty]="b"
+              [showBountySummary]="false"
+              [showCloseButton]="false"
+              (submitted)="onSubmitted($event)"
+            />
+          }
+        </section>
+
+        <section class="panel section-card">
+          <h2>{{ isOwner() ? 'Submissions' : 'Your submissions' }}</h2>
+
+          @if (!auth.isLoggedIn()) {
+            <p class="notice">Log in to view your submissions for this bounty.</p>
+          } @else if (submissionsLoading()) {
+            <p class="notice" aria-live="polite">Loading submissions...</p>
+          } @else if (submissionsError()) {
+            <p class="error-text" role="alert">{{ submissionsError() }}</p>
+          } @else if (submissions().length === 0) {
+            <p class="notice">
+              {{ isOwner() ? 'No solutions have been submitted yet.' : 'You have not submitted a solution to this bounty yet.' }}
+            </p>
+          } @else {
+            <div class="submission-list">
+              @for (sub of submissions(); track sub.id) {
+                <article class="submission-item">
+                  <div class="submission-head">
+                    <span
+                      class="status-badge"
+                      [class.pending]="sub.status === 'PENDING'"
+                      [class.accepted]="sub.status === 'ACCEPTED'"
+                      [class.rejected]="sub.status === 'REJECTED'"
+                    >
+                      {{ submissionStatusLabels[sub.status] }}
+                    </span>
+                    <span class="submission-date">{{ formatDate(sub.submissionDate) }}</span>
+                  </div>
+
+                  @if (isOwner()) {
+                    <p class="seller-line">Seller: <strong>{{ sub.sellerUsername }}</strong></p>
+                  }
+
+                  @if (sub.api; as api) {
+                    <div class="linked-api">
+                      <a [routerLink]="['/marketplace', api.id]" class="api-link">
+                        {{ api.title }} &rarr;
+                      </a>
+                      <span class="api-slug mono">{{ api.slug }}</span>
+                      @if (api.shortDescription) {
+                        <p class="api-desc">{{ api.shortDescription }}</p>
+                      }
+                    </div>
+                  } @else {
+                    <p class="api-unavailable">Linked API unavailable</p>
+                  }
+
+                  @if (sub.codePayload) {
+                    <p class="submission-notes">{{ sub.codePayload }}</p>
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+</section>

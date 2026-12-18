@@ -3,16 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
-  ElementRef,
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
 import {
+  BOUNTY_STATUS_LABELS,
   Bounty as BountyListing,
   BountyStatus,
   BuyerBounty,
@@ -21,7 +20,6 @@ import { BountyService } from '../../services/bounty.service';
 import { ModalShell } from '../../components/modal-shell/modal-shell';
 import { PostBountyForm } from '../../components/post-bounty-form/post-bounty-form';
 import { MyBounties } from '../../components/my-bounties/my-bounties';
-import { ApplyBounty } from '../../components/apply-bounty/apply-bounty';
 
 type BountyFilter = 'ALL' | 'OPEN' | 'IN_REVIEW' | 'FULFILLED';
 type BountySort = 'NEWEST' | 'REWARD';
@@ -29,31 +27,26 @@ type BountySort = 'NEWEST' | 'REWARD';
 @Component({
   selector: 'app-bounty',
   standalone: true,
-  imports: [DecimalPipe, ModalShell, PostBountyForm, MyBounties, ApplyBounty],
+  imports: [DecimalPipe, ModalShell, PostBountyForm, MyBounties],
   templateUrl: './bounty.html',
   styleUrl: './bounty.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Bounty {
   private readonly service = inject(BountyService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly auth = inject(Auth);
-  private cardToRestore: HTMLElement | null = null;
-  private previousBodyOverflow = '';
 
-  readonly buyerModal = signal<'none' | 'form' | 'mine' | 'apply'>('none');
+  readonly buyerModal = signal<'none' | 'form' | 'mine'>('none');
   readonly formMode = signal<'create' | 'edit'>('create');
   readonly editingBounty = signal<BuyerBounty | null>(null);
-  readonly applyingBounty = signal<BountyListing | null>(null);
 
-  readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
-  readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   readonly activeFilter = signal<BountyFilter>('ALL');
   readonly activeSort = signal<BountySort>('NEWEST');
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly bounties = signal<BountyListing[]>([]);
-  readonly selectedBounty = signal<BountyListing | null>(null);
 
   readonly filters: { value: BountyFilter; label: string }[] = [
     { value: 'ALL', label: 'All' },
@@ -62,12 +55,7 @@ export class Bounty {
     { value: 'FULFILLED', label: 'Fulfilled' },
   ];
 
-  readonly statusLabels: Record<BountyStatus, string> = {
-    OPEN: 'Open',
-    IN_REVIEW: 'In review',
-    FULFILLED: 'Fulfilled',
-    CLOSED: 'Closed',
-  };
+  readonly statusLabels = BOUNTY_STATUS_LABELS;
 
   readonly sortedBounties = computed(() => {
     const copy = [...this.bounties()];
@@ -132,42 +120,16 @@ export class Bounty {
 
   openApplyForm(bounty: BountyListing, event?: Event): void {
     event?.stopPropagation();
-    if (this.selectedBounty()) {
-      this.selectedBounty.set(null);
-      document.body.style.overflow = this.previousBodyOverflow;
-    }
-    this.applyingBounty.set(bounty);
-    this.buyerModal.set('apply');
+    this.router.navigate(['/bounties', bounty.id], {
+      state: { bounty },
+      fragment: 'submit-solution',
+    });
   }
 
-  openDetails(bounty: BountyListing, event: Event): void {
-    this.cardToRestore = event.currentTarget as HTMLElement;
-    this.selectedBounty.set(bounty);
-    this.previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    queueMicrotask(() => this.closeButton()?.nativeElement.focus());
-  }
-
-  closeDetails(): void {
-    if (!this.selectedBounty()) return;
-    this.selectedBounty.set(null);
-    document.body.style.overflow = this.previousBodyOverflow;
-    queueMicrotask(() => this.cardToRestore?.focus());
-  }
-
-  closeOnBackdrop(event: MouseEvent): void {
-    if (event.target === event.currentTarget) this.closeDetails();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  handleKeydown(event: KeyboardEvent): void {
-    if (!this.selectedBounty()) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closeDetails();
-      return;
-    }
-    if (event.key === 'Tab') this.trapFocus(event);
+  openDetails(bounty: BountyListing, _event?: Event): void {
+    this.router.navigate(['/bounties', bounty.id], {
+      state: { bounty },
+    });
   }
 
   postedDate(createdAt: string): string {
@@ -180,69 +142,11 @@ export class Bounty {
     return `posted ${elapsed} days ago`;
   }
 
-  fullPostedDate(createdAt: string): string {
-    return new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(createdAt));
-  }
-
-  requirementSections(requirements: string): { title: string; text: string }[] {
-    const inputIndex = requirements.search(/\bInput:\s*/);
-    const outputIndex = requirements.search(/\bOutput:\s*/);
-
-    if (inputIndex < 0 && outputIndex < 0) {
-      return [{ title: '', text: requirements }];
-    }
-
-    const sections: { title: string; text: string }[] = [];
-    const firstIndex = inputIndex >= 0 ? inputIndex : outputIndex;
-    const intro = requirements.slice(0, firstIndex).trim();
-    if (intro) sections.push({ title: '', text: intro });
-
-    if (inputIndex >= 0) {
-      const end = outputIndex > inputIndex ? outputIndex : requirements.length;
-      sections.push({
-        title: 'Input',
-        text: requirements.slice(inputIndex + 'Input:'.length, end).trim(),
-      });
-    }
-
-    if (outputIndex >= 0) {
-      sections.push({
-        title: 'Output',
-        text: requirements.slice(outputIndex + 'Output:'.length).trim(),
-      });
-    }
-
-    return sections;
-  }
-
   emptyMessage(): string {
     if (this.activeFilter() === 'OPEN') return 'No open bounties here yet';
     if (this.activeFilter() === 'IN_REVIEW') return 'No bounties in review here yet';
     if (this.activeFilter() === 'FULFILLED') return 'No fulfilled bounties here yet';
     return 'No bounties here yet';
-  }
-
-  private trapFocus(event: KeyboardEvent): void {
-    const dialog = this.dialog()?.nativeElement;
-    if (!dialog) return;
-    const focusable = Array.from(
-      dialog.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 
   private loadBounties(): void {
