@@ -67,25 +67,60 @@ form h2,
   font: 400 0.72rem var(--mono);
 }
 
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
-  min-height: 220px;
-  max-height: 360px;
-  resize: vertical;
   border: 3px solid var(--ink);
   background: #fff;
   color: var(--ink);
-  padding: 12px;
+  padding: 10px 12px;
+  font: 400 0.9rem var(--sans);
+}
+
+.field textarea {
+  min-height: 150px;
+  max-height: 360px;
+  resize: vertical;
   font: 400 0.9rem var(--mono);
 }
 
-.field textarea:focus {
+.field textarea:focus,
+.field select:focus {
   outline: 3px solid var(--sun);
   outline-offset: 2px;
 }
 
-.field textarea[aria-invalid="true"] {
+.field textarea[aria-invalid="true"],
+.field select[aria-invalid="true"] {
   border-color: #b42318;
+}
+
+.publish-link {
+  color: var(--lapis);
+  font: 700 0.78rem var(--sans);
+  text-decoration: underline;
+}
+
+.helper-note {
+  margin: 8px 0 14px;
+  font: 600 0.9rem var(--sans);
+  color: #4a4a4a;
+}
+
+.api-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 2px dashed var(--ink);
+  background: #f7f7f7;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 .field-error,

@@ -93,7 +93,6 @@
                 {{ postedDate(bounty.createdAt) }} by {{ bounty.buyerUsername }}
               </p>
             </button>
-            <!-- TODO: open the apply/submit-solution form (not built yet). -->
             <button
               type="button"
               class="apply-button"
@@ -110,71 +109,6 @@
     <!-- TODO: pagination when backend supports it -->
   </div>
 </section>
-
-@if (selectedBounty(); as bounty) {
-  <div class="modal-backdrop" (click)="closeOnBackdrop($event)">
-    <section
-      #dialog
-      class="detail-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-labelledby]="'bounty-detail-title'"
-    >
-      <h2 id="bounty-detail-title" class="detail-title">{{ bounty.title }}</h2>
-
-      <div class="detail-reward">
-        {{ bounty.rewardAmount | number:'1.0-0' }} USD
-        <small>reward on approval</small>
-      </div>
-
-      <div class="detail-body">
-        <h4>Requirements</h4>
-        <div class="detail-requirements">
-          @for (section of requirementSections(bounty.requirements); track $index) {
-            <p [class.requirement-input-output]="section.title">
-              @if (section.title) {
-                <strong>{{ section.title }}:</strong>
-              }
-              {{ section.text }}
-            </p>
-          }
-        </div>
-      </div>
-
-      <div class="detail-meta">
-        <span
-          class="status-badge"
-          [class.open]="bounty.status === 'OPEN'"
-          [class.in-review]="bounty.status === 'IN_REVIEW'"
-          [class.fulfilled]="bounty.status === 'FULFILLED'"
-          [class.closed]="bounty.status === 'CLOSED'"
-        >
-          {{ statusLabels[bounty.status] }}
-        </span>
-        <span>
-          {{ bounty.submissionsCount }}
-          {{ bounty.submissionsCount === 1 ? 'submission' : 'submissions' }}
-        </span>
-      </div>
-      <p class="detail-posted">
-        Posted {{ fullPostedDate(bounty.createdAt) }} by {{ bounty.buyerUsername }}
-      </p>
-
-      <div class="detail-actions">
-        <!-- TODO: open the apply/submit-solution form (not built yet). -->
-        <button
-          type="button"
-          class="apply-button detail-apply-button"
-          [disabled]="bounty.status === 'FULFILLED' || bounty.status === 'CLOSED'"
-          (click)="openApplyForm(bounty, $event)"
-        >
-          Apply
-        </button>
-        <button #closeButton type="button" class="close-button" (click)="closeDetails()">Close</button>
-      </div>
-    </section>
-  </div>
-}
 
 @if (buyerModal() === 'form') {
   <app-modal-shell
@@ -199,21 +133,7 @@
       (closed)="closeBuyerModal()"
       (edit)="openEditForm($event)"
       (post)="openCreateForm()"
+      (changed)="reload()"
     />
   </app-modal-shell>
-}
-
-@if (buyerModal() === 'apply') {
-  @if (applyingBounty(); as bounty) {
-    <app-modal-shell
-      [title]="'Submit solution for ' + bounty.title"
-      [showCloseButton]="false"
-      (closed)="closeBuyerModal()"
-    >
-      <app-apply-bounty
-        [bounty]="bounty"
-        (closed)="closeBuyerModal()"
-      />
-    </app-modal-shell>
-  }
 }

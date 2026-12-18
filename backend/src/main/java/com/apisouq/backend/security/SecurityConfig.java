@@ -53,7 +53,8 @@ public class SecurityConfig {
                                         HttpMethod.GET,
                                         "/api/v1/projects",
                                         "/api/v1/projects/filters",
-                                        "/api/bounties"
+                                        "/api/bounties",
+                                        "/api/bounties/{id:[0-9]+}"
                                 )
                                 .permitAll()
                                 // Stripe calls this without a JWT (verified via Stripe-Signature header) must stay before anyRequest()
