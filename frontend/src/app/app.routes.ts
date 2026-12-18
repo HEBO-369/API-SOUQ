@@ -19,27 +19,29 @@ export const routes: Routes = [
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: 'Requests' },
       },
-   {
-  path: 'hub-listing',
-  loadComponent: () =>
-    import('./features/create_project/hub.listing/hub.listing')
-      .then(m => m.HubListing),
-},
-{
-  path: 'endpoints',
-  loadComponent: () =>
-    import('./features/create_project/endpoints.list/endpoints.list').then(m => m.EndpointsList),
-},
-{
-  path: 'endpoints/:endpointId',
-  loadComponent: () =>
-    import('./features/create_project/endpoint.detail/endpoint.detail').then(m => m.EndpointDetail),
-},
+      {
+        path: 'hub-listing',
+        loadComponent: () =>
+          import('./features/create_project/hub.listing/hub.listing')
+            .then(m => m.HubListing),
+      },
+      {
+        path: 'endpoints',
+        loadComponent: () =>
+          import('./features/create_project/endpoints.list/endpoints.list')
+            .then(m => m.EndpointsList),
+      },
+      {
+        path: 'endpoints/:endpointId',
+        loadComponent: () =>
+          import('./features/create_project/endpoint.detail/endpoint.detail')
+            .then(m => m.EndpointDetail),
+      },
       {
         path: 'analytics',
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'Analytics' },
+          import('./features/analytics/pages/analytics-dashboard/analytics-dashboard')
+            .then(m => m.AnalyticsDashboardComponent),
       },
       {
         path: 'settings',
@@ -105,35 +107,32 @@ export const routes: Routes = [
           import('./features/create_project/my.projects/my.projects')
             .then(m => m.MyProjects),
       },
-{
-  path: 'checkout',
-  pathMatch: 'full',
-  redirectTo: 'marketplace',
-},
-{
-  path: 'checkout/success',
-  canActivate: [roleGuard(['buyer'])],
-  loadComponent: () =>
-    import('./features/checkout/pages/checkout-success/checkout-success').then(
-      m => m.CheckoutSuccessPage,
-    ),
-},
-{
-  path: 'checkout/cancel',
-  canActivate: [roleGuard(['buyer'])],
-  loadComponent: () =>
-    import('./features/checkout/pages/checkout-cancel/checkout-cancel').then(
-      m => m.CheckoutCancelPage,
-    ),
-},
-{
-  path: 'checkout/:planId',
-  canActivate: [roleGuard(['buyer'])],
-  loadComponent: () =>
-    import('./features/checkout/pages/checkout-page/checkout-page').then(
-      m => m.CheckoutPage,
-    ),
-},
+      {
+        path: 'checkout',
+        pathMatch: 'full',
+        redirectTo: 'marketplace',
+      },
+      {
+        path: 'checkout/success',
+        canActivate: [roleGuard(['buyer'])],
+        loadComponent: () =>
+          import('./features/checkout/pages/checkout-success/checkout-success')
+            .then(m => m.CheckoutSuccessPage),
+      },
+      {
+        path: 'checkout/cancel',
+        canActivate: [roleGuard(['buyer'])],
+        loadComponent: () =>
+          import('./features/checkout/pages/checkout-cancel/checkout-cancel')
+            .then(m => m.CheckoutCancelPage),
+      },
+      {
+        path: 'checkout/:planId',
+        canActivate: [roleGuard(['buyer'])],
+        loadComponent: () =>
+          import('./features/checkout/pages/checkout-page/checkout-page')
+            .then(m => m.CheckoutPage),
+      },
       {
         path: 'consumer/dashboard',
         canActivate: [roleGuard(['buyer'])],
@@ -218,6 +217,7 @@ export const routes: Routes = [
           import('./shared/placeholder/placeholder').then(m => m.Placeholder),
         data: { title: '404 - Page Not Found' },
       },
+
       {
         path: 'seller/dashboard',
         canActivate: [roleGuard(['seller'])],
@@ -265,7 +265,6 @@ export const routes: Routes = [
           ),
       },
       { path: '**', redirectTo: '404' },
-
     ],
   },
 ];

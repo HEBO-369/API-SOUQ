@@ -4,7 +4,7 @@
     <div class="header-left">
       <div class="title-row">
         <h1>
-          <span class="amber">Vendor</span>
+          <span class="amber">Project</span>
           <span class="white">Analytics.</span>
         </h1>
         <span class="live-badge">
@@ -12,21 +12,8 @@
         </span>
       </div>
       <p class="subtitle">
-        Inspect gateway traffic, consumer quotas, and net payouts across your published APIs.
+        Inspect gateway traffic, consumer quotas, and net payouts for this API project.
       </p>
-    </div>
-
-    <div class="header-right">
-      <label class="selector-label" for="api-select">ACTIVE API</label>
-      <select
-        id="api-select"
-        class="souq-select api-picker"
-        [ngModel]="selectedApiId()"
-        (ngModelChange)="onApiChange($event)">
-        @for (api of vendorApis(); track api.id) {
-          <option [value]="api.id">{{ api.title }} ({{ api.version }})</option>
-        }
-      </select>
     </div>
   </header>
 
@@ -56,17 +43,19 @@
   </nav>
 
   <!-- Active Tab Content -->
-  <main class="tab-content">
-    @switch (activeTab()) {
-      @case ('traffic') {
-        <app-traffic-analytics-tab [apiId]="selectedApiId()" />
+  @if (selectedApiId() > 0) {
+    <main class="tab-content">
+      @switch (activeTab()) {
+        @case ('traffic') {
+          <app-traffic-analytics-tab [apiId]="selectedApiId()" />
+        }
+        @case ('users') {
+          <app-user-analytics-tab [apiId]="selectedApiId()" />
+        }
+        @case ('revenue') {
+          <app-revenue-analytics-tab [apiId]="selectedApiId()" />
+        }
       }
-      @case ('users') {
-        <app-user-analytics-tab [apiId]="selectedApiId()" />
-      }
-      @case ('revenue') {
-        <app-revenue-analytics-tab [apiId]="selectedApiId()" />
-      }
-    }
-  </main>
+    </main>
+  }
 </div>

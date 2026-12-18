@@ -45,7 +45,6 @@ export class Sidebar {
     if (user.hasSellerProfile) {
       items.push(
         { label: 'Developer Dashboard', route: '/seller/dashboard' },
-        { label: 'Analytics', route: '/seller/analytics' },
         { label: 'Upload/Publish API', route: '/publish' },
         { label: 'Bounty Board', route: '/bounties' },
       );
