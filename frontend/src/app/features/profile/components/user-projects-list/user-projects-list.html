@@ -1,0 +1,84 @@
+<div class="space-y-6">
+  <!-- Top Bar: Result Count + Search Input -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <p class="text-sm text-gray-500">
+      @if (pageData(); as data) {
+        Showing {{ data.content.length }} of {{ data.totalElements }} APIs
+      }
+    </p>
+
+    <input
+      type="text"
+      placeholder="Search for an API..."
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      class="w-full sm:w-72 rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+    />
+  </div>
+
+  <!-- States: Loading / Error / Empty / Grid -->
+  @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="h-48 rounded-xl border border-gray-200 bg-gray-100 animate-pulse"></div>
+      }
+    </div>
+  } @else if (error(); as errorMessage) {
+    <div class="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+      <p class="text-sm text-red-700 mb-3">{{ errorMessage }}</p>
+      <button
+        type="button"
+        (click)="retry()"
+        class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (apis().length === 0) {
+    <div class="rounded-xl border border-dashed border-gray-300 p-12 text-center">
+      @if (searchQuery().trim()) {
+        <p class="text-gray-600 font-medium">No APIs match "{{ searchQuery() }}"</p>
+        <p class="text-sm text-gray-400 mt-1">Try a different keyword.</p>
+      } @else if (mode() === 'published') {
+        <p class="text-gray-600 font-medium">You haven't published any APIs yet.</p>
+      } @else {
+        <p class="text-gray-600 font-medium">You haven't subscribed to any APIs yet.</p>
+      }
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (api of apis(); track api.id) {
+        <app-api-card [api]="api" (viewDetails)="onViewDetails($event)" />
+      }
+    </div>
+  }
+
+  <!-- Pagination -->
+  @if (pageData(); as data) {
+    @if (data.totalPages > 1) {
+      <div class="flex items-center justify-center gap-4 pt-4">
+        <button
+          type="button"
+          [disabled]="currentPage() === 0 || loading()"
+          (click)="goToPage(currentPage() - 1)"
+          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium disabled:opacity-50"
+        >
+          Previous
+        </button>
+
+        <span class="text-sm text-gray-600">
+          Page {{ currentPage() + 1 }} of {{ data.totalPages }}
+        </span>
+
+        <button
+          type="button"
+          [disabled]="currentPage() + 1 >= data.totalPages || loading()"
+          (click)="goToPage(currentPage() + 1)"
+          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
+    }
+  }
+</div>

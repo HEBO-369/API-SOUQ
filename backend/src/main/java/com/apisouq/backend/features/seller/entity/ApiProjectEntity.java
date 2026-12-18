@@ -75,6 +75,16 @@ public class ApiProjectEntity {
 
     @Column(name="published_at")
     private LocalDateTime publishedAT;
+
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @Column(name = "reviewed_by")
+    private Integer reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
     @OneToOne(mappedBy = "apiProject", fetch = FetchType.LAZY)
     private ApiAnalyticsEntity analytics;
 

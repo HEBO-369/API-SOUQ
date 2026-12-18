@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UserAnalyticsTab } from './user-analytics-tab';
+import { UserAnalyticsTabComponent as UserAnalyticsTab } from './user-analytics-tab';
 
 describe('UserAnalyticsTab', () => {
   let component: UserAnalyticsTab;

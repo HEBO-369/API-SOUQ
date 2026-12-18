@@ -3,6 +3,7 @@ import { Shell } from './layout/shell/shell';
 import { loggedInGuard, roleGuard } from './core/guards/role.guard';
 import { AppComponent } from './layout/landing-page/app';
 import { ProjectLayout } from './layout/new_layout/project.layout/project.layout';
+import {Placeholder} from './shared/placeholder/placeholder';
 
 export const routes: Routes = [
   // Project Layout (separate from Shell)
@@ -72,14 +73,16 @@ export const routes: Routes = [
       {
         path: 'marketplace/:apiId',
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'API Details & Sandbox' },
+          import('./features/marketplace/pages/api-details/api-details-page').then(
+            m => m.ApiDetailsPage,
+          ),
       },
       {
         path: 'bounties',
         loadComponent: () =>
           import('./features/bounty/pages/bounty/bounty').then(m => m.Bounty),
       },
+      // TODO(other-task): add the bounty details route for /bounties/:id
       {
         path: 'bounties/submit',
         canActivate: [roleGuard(['buyer'])],
@@ -88,6 +91,7 @@ export const routes: Routes = [
         data: { title: 'Submit Bounty' },
       },
       {
+
         path: 'bounties/:id',
         loadComponent: () =>
           import('./features/bounty/pages/bounty-details/bounty-details').then(
@@ -155,6 +159,19 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/pages/admin-management-component/admin-management-component')
             .then(m => m.AdminManagementComponent),
+      },
+      {
+        path: 'admin/reviews',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-review-list/admin-review-list').then(m => m.AdminReviewList),
+      },
+      {
+        path: 'admin/reviews/:id',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-review-details/admin-review-details')
+            .then(m => m.AdminReviewDetails),
       },
       {
         path: 'profile',
