@@ -1,1 +1,122 @@
-<p>support works!</p>
+<section class="support-page">
+  <h1>Support</h1>
+
+  <div class="support-layout">
+    <section class="panel">
+      <h2>Create a ticket</h2>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (successMessage()) {
+          <p class="success-message" role="status">{{ successMessage() }}</p>
+        }
+        @if (formError()) {
+          <p class="form-error" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="field">
+          <label for="ticket-api">API</label>
+          <select id="ticket-api" formControlName="apiId">
+            <option value="" disabled>Select an API</option>
+            @for (api of apis(); track api.id) {
+              <option [value]="api.id">{{ api.title }}</option>
+            }
+          </select>
+          @if (apisLoading()) {
+            <small class="api-state">Loading APIs…</small>
+          } @else if (apisError()) {
+            <small class="api-state api-state-error">Could not load APIs. Please refresh the page.</small>
+          }
+          @if (errorFor('apiId'); as error) {
+            <small class="field-error" data-field="apiId">{{ error }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="ticket-category">Category</label>
+          <select id="ticket-category" formControlName="category">
+            <option value="" disabled>Select a category</option>
+            @for (category of categories; track category) {
+              <option [value]="category">{{ categoryLabels[category] }}</option>
+            }
+          </select>
+          @if (errorFor('category'); as error) {
+            <small class="field-error" data-field="category">{{ error }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <div class="field-heading">
+            <label for="ticket-subject">Subject</label>
+            <span class="char-counter">{{ form.controls.subject.value.length }} / {{ subjectMax }}</span>
+          </div>
+          <input id="ticket-subject" type="text" formControlName="subject" [attr.maxlength]="subjectMax" />
+          @if (errorFor('subject'); as error) {
+            <small class="field-error" data-field="subject">{{ error }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="ticket-message">Message</label>
+          <textarea id="ticket-message" rows="6" formControlName="message"></textarea>
+          @if (errorFor('message'); as error) {
+            <small class="field-error" data-field="message">{{ error }}</small>
+          }
+        </div>
+
+        <button type="submit" class="submit-button" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Submitting…' : 'Submit ticket' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>My tickets</h2>
+
+      @if (isLoading()) {
+        <p class="loading-state" aria-live="polite">Loading your tickets…</p>
+      } @else if (loadError()) {
+        <div class="error-state" role="alert">
+          <p>{{ loadError() }}</p>
+          <button type="button" class="retry-button" (click)="loadTickets()">Try again</button>
+        </div>
+      } @else if (tickets().length === 0) {
+        <p class="empty-state">You haven’t submitted any tickets yet</p>
+      } @else {
+        <div class="ticket-list">
+          @for (ticket of tickets(); track ticket.id) {
+            <article class="ticket-card">
+              <div class="ticket-heading">
+                <h3 class="ticket-subject">{{ ticket.subject }}</h3>
+                <span
+                  class="status-badge"
+                  [class.open]="ticket.status === 'OPEN'"
+                  [class.in-progress]="ticket.status === 'IN_PROGRESS'"
+                  [class.resolved]="ticket.status === 'RESOLVED'"
+                >
+                  {{ statusLabels[ticket.status] }}
+                </span>
+              </div>
+
+              <p class="ticket-meta">{{ ticket.apiTitle }} · {{ categoryLabels[ticket.category] }}</p>
+              <p class="ticket-message">{{ ticket.message }}</p>
+
+              <p class="ticket-dates">
+                <span class="ticket-created">Created {{ ticket.createdAt | date: 'mediumDate' }}</span>
+                @if (ticket.resolvedAt) {
+                  <span class="ticket-resolved">Resolved {{ ticket.resolvedAt | date: 'mediumDate' }}</span>
+                }
+              </p>
+
+              @if (ticket.adminResponse) {
+                <div class="admin-response">
+                  <strong>Admin response</strong>
+                  <p>{{ ticket.adminResponse }}</p>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</section>
