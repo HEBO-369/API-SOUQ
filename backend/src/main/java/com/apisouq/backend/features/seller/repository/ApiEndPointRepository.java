@@ -21,4 +21,5 @@ public interface ApiEndPointRepository extends JpaRepository<ApiEndpointEntity,I
             Integer projectId,
             HttpMethod httpMethod
     );
+    List<ApiEndpointEntity> findAllByApiProject_IdAndIsActiveTrue(Integer projectId);
 }

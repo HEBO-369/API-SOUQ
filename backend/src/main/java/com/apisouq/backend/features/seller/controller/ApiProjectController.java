@@ -154,4 +154,10 @@ public class ApiProjectController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{projectId}/publish")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<ApiProjectDTO> publishProject(@PathVariable Integer projectId) {
+        return ResponseEntity.ok(apiProjectService.publish(projectId));
+    }
 }

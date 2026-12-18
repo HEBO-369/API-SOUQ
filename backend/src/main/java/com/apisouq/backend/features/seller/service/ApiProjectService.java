@@ -15,8 +15,10 @@ in intilize you not validate baseurl but this better in devolpment to not requir
 package com.apisouq.backend.features.seller.service;
 import com.apisouq.backend.features.gateway.security.secret.GatewaySecretEncryptionService;
 import com.apisouq.backend.features.gateway.security.secret.GatewaySecretGenerator;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 import com.apisouq.backend.common.exception.NotPlansPublishProject;
+import com.apisouq.backend.common.exception.ResourceNotFoundException;
 import com.apisouq.backend.common.exception.ValidationExceptionOfProjectOrEndPoint;
 import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.auth.entity.UserEntity;
@@ -36,16 +38,20 @@ import com.apisouq.backend.features.seller.mapper.SellerMapper;
 import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
+import com.apisouq.backend.features.seller.repository.SubscriptionPlanRepository;
 import com.apisouq.backend.features.seller.validation.BaseUrlValidator;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
 import com.apisouq.backend.features.seller.validation.SlugPolicy;
 import com.apisouq.backend.features.seller.validation.SystemDnsResolver;
+import tools.jackson.databind.JsonNode;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 //@RequiredArgsConstructor
@@ -70,8 +76,9 @@ public class ApiProjectService {
 
     @Autowired
     ApiEndPointRepository apiEndPointRepository;
-private  final GatewaySecretGenerator gatewaySecretGenerator;
-private  final GatewaySecretEncryptionService gatewaySecretEncryptionService;
+    private final SubscriptionPlanRepository subscriptionPlanRepository;
+    private final GatewaySecretGenerator gatewaySecretGenerator;
+    private final GatewaySecretEncryptionService gatewaySecretEncryptionService;
     ErrorCollector errorCollector=new ErrorCollector();
     BaseUrlValidator baseUrlValidator=new BaseUrlValidator( new  SystemDnsResolver(),errorCollector);
     SlugPolicy slugPolicy=new SlugPolicy(errorCollector);
@@ -202,18 +209,102 @@ public ProgrammingLanguageDTO addProgrammingLanguage(ProgrammingLanguageDTO pdto
 
 
 
-public void publish(Integer projectId){
-    ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(projectId).orElseThrow();
-//    check first have active plans at least one
-//    if(apiEndPointRepository.findByApiProjectEntityId(apiProjectEntity.getId()).isEmpty()){
-//        throw new NotPlansPublishProject("no plans");
-////        return;
-//    }
-    apiProjectEntity.setState(ApiProjectStatus.PENDING_REVIEW);
-    apiProjectRepository.save(apiProjectEntity);
+    @Transactional
+    public ApiProjectDTO publish(Integer projectId) {
+        Integer currentSellerId = currentUserService.getCurrentSellerId();
 
+        ApiProjectEntity project = apiProjectRepository.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("API project not found"));
 
-}
+        // 1. Authenticated seller owns the API project
+        if (!Objects.equals(project.getSeller().getUserId(), currentSellerId)) {
+            throw new AccessDeniedException("You do not have permission to publish this API project");
+        }
+
+        // Only DRAFT projects can be submitted for review
+        if (project.getState() != ApiProjectStatus.DRAFT) {
+            throw new IllegalStateException(
+                    "Only DRAFT projects can be submitted for review. Current state: " + project.getState()
+            );
+        }
+
+        // Use a request-local ErrorCollector so errors never leak across requests
+        ErrorCollector publishErrors = new ErrorCollector();
+
+        // 2. Valid external base URL
+        BaseUrlValidator urlValidator = new BaseUrlValidator(new SystemDnsResolver(), publishErrors);
+        String baseUrl = project.getExternalBaseUrl();
+        if (baseUrl == null || baseUrl.isBlank()) {
+            publishErrors.add(
+                    "externalBaseUrl",
+                    "MISSING_BASE_URL",
+                    "A valid HTTPS external base URL is required before publishing."
+            );
+        } else {
+            urlValidator.isValid(baseUrl);
+        }
+
+        // 3. At least one active endpoint
+        List<ApiEndpointEntity> activeEndpoints =
+        apiEndPointRepository.findAllByApiProject_IdAndIsActiveTrue(projectId);
+
+        if (activeEndpoints.isEmpty()) {
+            publishErrors.add(
+                    "endpoints",
+                    "NO_ACTIVE_ENDPOINTS",
+                    "At least one active endpoint is required before publishing."
+            );
+        } else {
+            // 4. Every active endpoint has at least one defined response with HTTP 200 OK
+            for (ApiEndpointEntity endpoint : activeEndpoints) {
+                if (!has200OkResponse(endpoint)) {
+                    publishErrors.add(
+                            "endpoints[" + endpoint.getId() + "]",
+                            "MISSING_200_RESPONSE",
+                            "Endpoint '" + endpoint.getHttpMethod() + " " + endpoint.getPath()
+                                    + "' must define at least one 200 OK response in its schema."
+                    );
+                }
+            }
+        }
+
+        // 5. At least one active subscription plan
+        if (!subscriptionPlanRepository.existsByApiProject_IdAndIsActiveTrue(projectId)) {
+            publishErrors.add(
+                    "subscriptionPlans",
+                    "NO_ACTIVE_PLANS",
+                    "At least one active subscription plan is required before publishing."
+            );
+        }
+
+        if (publishErrors.hasErrors()) {
+            throw new ValidationExceptionOfProjectOrEndPoint(publishErrors.getErrors());
+        }
+
+        // Never transition directly to PUBLISHED — always PENDING_REVIEW
+        project.setState(ApiProjectStatus.PENDING_REVIEW);
+        ApiProjectEntity saved = apiProjectRepository.save(project);
+        return ApiProjectEntityMapper.fromEntityToProjectDTO(saved);
+    }
+
+    private boolean has200OkResponse(ApiEndpointEntity endpoint) {
+        JsonNode ioSchema = endpoint.getIoSchema();
+        if (ioSchema == null || !ioSchema.isObject()) {
+            return false;
+        }
+        JsonNode responses = ioSchema.get("responses");
+        if (responses == null || !responses.isArray()) {
+            return false;
+        }
+        for (JsonNode response : responses) {
+            JsonNode status = response.get("status");
+            if (status != null && status.isIntegralNumber() && status.asInt() == 200) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Transactional
     public void deleteFrameWork(FrameWorkDTO frameWorkDTO) {
 
