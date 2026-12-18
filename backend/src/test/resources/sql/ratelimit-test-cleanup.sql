@@ -1,0 +1,10 @@
+DELETE FROM api_request_logs WHERE subscription_id BETWEEN 9301 AND 9306;
+DELETE FROM api_analytics WHERE api_id = 9301;
+DELETE FROM api_keys WHERE id BETWEEN 9301 AND 9305;
+DELETE FROM subscriptions WHERE id BETWEEN 9301 AND 9306;
+DELETE FROM subscription_plans WHERE id = 9301;
+DELETE FROM api_endpoints WHERE id = 9301;
+DELETE FROM api_projects WHERE id = 9301;
+DELETE FROM buyers WHERE user_id BETWEEN 9302 AND 9306;
+DELETE FROM sellers WHERE user_id = 9301;
+DELETE FROM users WHERE id BETWEEN 9301 AND 9306;
