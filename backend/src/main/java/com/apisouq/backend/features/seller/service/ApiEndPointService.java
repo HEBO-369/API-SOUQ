@@ -1,12 +1,5 @@
 /*
-all of those must check before make update check this project belong to the current user and this endpoint belong to
-his project
-also can make it by override autherization at controller
-
-there is check also normalize path must be unique this constrain in DB it self put it in code
-
- error controller must update as this design mean every requests use the same object so it collect errors
- from different requests we need change design to make for every request one controller
+check the endpoint in the project user send its id
  */
 
 package com.apisouq.backend.features.seller.service;
@@ -32,68 +25,48 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ApiEndPointService {
+    private  final  ProjectOwnershipService projectOwnershipService;
     @Autowired
     ApiEndPointRepository apiEndPointRepository;
     @Autowired
 ApiProjectRepository apiProjectRepository;
 
-    ErrorCollector errorCollector=new ErrorCollector();
-//    public ApiEndPointService(ErrorCollector errorCollector){
-//        this.errorCollector=errorCollector;
-//    }
-    public ApiEndPointDTO createEndPoint(ApiEndPointDTO dto) {
-
-        ApiProjectEntity project = apiProjectRepository
-                .findById(dto.getApiProjectID())
-                .orElseThrow(() -> new RuntimeException("Project not found"));
-      if(!  ValidateEndPoint.validateEndPoint(dto,errorCollector)){
-          throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-      }
-        ApiEndpointEntity entity=new ApiEndpointEntity();
-         entity = EndPointMapp.toEntity(dto, project,entity);
-
-        ApiEndpointEntity savedEntity = apiEndPointRepository.save(entity);
-
-        return EndPointMapp.toDTO(savedEntity);
-    }
 
 
     public ApiEndPointDTO updateEndPoint(ApiEndPointDTO dto) {
 
-        ApiProjectEntity project = apiProjectRepository
-                .findById(dto.getApiProjectID())
-                .orElseThrow(() -> new RuntimeException("Project not found"));
-        if(!  ValidateEndPoint.validateEndPoint(dto,errorCollector)){
-            System.out.println("this error here");
-            for(ValidationError e:errorCollector.getErrors()){
-                System.out.println(e.toString());
-            }
-            throw  new ValidationExceptionOfProjectOrEndPoint(errorCollector.getErrors());
-        }
-   String normalizedPath=     PathNormalizer.normalize(dto.getPath());
-       if( apiEndPointRepository.findByNormalizedPathAndApiProject_Id(normalizedPath,dto.getApiProjectID()).isPresent()){
+        ApiProjectEntity project =projectOwnershipService.requireOwnedProject(dto.getApiProjectID());
+
+        validateEndpoint(dto);
+
+        String normalizedPath=     PathNormalizer.normalize(dto.getPath());
+
+       for( ApiEndpointEntity e: apiEndPointRepository.findAllByNormalizedPathAndHttpMethodAndApiProject_Id(normalizedPath,dto.getHttpMethod(),dto.getApiProjectID())){
+           if(e.getId().equals(dto.getId()))continue;
            throw new RuntimeException("two normalized path in same project ");
        }
 
-        ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId()).orElseThrow();
+
+        ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId())
+                .orElseThrow(()->new RuntimeException("not found this endpoint to update it "));
 
         ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project,apiEndpointEntity);
-
+entity.setNormalizedPath(normalizedPath);
         ApiEndpointEntity savedEntity = apiEndPointRepository.save(entity);
 
         return EndPointMapp.toDTO(savedEntity);
     }
 
-
+//we just need to add check here this user have this endpoint but we need to delete user have it
     public void deleteEndPoint(Integer endPointID){
         apiEndPointRepository.deleteById(endPointID);
     }
 
     public List<EndPointCard> getAllEndpointsOfProject(Integer projectId){
 
-     ApiProjectEntity project=   apiProjectRepository.findById(projectId).orElseThrow(
-             ()->new RuntimeException("no project for this id "));
-     List<EndPointCard>dtos=new ArrayList<>();
+        ApiProjectEntity project =projectOwnershipService.requireOwnedProject(projectId);
+
+        List<EndPointCard>dtos=new ArrayList<>();
            for(ApiEndpointEntity endPoint:   apiEndPointRepository.findAllByApiProject_Id(projectId)){
           dtos.add(EndPointMapp.toCardDTO(endPoint));
       }
@@ -102,30 +75,36 @@ ApiProjectRepository apiProjectRepository;
 
     public ApiEndPointDTO getCertainEndPoint(Integer projectId,Integer endPointId){
 
-        ApiProjectEntity project=   apiProjectRepository.findById(projectId).orElseThrow(
-                ()->new RuntimeException("no project for this id "));
-      ApiEndpointEntity apiEndpointEntity=  apiEndPointRepository.
+        ApiProjectEntity project =projectOwnershipService.requireOwnedProject(projectId);
+
+        ApiEndpointEntity apiEndpointEntity=  apiEndPointRepository.
               findById(endPointId).orElseThrow(()->new RuntimeException("not endpoint with this id"));
     return EndPointMapp.toDTO(apiEndpointEntity);
     }
 
 public EndPointCard initializeEndPoint(EndPointCard endPointCard){
 
-        //use this if still put path in initialize endpoint
-    String normalizedPath=     PathNormalizer.normalize(endPointCard.getPath());
-    if( apiEndPointRepository.findByNormalizedPathAndApiProject_Id(normalizedPath,endPointCard.getProjectId()).isPresent()){
-        throw new RuntimeException("two normalized path in same project ");
-    }
+
+    ApiProjectEntity apiProjectEntity =projectOwnershipService.requireOwnedProject(endPointCard.getProjectId());
 
 
-        ApiProjectEntity apiProjectEntity=apiProjectRepository.findById(endPointCard.getProjectId())
-                .orElseThrow(()->new RuntimeException("now project with this id"));
         ApiEndpointEntity apiEndpointEntity=new ApiEndpointEntity();
          apiEndpointEntity=EndPointMapp.toEntityFromCard(endPointCard,apiProjectEntity,apiEndpointEntity);
             apiEndpointEntity=apiEndPointRepository.save(apiEndpointEntity);
          endPointCard.setId(apiEndpointEntity.getId());
 return endPointCard;
 
+    }
+
+    private void validateEndpoint(ApiEndPointDTO dto) {
+
+        ErrorCollector errorCollector = new ErrorCollector();
+
+        if (!ValidateEndPoint.validateEndPoint(dto, errorCollector)) {
+            throw new ValidationExceptionOfProjectOrEndPoint(
+                    errorCollector.getErrors()
+            );
+        }
     }
 
 }

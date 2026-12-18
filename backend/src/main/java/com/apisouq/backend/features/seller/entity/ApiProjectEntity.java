@@ -50,7 +50,7 @@ public class ApiProjectEntity {
     @Column(name = "slug", unique = true, length = 255)
     private String slug;               //SLUG AND BASEURL // can updated
 
-    @Column(name = "gateway_secret", length = 255)
+    @Column(name = "gateway_secret", length = 255,nullable = false)
     private String gatewaySecret;
 
     @Builder.Default
