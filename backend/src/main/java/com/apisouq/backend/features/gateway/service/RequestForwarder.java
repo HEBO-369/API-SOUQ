@@ -2,6 +2,7 @@ package com.apisouq.backend.features.gateway.service;
 
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
 import com.apisouq.backend.features.gateway.error.GatewayException;
+import com.apisouq.backend.features.gateway.security.secret.GatewaySecretEncryptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -24,10 +25,14 @@ public class RequestForwarder {
     private final RestClient gatewayRestClient;
     private final HeaderPolicy headerPolicy;
 
+    private final GatewaySecretEncryptionService gatewaySecretEncryptionService;
+
+    private static final String GATEWAY_SECRET_HEADER = "X-Gateway-Secret";
 
     public ResponseEntity<byte[]> forward(
             URI providerUri,
-            GatewayRequest request
+            GatewayRequest request,
+            String encryptedGatewaySecret
     ) {
         try {
             HttpHeaders requestHeaders =
@@ -35,6 +40,10 @@ public class RequestForwarder {
                             request.getHttpHeaders()
                     );
 
+
+    String gatewaySecret = decryptGatewaySecret(encryptedGatewaySecret);
+
+            requestHeaders.set(GATEWAY_SECRET_HEADER, gatewaySecret);
             RestClient.RequestBodySpec outgoingRequest =
                     gatewayRestClient
                             .method(HttpMethod.valueOf(request.getHttpMethod()))
@@ -105,5 +114,28 @@ public class RequestForwarder {
         }
 
         return false;
+    }
+
+    private String decryptGatewaySecret(String encryptedGatewaySecret) {
+        try {
+            if (encryptedGatewaySecret == null ||
+                    encryptedGatewaySecret.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "Gateway secret is missing"
+                );
+            }
+
+            return gatewaySecretEncryptionService.decrypt(
+                    encryptedGatewaySecret
+            );
+
+        } catch (RuntimeException ex) {
+            throw new GatewayException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Gateway configuration error",
+                    ex
+            );
+        }
     }
 }

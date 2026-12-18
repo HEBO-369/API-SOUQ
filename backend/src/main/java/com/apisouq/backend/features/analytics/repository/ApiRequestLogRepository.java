@@ -4,7 +4,6 @@ import com.apisouq.backend.features.analytics.entity.ApiRequestLog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -250,9 +249,4 @@ public interface ApiRequestLogRepository extends JpaRepository<ApiRequestLog, Lo
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime
     );
-
-    // 7. Increment subscription quota counter on gateway call
-    @Modifying
-    @Query(value = "UPDATE subscriptions SET requests_used = requests_used + 1, updated_at = CURRENT_TIMESTAMP WHERE id = :subscriptionId", nativeQuery = true)
-    void incrementSubscriptionUsage(@Param("subscriptionId") Integer subscriptionId);
 }
