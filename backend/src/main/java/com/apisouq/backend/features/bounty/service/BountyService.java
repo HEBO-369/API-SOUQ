@@ -1,26 +1,35 @@
 package com.apisouq.backend.features.bounty.service;
 
-import com.apisouq.backend.features.bounty.dto.BountyResponse;
 import com.apisouq.backend.features.bounty.dto.BountyRequest;
+import com.apisouq.backend.features.bounty.dto.BountyResponse;
+import com.apisouq.backend.features.bounty.dto.BountySubmissionRequest;
+import com.apisouq.backend.features.bounty.dto.BountySubmissionResponse;
 import com.apisouq.backend.features.bounty.dto.MyBountyResponse;
 import com.apisouq.backend.common.exception.BountyConflictException;
 import com.apisouq.backend.common.exception.BountyNotFoundException;
 import com.apisouq.backend.common.exception.InvalidFilterException;
 import com.apisouq.backend.features.bounty.entity.BountyEntity;
+import com.apisouq.backend.features.bounty.entity.BountySubmissionEntity;
 import com.apisouq.backend.features.bounty.enums.BountyStatus;
+import com.apisouq.backend.features.bounty.enums.BountySubmissionStatus;
 import com.apisouq.backend.features.bounty.mapper.BountyMapper;
 import com.apisouq.backend.features.bounty.repository.BountyRepository;
 import com.apisouq.backend.features.bounty.repository.BountySubmissionCount;
 import com.apisouq.backend.features.bounty.repository.BountySubmissionRepository;
+import com.apisouq.backend.features.buyer.entity.BuyerEntity;
+import com.apisouq.backend.features.buyer.repository.BuyerRepository;
+import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
+import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import com.apisouq.backend.features.buyer.entity.BuyerEntity;
-import com.apisouq.backend.features.buyer.repository.BuyerRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +39,7 @@ public class BountyService {
     private final BountySubmissionRepository bountySubmissionRepository;
     private final BountyMapper bountyMapper;
     private final BuyerRepository buyerRepository;
+    private final ApiProjectRepository apiProjectRepository;
 
     @Transactional(readOnly = true)
     public List<BountyResponse> listBounties(BountyStatus status) {
@@ -114,5 +124,94 @@ public class BountyService {
         bounty.setRewardAmount(request.rewardAmount());
         bountyRepository.save(bounty);
         return bountyMapper.toMyBountyResponse(bounty, 0);
+    }
+
+    @Transactional(readOnly = true)
+    public BountyResponse getBountyById(Integer id, Integer currentUserId) {
+        BountyEntity bounty = bountyRepository.findByIdWithBuyer(id)
+                .orElseThrow(BountyNotFoundException::new);
+
+        if (!BountyStatus.isPublicStatus(bounty.getStatus())
+                && (currentUserId == null || !bounty.getBuyer().getUserId().equals(currentUserId))) {
+            throw new BountyNotFoundException();
+        }
+
+        long submissionCount = bountySubmissionRepository.countByBounty_Id(id);
+        return bountyMapper.toResponse(bounty, submissionCount);
+    }
+
+    @Transactional
+    public BountySubmissionResponse submitSolution(
+            Integer bountyId,
+            Integer sellerId,
+            BountySubmissionRequest request
+    ) {
+        BountyEntity bounty = bountyRepository.findByIdForUpdate(bountyId)
+                .orElseThrow(BountyNotFoundException::new);
+
+        if (bounty.getStatus() != BountyStatus.OPEN && bounty.getStatus() != BountyStatus.IN_REVIEW) {
+            throw new BountyConflictException("This bounty is no longer accepting submissions");
+        }
+
+        if (bounty.getBuyer().getUserId().equals(sellerId)) {
+            throw new AccessDeniedException("You cannot submit a solution to your own bounty");
+        }
+
+        ApiProjectEntity api = apiProjectRepository.findById(request.apiId())
+                .orElseThrow(() -> new IllegalArgumentException("Selected API was not found"));
+
+        if (!api.getSeller().getUserId().equals(sellerId)) {
+            throw new AccessDeniedException("Selected API does not belong to you");
+        }
+
+        if (!isApiActive(api)) {
+            throw new IllegalArgumentException("Only active/published APIs can be submitted");
+        }
+
+        if (bountySubmissionRepository.existsByBounty_IdAndSeller_UserIdAndApiProject_IdAndStatus(
+                bountyId, sellerId, api.getId(), BountySubmissionStatus.PENDING)) {
+            throw new BountyConflictException(
+                    "You already have a pending submission with this API for this bounty"
+            );
+        }
+
+        String notes = (request.codePayload() != null && !request.codePayload().isBlank())
+                ? request.codePayload().trim()
+                : null;
+        LocalDateTime now = LocalDateTime.now();
+
+        BountySubmissionEntity submission = BountySubmissionEntity.builder()
+                .bounty(bounty)
+                .seller(api.getSeller())
+                .apiProject(api)
+                .codePayload(notes)
+                .status(BountySubmissionStatus.PENDING)
+                .submissionDate(now)
+                .updatedAt(now)
+                .build();
+
+        BountySubmissionEntity saved = bountySubmissionRepository.save(submission);
+        return bountyMapper.toSubmissionResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BountySubmissionResponse> getBountySubmissions(
+            Integer bountyId,
+            Integer currentUserId
+    ) {
+        BountyEntity bounty = bountyRepository.findByIdWithBuyer(bountyId)
+                .orElseThrow(BountyNotFoundException::new);
+
+        List<BountySubmissionEntity> submissions = bounty.getBuyer().getUserId().equals(currentUserId)
+                ? bountySubmissionRepository.findAllByBountyIdWithDetails(bountyId)
+                : bountySubmissionRepository.findByBountyIdAndSellerIdWithDetails(bountyId, currentUserId);
+
+        return bountyMapper.toSubmissionResponseList(submissions);
+    }
+
+    private boolean isApiActive(ApiProjectEntity api) {
+        return api.getState() == ApiProjectStatus.PUBLISHED
+                || "ACTIVE".equalsIgnoreCase(api.getStatus())
+                || "PUBLISHED".equalsIgnoreCase(api.getStatus());
     }
 }

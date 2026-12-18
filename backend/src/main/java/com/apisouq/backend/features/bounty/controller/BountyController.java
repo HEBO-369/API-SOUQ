@@ -1,14 +1,18 @@
 package com.apisouq.backend.features.bounty.controller;
 
-import com.apisouq.backend.features.bounty.dto.BountyResponse;
-import com.apisouq.backend.features.bounty.enums.BountyStatus;
-import com.apisouq.backend.features.bounty.service.BountyService;
+import com.apisouq.backend.common.exception.UnauthorizedException;
 import com.apisouq.backend.common.service.CurrentUserService;
 import com.apisouq.backend.features.bounty.dto.BountyRequest;
+import com.apisouq.backend.features.bounty.dto.BountyResponse;
+import com.apisouq.backend.features.bounty.dto.BountySubmissionRequest;
+import com.apisouq.backend.features.bounty.dto.BountySubmissionResponse;
 import com.apisouq.backend.features.bounty.dto.MyBountyResponse;
+import com.apisouq.backend.features.bounty.enums.BountyStatus;
+import com.apisouq.backend.features.bounty.service.BountyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -66,5 +70,37 @@ public class BountyController {
     ) {
         Integer buyerId = currentUserService.getCurrentBuyerId();
         return ResponseEntity.ok(bountyService.updateBounty(buyerId, id, request));
+    }
+
+    @GetMapping("/{id:\\d+}")
+    public ResponseEntity<BountyResponse> getBounty(@PathVariable Integer id) {
+        Integer currentUserId = resolveOptionalUserId();
+        return ResponseEntity.ok(bountyService.getBountyById(id, currentUserId));
+    }
+
+    @PostMapping("/{bountyId}/submissions")
+    public ResponseEntity<BountySubmissionResponse> submitSolution(
+            @PathVariable Integer bountyId,
+            @Valid @RequestBody BountySubmissionRequest request
+    ) {
+        Integer sellerId = currentUserService.getCurrentSellerId();
+        return ResponseEntity.status(201)
+                .body(bountyService.submitSolution(bountyId, sellerId, request));
+    }
+
+    @GetMapping("/{bountyId}/submissions")
+    public ResponseEntity<List<BountySubmissionResponse>> getSubmissions(
+            @PathVariable Integer bountyId
+    ) {
+        Integer userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(bountyService.getBountySubmissions(bountyId, userId));
+    }
+
+    private Integer resolveOptionalUserId() {
+        try {
+            return currentUserService.getCurrentUserId();
+        } catch (UnauthorizedException | AccessDeniedException ex) {
+            return null;
+        }
     }
 }

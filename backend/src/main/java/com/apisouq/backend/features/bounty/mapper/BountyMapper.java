@@ -1,8 +1,12 @@
 package com.apisouq.backend.features.bounty.mapper;
 
 import com.apisouq.backend.features.bounty.dto.BountyResponse;
+import com.apisouq.backend.features.bounty.dto.BountySubmissionResponse;
 import com.apisouq.backend.features.bounty.dto.MyBountyResponse;
+import com.apisouq.backend.features.bounty.dto.SubmittedApiSummary;
 import com.apisouq.backend.features.bounty.entity.BountyEntity;
+import com.apisouq.backend.features.bounty.entity.BountySubmissionEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -20,7 +24,8 @@ public class BountyMapper {
                 bounty.getStatus(),
                 bounty.getCreatedAt(),
                 submissionsCount,
-                bounty.getBuyer().getUser().getUsername()
+                bounty.getBuyer().getUser().getUsername(),
+                bounty.getBuyer().getUserId()
         );
     }
 
@@ -62,6 +67,38 @@ public class BountyMapper {
                         bounty,
                         submissionCounts.getOrDefault(bounty.getId(), 0L)
                 ))
+                .toList();
+    }
+
+    public BountySubmissionResponse toSubmissionResponse(BountySubmissionEntity submission) {
+        ApiProjectEntity api = submission.getApiProject();
+        SubmittedApiSummary apiSummary = api == null ? null : new SubmittedApiSummary(
+                api.getId(),
+                api.getTitle(),
+                api.getSlug(),
+                api.getShortDescription(),
+                api.getState() != null ? api.getState().name() : api.getStatus()
+        );
+
+        return new BountySubmissionResponse(
+                submission.getId(),
+                submission.getBounty().getId(),
+                submission.getSeller().getUserId(),
+                submission.getSeller().getUser().getUsername(),
+                api != null ? api.getId() : null,
+                apiSummary,
+                submission.getCodePayload(),
+                submission.getStatus(),
+                submission.getSubmissionDate(),
+                submission.getUpdatedAt()
+        );
+    }
+
+    public List<BountySubmissionResponse> toSubmissionResponseList(
+            List<BountySubmissionEntity> submissions
+    ) {
+        return submissions.stream()
+                .map(this::toSubmissionResponse)
                 .toList();
     }
 }
