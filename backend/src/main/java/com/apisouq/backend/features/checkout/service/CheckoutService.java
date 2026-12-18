@@ -97,7 +97,9 @@ public class CheckoutService {
                 .plan(plan)
                 .status(SubscriptionStatus.PENDING)
                 .requestsUsed(0)
-                // Snapshot of the plan limits: later plan edits must not change existing subscriptions.
+                // Snapshot of the purchased terms: later plan edits must not change existing subscriptions.
+                .purchasedPrice(plan.getPrice())
+                .durationDays(plan.getDurationDays())
                 .requestLimit(plan.getRequestLimit())
                 .rateLimitPerMinute(plan.getRateLimitPerMinute())
                 .build();
@@ -202,7 +204,7 @@ public class CheckoutService {
                 subscription.getStartDate(),
                 subscription.getEndDate(),
                 subscription.getRequestsUsed(),
-                subscription.getPlan().getRequestLimit(),
+                subscription.getRequestLimit(),
                 hasActiveKey,
                 plaintextApiKey
         );
