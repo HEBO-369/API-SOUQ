@@ -10,10 +10,23 @@ import java.util.List;
 public class TicketSupportMapper {
 
     public TicketResponse toResponse(TicketEntity ticket) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return new TicketResponse(
+                ticket.getId(),
+                ticket.getApiProject().getId(),
+                ticket.getApiProject().getTitle(),
+                ticket.getCategory(),
+                ticket.getSubject(),
+                ticket.getMessage(),
+                ticket.getStatus(),
+                ticket.getAdminResponse(),
+                ticket.getCreatedAt(),
+                ticket.getResolvedAt()
+        );
     }
 
     public List<TicketResponse> toResponseList(List<TicketEntity> tickets) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return tickets.stream()
+                .map(this::toResponse)
+                .toList();
     }
 }

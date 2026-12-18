@@ -3,7 +3,9 @@ package com.apisouq.backend.features.support.controller;
 import com.apisouq.backend.features.support.dto.CreateTicketRequest;
 import com.apisouq.backend.features.support.dto.TicketResponse;
 import com.apisouq.backend.features.support.service.TicketSupportService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,12 +23,13 @@ public class TicketSupportController {
     private final TicketSupportService ticketSupportService;
 
     @PostMapping
-    public ResponseEntity<TicketResponse> createTicket(@RequestBody CreateTicketRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet");
+    public ResponseEntity<TicketResponse> createTicket(@Valid @RequestBody CreateTicketRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ticketSupportService.createTicket(request));
     }
 
     @GetMapping("/my")
     public ResponseEntity<List<TicketResponse>> getMyTickets() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return ResponseEntity.ok(ticketSupportService.getMyTickets());
     }
 }
