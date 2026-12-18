@@ -63,6 +63,30 @@
             </button>
           </div>
         </form>
+        @if (p.gatewaySecret; as secret) {
+  <div class="card">
+    <h2>Gateway secret</h2>
+    <p class="note">
+      Your API should check this value on requests coming through the gateway.
+      Keep it private. It can't be changed here.
+    </p>
+
+    <div class="field">
+      <label for="gatewaySecret">Secret</label>
+      <input id="gatewaySecret" class="mono" readonly
+             [type]="revealSecret() ? 'text' : 'password'" [value]="secret" />
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn dark" (click)="toggleSecret()">
+        {{ revealSecret() ? 'Hide' : 'Reveal' }}
+      </button>
+      <button type="button" class="btn" (click)="copySecret(secret)">
+        {{ copied() ? 'Copied ✓' : 'Copy' }}
+      </button>
+    </div>
+  </div>
+}
 
         <div class="card">
           <h2>Tags</h2>

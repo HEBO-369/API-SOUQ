@@ -18,7 +18,6 @@ public class GatewayController {
 
     private final GatewayService gatewayService;
 
-    @PreAuthorize("hasRole('USER')")
     @RequestMapping("/{slug}/{*path}")
     public ResponseEntity<byte[]> handleRequest(
             @PathVariable("slug") String slug,
@@ -29,7 +28,7 @@ public class GatewayController {
     ) {
 //System.out.println("good");
         String prefix = request.getContextPath() //this contextpath if by default it is empty string
-                + "/gateway/" + slug;
+                + "/api/gateway/" + slug;
 
         String rawPath = request.getRequestURI()
                 .substring(prefix.length());  // we need the orginal path to make to it forward
