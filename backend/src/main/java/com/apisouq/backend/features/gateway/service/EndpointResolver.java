@@ -81,15 +81,10 @@ PathPatternParser pathPatternParser=new PathPatternParser();
             PathPattern pattern=  pathPatternParser.parse(e.getPath());
             boolean matches = pattern.matches(incomingPath);
 
-            System.out.println("Endpoint ID: " + e.getId());
-            System.out.println("Registered Path: [" + e.getPath() + "]");
-            System.out.println("Incoming Path: [" + incomingPath + "]");
-            System.out.println("Matches: " + matches);
 
             if (!matches) continue;
 
 
-//            if(!pattern.matches(incomingPath))continue;
             if(bestPattern==null|| PathPattern.SPECIFICITY_COMPARATOR.compare(pattern,bestPattern)<0){//return <0 if the first better
 bestEndpoint=e;
 bestPattern=pattern;
