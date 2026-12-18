@@ -119,6 +119,25 @@ public class StripeCheckoutClient implements StripeGateway {
         );
     }
 
+    @Override
+    public String createExpressAccount(Integer sellerId, String contactEmail) {
+        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+    }
+    @Override
+    public String createAccountLink(String accountId) {
+        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+    }
+
+    @Override
+    public boolean isTransfersActive(String accountId) {
+        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+    }
+
+    @Override
+    public String createLoginLink(String accountId) {
+        throw new UnsupportedOperationException("Not implemented: SCRUM-265");
+    }
+
     private StripeObject extractStripeObject(Event event) {
         EventDataObjectDeserializer deserializer = event.getDataObjectDeserializer();
         if (deserializer.getObject().isPresent()) {
