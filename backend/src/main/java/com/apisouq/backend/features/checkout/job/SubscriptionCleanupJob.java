@@ -1,5 +1,6 @@
 package com.apisouq.backend.features.checkout.job;
 
+import com.apisouq.backend.features.checkout.repository.ApiKeyRepository;
 import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import java.time.ZoneOffset;
 public class SubscriptionCleanupJob {
 
     private final SubscriptionRepository subscriptionRepository;
+    private final ApiKeyRepository apiKeyRepository;
     private final Clock clock;
 
     @Value("${checkout.session-lifetime-hours:24}")
@@ -31,10 +33,11 @@ public class SubscriptionCleanupJob {
 
         int cancelled = subscriptionRepository.cancelStalePendingSubscriptions(pendingCutoff, now);
         int expired = subscriptionRepository.expireEndedActiveSubscriptions(now);
+        int expiredKeys = expired > 0 ? apiKeyRepository.expireKeysForExpiredSubscriptions() : 0;
 
         if (cancelled > 0 || expired > 0) {
-            log.info("Subscription cleanup completed: cancelled {} stale PENDING, expired {} ended ACTIVE",
-                    cancelled, expired);
+            log.info("Subscription cleanup completed: cancelled {} stale PENDING, expired {} ended ACTIVE, expired {} API keys",
+                    cancelled, expired, expiredKeys);
         }
     }
 }

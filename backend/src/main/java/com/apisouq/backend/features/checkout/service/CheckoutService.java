@@ -5,8 +5,10 @@ import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.checkout.dto.CheckoutPlanSummaryResponse;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionResponse;
 import com.apisouq.backend.features.checkout.dto.SubscriptionStatusResponse;
+import com.apisouq.backend.features.checkout.entity.ApiKeyStatus;
 import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import com.apisouq.backend.features.checkout.gateway.StripeGateway;
+import com.apisouq.backend.features.checkout.repository.ApiKeyRepository;
 import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
@@ -16,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -26,6 +31,9 @@ public class CheckoutService {
     private final CheckoutEligibilityValidator eligibilityValidator;
     private final FeeCalculator feeCalculator;
     private final StripeGateway stripeGateway;
+    private final ApiKeyService apiKeyService;
+    private final ApiKeyRepository apiKeyRepository;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public CheckoutPlanSummaryResponse getCheckoutPlanSummary(Integer planId) {
@@ -111,7 +119,7 @@ public class CheckoutService {
         return new CreateCheckoutSessionResponse(subscription.getId(), session.checkoutUrl());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public SubscriptionStatusResponse getSubscriptionStatus(Integer buyerId, Integer subscriptionId) {
         SubscriptionEntity subscription = subscriptionRepository.findWithDetailsById(subscriptionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription not found."));
@@ -120,6 +128,70 @@ public class CheckoutService {
             throw new ResourceNotFoundException("Subscription not found.");
         }
 
+        syncExpirationIfNeeded(subscription);
+
+        String oneTimeKey = subscription.getStatus() == SubscriptionStatus.ACTIVE
+                ? apiKeyService.consumeOneTimePlaintextKey(subscription.getId())
+                : null;
+
+        boolean hasActiveKey = apiKeyRepository.existsBySubscriptionIdAndStatus(
+                subscription.getId(), ApiKeyStatus.ACTIVE);
+
+        return toStatusResponse(subscription, hasActiveKey, oneTimeKey);
+    }
+
+    @Transactional
+    public List<SubscriptionStatusResponse> getBuyerSubscriptions(Integer buyerId) {
+        return subscriptionRepository.findAllWithDetailsByBuyerIdOrderByCreatedAtDesc(buyerId)
+                .stream()
+                .map(sub -> {
+                    syncExpirationIfNeeded(sub);
+                    boolean hasActiveKey = apiKeyRepository.existsBySubscriptionIdAndStatus(
+                            sub.getId(), ApiKeyStatus.ACTIVE);
+                    return toStatusResponse(sub, hasActiveKey, null);
+                })
+                .toList();
+    }
+
+    @Transactional
+    public SubscriptionStatusResponse rotateSubscriptionApiKey(Integer buyerId, Integer subscriptionId) {
+        SubscriptionEntity subscription = subscriptionRepository.findWithDetailsById(subscriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Subscription not found."));
+
+        if (!subscription.getBuyerId().equals(buyerId)) {
+            throw new ResourceNotFoundException("Subscription not found.");
+        }
+
+        syncExpirationIfNeeded(subscription);
+
+        if (subscription.getStatus() != SubscriptionStatus.ACTIVE) {
+            throw new IllegalStateException("API keys can only be rotated for ACTIVE subscriptions.");
+        }
+
+        String newPlaintextKey = apiKeyService.rotateApiKey(subscription);
+        return toStatusResponse(subscription, true, newPlaintextKey);
+    }
+
+    private void syncExpirationIfNeeded(SubscriptionEntity subscription) {
+        LocalDateTime now = LocalDateTime.now(clock.withZone(ZoneOffset.UTC));
+        if (subscription.getStatus() == SubscriptionStatus.ACTIVE
+                && subscription.getEndDate() != null
+                && subscription.getEndDate().isBefore(now)) {
+            subscription.setStatus(SubscriptionStatus.EXPIRED);
+            subscriptionRepository.saveAndFlush(subscription);
+            apiKeyRepository.findBySubscriptionIdAndStatus(subscription.getId(), ApiKeyStatus.ACTIVE)
+                    .ifPresent(key -> {
+                        key.setStatus(ApiKeyStatus.EXPIRED);
+                        apiKeyRepository.saveAndFlush(key);
+                    });
+        }
+    }
+
+    private SubscriptionStatusResponse toStatusResponse(
+            SubscriptionEntity subscription,
+            boolean hasActiveKey,
+            String plaintextApiKey
+    ) {
         return new SubscriptionStatusResponse(
                 subscription.getId(),
                 subscription.getApiProject().getId(),
@@ -128,7 +200,11 @@ public class CheckoutService {
                 subscription.getPlan().getName(),
                 subscription.getStatus() != null ? subscription.getStatus().name() : null,
                 subscription.getStartDate(),
-                subscription.getEndDate()
+                subscription.getEndDate(),
+                subscription.getRequestsUsed(),
+                subscription.getPlan().getRequestLimit(),
+                hasActiveKey,
+                plaintextApiKey
         );
     }
 

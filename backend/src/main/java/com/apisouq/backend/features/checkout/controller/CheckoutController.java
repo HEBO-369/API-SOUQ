@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/subscriptions")
 @RequiredArgsConstructor
@@ -28,12 +30,27 @@ public class CheckoutController {
         return checkoutService.createCheckoutSession(currentUser.getId(), request.planId());
     }
 
+    @GetMapping
+    public List<SubscriptionStatusResponse> getMySubscriptions(
+            @AuthenticationPrincipal UserEntity currentUser
+    ) {
+        return checkoutService.getBuyerSubscriptions(currentUser.getId());
+    }
+
     @GetMapping("/{id}")
     public SubscriptionStatusResponse getSubscriptionStatus(
             @AuthenticationPrincipal UserEntity currentUser,
             @PathVariable Integer id
     ) {
         return checkoutService.getSubscriptionStatus(currentUser.getId(), id);
+    }
+
+    @PostMapping("/{id}/key/rotate")
+    public SubscriptionStatusResponse rotateApiKey(
+            @AuthenticationPrincipal UserEntity currentUser,
+            @PathVariable Integer id
+    ) {
+        return checkoutService.rotateSubscriptionApiKey(currentUser.getId(), id);
     }
 
     @GetMapping("/checkout/plans/{planId}")
