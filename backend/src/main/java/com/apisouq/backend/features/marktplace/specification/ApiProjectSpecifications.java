@@ -2,6 +2,7 @@ package com.apisouq.backend.features.marktplace.specification;
 
 import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -18,7 +19,9 @@ public final class ApiProjectSpecifications {
     private ApiProjectSpecifications() {}
 
     public static Specification<ApiProjectEntity> isPublished() {
-        return (root, query, cb) -> cb.upper(root.get("status")).in("PUBLISHED", "ACTIVE");
+        return (root, query, cb) -> cb.or(
+                cb.equal(root.get("state"), ApiProjectStatus.PUBLISHED),
+                cb.and(cb.isNull(root.get("state")), cb.upper(root.get("status")).in("PUBLISHED", "ACTIVE")));
     }
 
     public static Specification<ApiProjectEntity> hasKeyword(String keyword) {

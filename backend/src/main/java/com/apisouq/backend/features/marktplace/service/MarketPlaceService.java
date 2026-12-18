@@ -59,7 +59,7 @@ public class MarketPlaceService {
     @Transactional(readOnly = true)
     public ApiDetailsDto getApiDetailsById(Integer id) {
         ApiProjectEntity entity = apiProjectRepository.findById(id)
-                .filter(this::isPublishedStatus)
+                .filter(ApiProjectEntity::isPublished)
                 .orElseThrow(() -> new ApiProjectNotFoundException("API project not found with id: " + id));
         return mapToDetailsDto(entity);
     }
@@ -70,14 +70,9 @@ public class MarketPlaceService {
             throw new ApiProjectNotFoundException("API project slug cannot be empty");
         }
         ApiProjectEntity entity = apiProjectRepository.findBySlugIgnoreCase(slug.trim())
-                .filter(this::isPublishedStatus)
+                .filter(ApiProjectEntity::isPublished)
                 .orElseThrow(() -> new ApiProjectNotFoundException("API project not found with slug: " + slug));
         return mapToDetailsDto(entity);
-    }
-
-    private boolean isPublishedStatus(ApiProjectEntity entity) {
-        String status = entity.getStatus();
-        return status != null && ("ACTIVE".equalsIgnoreCase(status) || "PUBLISHED".equalsIgnoreCase(status));
     }
 
     private ApiDetailsDto mapToDetailsDto(ApiProjectEntity entity) {
@@ -97,6 +92,7 @@ public class MarketPlaceService {
 
         List<ApiEndpointDto> endpoints = apiEndPointRepository.findAllByApiProject_Id(entity.getId())
                 .stream()
+                .filter(endpoint -> Boolean.TRUE.equals(endpoint.getIsActive()))
                 .sorted(Comparator.comparing(ApiEndpointEntity::getId,
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(ep -> new ApiEndpointDto(

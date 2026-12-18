@@ -43,7 +43,7 @@ public class CheckoutService {
         ApiProjectEntity api = plan.getApiProject();
 
 // Hide plans of unpublished/rejected APIs so buyers can't enumerate them by ID
-        if (!isApiPublished(api)) {
+        if (!api.isPublished()) {
             throw new ResourceNotFoundException("Subscription plan not found.");
         }
 
@@ -74,7 +74,7 @@ public class CheckoutService {
                 buyerId,
                 seller.getUserId(),
                 Boolean.TRUE.equals(plan.getIsActive()),
-                isApiPublished(api),
+                api.isPublished(),
                 seller.getStripeAccountId(),
                 Boolean.TRUE.equals(seller.getTransfersEnabled()),
                 hasActiveSubscription
@@ -208,10 +208,5 @@ public class CheckoutService {
                 hasActiveKey,
                 plaintextApiKey
         );
-    }
-
-    private boolean isApiPublished(ApiProjectEntity api) {
-        String status = api.getStatus();
-        return "PUBLISHED".equalsIgnoreCase(status) || "ACTIVE".equalsIgnoreCase(status);
     }
 }

@@ -48,6 +48,15 @@ class ProjectPublishingIT {
                 """, id, active, schema);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"DRAFT", "PENDING_REVIEW", "REJECTED", "ARCHIVED"})
+    void legacyStatusCannotExposeUnpublishedProjects(String state) throws Exception {
+        jdbc.update("UPDATE api_projects SET state=?, status='ACTIVE' WHERE id=9101", state);
+        mvc.perform(get("/api/v1/projects/9101")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/projects/slug/checkout-ocr-api")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/subscriptions/checkout/plans/9101")).andExpect(status().isNotFound());
+    }
+
     @Test
     void submitsOnlyOnceAndFreezesEditsUntilReview() throws Exception {
         endpoint(9201, true, """
