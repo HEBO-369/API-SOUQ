@@ -38,6 +38,10 @@ export const routes: Routes = [
             .then(m => m.EndpointDetail),
       },
       {
+        path: 'plans',
+        loadComponent: () => import('./features/create_project/plans.list/plans.list').then(m => m.PlansList),
+      },
+      {
         path: 'analytics',
         loadComponent: () =>
           import('./features/analytics/pages/analytics-dashboard/analytics-dashboard')

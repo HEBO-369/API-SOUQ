@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ProjectService } from './ProjectService';
+import { Subscription } from 'rxjs';
 import { Project } from './model';
 import { extractError } from './ErrorUtil';
 
@@ -11,17 +12,25 @@ import { extractError } from './ErrorUtil';
 @Injectable({ providedIn: 'root' })
 export class ProjectStore {
   private readonly service = inject(ProjectService);
+  private request?: Subscription;
+  private selectedId?: number;
+
+  retry(): void {
+    if (this.selectedId !== undefined) this.load(this.selectedId);
+  }
 
   readonly project = signal<Project | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
   load(id: number): void {
+    this.selectedId = id;
+    this.request?.unsubscribe();
     if (this.project()?.id !== id) this.project.set(null);
     this.loading.set(true);
     this.error.set(null);
     // The backend has no "get project by id" yet, so we pick it from the provider's list.
-    this.service.getMyProjects().subscribe({
+    this.request = this.service.getMyProjects().subscribe({
       next: (list) => {
         const found = (list ?? []).find((p) => p.id === id) ?? null;
         this.project.set(found);
