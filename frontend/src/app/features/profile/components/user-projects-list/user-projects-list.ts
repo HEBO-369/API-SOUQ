@@ -99,7 +99,7 @@ export class UserProjectsList implements OnInit {
 
   onViewDetails(api: ApiCardDto): void {
     if (this.mode() === 'published') {
-      this.router.navigate(['/profile/projects', api.id]);
+      this.router.navigate(['/projects', api.id]);
     } else {
       this.router.navigate(['/marketplace', api.id]);
     }

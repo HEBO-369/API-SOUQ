@@ -78,7 +78,7 @@ private readonly baseUrl = environment.apiBaseUrl;
   ): Observable<PageResponse<ApiCardDto>> {
     const params = this.buildFilterParams(filter, page, size, sort);
     return this.http
-      .get<any>(`${this.baseUrl}/api/v1/projects/mine`, { params })
+      .get<any>(`${this.baseUrl}/v1/projects/mine`, { params })
       .pipe(map((res) => this.normalizePage<ApiCardDto>(res)));
   }
 
@@ -90,7 +90,7 @@ private readonly baseUrl = environment.apiBaseUrl;
   ): Observable<PageResponse<ApiCardDto>> {
     const params = this.buildFilterParams(filter, page, size, sort);
     return this.http
-      .get<any>(`${this.baseUrl}/api/v1/projects/subscribed`, { params })
+      .get<any>(`${this.baseUrl}/v1/projects/subscribed`, { params })
       .pipe(map((res) => this.normalizePage<ApiCardDto>(res)));
   }
 }
