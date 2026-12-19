@@ -48,7 +48,34 @@
   } @else {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       @for (api of apis(); track api.id) {
-        <app-api-card [api]="api" (viewDetails)="onViewDetails($event)" />
+        <div class="sub-card-wrap">
+          <app-api-card [api]="api" (viewDetails)="onViewDetails($event)" />
+
+          @if (mode() === 'subscribed') {
+            @if (subscriptionFor(api.id); as sub) {
+              <div class="sub-key-bar">
+                <span class="sub-plan-label">{{ sub.planName }}</span>
+
+                @if (sub.apiKeyAvailable) {
+                  <button
+                    type="button"
+                    class="api-key-btn"
+                    (click)="openConfirmReveal(sub)"
+                  >
+                    API Key
+                  </button>
+                } @else {
+                  <span
+                    class="api-key-unavailable"
+                    title="This API key may have already been retrieved or expired. Your existing key remains active."
+                  >
+                    Key retrieved / expired
+                  </span>
+                }
+              </div>
+            }
+          }
+        </div>
       }
     </div>
   }
@@ -82,3 +109,79 @@
     }
   }
 </div>
+
+<!-- Confirmation Modal before one-time API key retrieval -->
+@if (confirmingSubscription(); as sub) {
+  <div class="key-backdrop" (click)="closeConfirmModal()">
+    <div class="key-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-key-title" (click)="$event.stopPropagation()">
+      <h3 class="key-modal-title" id="confirm-key-title">Reveal API Key</h3>
+      <p class="key-modal-sub">{{ sub.apiTitle }} — {{ sub.planName }}</p>
+
+      <div class="key-warning" role="alert">
+        This API key can only be retrieved once. Make sure to copy and save it securely.
+        You will not be able to reveal it again after retrieval.
+      </div>
+
+      @if (retrieveError(); as errMsg) {
+        <p class="key-error" role="alert">{{ errMsg }}</p>
+      }
+
+      <div class="key-actions">
+        <button
+          type="button"
+          class="key-btn secondary"
+          [disabled]="retrievingKey()"
+          (click)="closeConfirmModal()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="key-btn primary"
+          [disabled]="retrievingKey()"
+          (click)="confirmReveal()"
+        >
+          {{ retrievingKey() ? 'Retrieving...' : 'Reveal API Key' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- One-Time Revealed API Key Modal -->
+@if (revealedApiKey(); as rawKey) {
+  <div class="key-backdrop">
+    <div class="key-modal" role="dialog" aria-modal="true" aria-labelledby="revealed-key-title">
+      <h3 class="key-modal-title" id="revealed-key-title">Your API Key</h3>
+      @if (revealedSubscription(); as sub) {
+        <p class="key-modal-sub">{{ sub.apiTitle }} — {{ sub.planName }}</p>
+      }
+
+      <div class="key-warning" role="alert">
+        Save this API key now. It has been permanently deleted from one-time retrieval and cannot be shown again once you close this window.
+      </div>
+
+      <div class="key-field-row">
+        <input
+          type="{{ showApiKey() ? 'text' : 'password' }}"
+          class="key-input"
+          [value]="rawKey"
+          readonly
+          aria-label="API Key"
+        />
+        <button type="button" class="key-btn secondary" (click)="toggleShowApiKey()">
+          {{ showApiKey() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      <div class="key-actions">
+        <button type="button" class="key-btn primary" (click)="copyApiKey()">
+          {{ copied() ? 'Copied!' : 'Copy API Key' }}
+        </button>
+        <button type="button" class="key-btn secondary" (click)="closeRevealModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}

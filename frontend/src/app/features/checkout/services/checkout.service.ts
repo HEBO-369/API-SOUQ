@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, delay, of, tap } from 'rxjs';
 import { environment } from '../../../../enviroments/enviroment';
 import {
+  ApiKeyRetrievalResponse,
   CheckoutPlanSummary,
   CreateCheckoutSessionRequest,
   CreateCheckoutSessionResponse,
@@ -45,6 +46,17 @@ export class CheckoutService {
   getSubscriptionStatus(subscriptionId: number): Observable<SubscriptionStatusResponse> {
     return this.http.get<SubscriptionStatusResponse>(
       `${this.subscriptionsUrl}/${subscriptionId}`,
+    );
+  }
+
+  getMySubscriptions(): Observable<SubscriptionStatusResponse[]> {
+    return this.http.get<SubscriptionStatusResponse[]>(this.subscriptionsUrl);
+  }
+
+  retrieveApiKey(subscriptionId: number): Observable<ApiKeyRetrievalResponse> {
+    return this.http.post<ApiKeyRetrievalResponse>(
+      `${this.subscriptionsUrl}/${subscriptionId}/api-key/retrieve`,
+      {},
     );
   }
 

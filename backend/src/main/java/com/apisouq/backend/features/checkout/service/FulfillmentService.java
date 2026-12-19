@@ -72,7 +72,7 @@ public class FulfillmentService {
         subscription.setEndDate(LocalDateTime.ofInstant(endInstant, ZoneOffset.UTC));
         subscriptionRepository.saveAndFlush(subscription);
 
-        apiKeyService.issueInitialApiKey(subscription);
+        String rawApiKey = apiKeyService.issueInitialApiKey(subscription);
 
         FeeBreakdown fees = feeCalculator.calculate(subscription.getPurchasedPrice());
         PaymentTransactionEntity transaction = PaymentTransactionEntity.builder()
@@ -88,6 +88,10 @@ public class FulfillmentService {
 
         apiProjectRepository.addRevenue(api.getId(), fees.sellerAmount());
         sellerRepository.addRevenue(api.getSeller().getUserId(), fees.sellerAmount());
+
+        if (rawApiKey != null) {
+            apiKeyService.storeRawKeyForOneTimeRetrieval(subscription.getId(), rawApiKey);
+        }
     }
 
     public void expireCheckoutSession(ParsedWebhookEvent event) {

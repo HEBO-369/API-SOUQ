@@ -4,7 +4,7 @@ import {
   AbstractControl, FormBuilder, FormControl, FormGroup,
   ReactiveFormsModule, ValidationErrors, Validators
 } from '@angular/forms';
-import { ActivatedRoute,Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { User } from '../../model/user';
 import { ProfileService } from '../../service/ProfileService';
 import { Auth } from '../../../../core/services/auth';
@@ -17,7 +17,7 @@ interface Feedback { type: 'success' | 'error'; text: string; }
 @Component({
   selector: 'app-edit-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule,UserProjectsList],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, UserProjectsList],
   templateUrl: './profile.html',
   styleUrls: ['./profile.css']
 })
@@ -113,6 +113,10 @@ export class Profile implements OnInit {
 
   get isLocalUser(): boolean {
     return this.user?.authenticationProvider === 'LOCAL';
+  }
+
+  get isSeller(): boolean {
+    return Boolean(this.auth.currentUser()?.hasSellerProfile);
   }
 
   get currentConfig(): TextFieldConfig | null {
