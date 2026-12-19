@@ -41,4 +41,10 @@ public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity
         WHERE s.status = com.apisouq.backend.features.buyer.entity.SubscriptionStatus.ACTIVE AND s.endDate < :now
         """)
     int expireEndedActiveSubscriptions(@Param("now") LocalDateTime now);
+    //to check this user have this subscription
+    @EntityGraph(attributePaths = {"apiProject", "plan"})
+    Optional<SubscriptionEntity> findWithDetailsByIdAndBuyerId(
+            Integer id,
+            Integer buyerId
+    );
 }
