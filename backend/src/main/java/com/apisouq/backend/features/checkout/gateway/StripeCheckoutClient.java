@@ -164,6 +164,7 @@ public class StripeCheckoutClient implements StripeGateway {
                 "POST",
                 "/v2/core/accounts",
                 body,
+//                "seller-v2-account-" + sellerId
                 "seller-v2-account-" + sellerId + "-" + contactEmail.toLowerCase()
         );
         return (String) response.get("id");

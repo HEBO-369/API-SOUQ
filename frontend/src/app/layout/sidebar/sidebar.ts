@@ -39,13 +39,13 @@ export class Sidebar {
     if (user.hasBuyerProfile) {
       items.push(
         { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
-        { label: 'Submit Bounty', route: '/bounties/submit' },
+        // { label: 'Submit Bounty', route: '/bounties/submit' },
       );
     }
 
     if (user.hasSellerProfile) {
       items.push(
-        { label: 'Developer Dashboard', route: '/seller/dashboard' },
+        // { label: 'Developer Dashboard', route: '/seller/dashboard' },
         { label: 'Upload/Publish API', route: '/publish' },
         { label: 'Bounty Board', route: '/bounties' },
       );

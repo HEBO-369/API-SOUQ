@@ -23,7 +23,7 @@
           @if (u.role === 'seller') {
             <a class="btn" routerLink="/publish">Publish an API</a>
           } @else if (u.role === 'buyer') {
-            <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
+            <a class="btn" routerLink="/bounties" routerLinkActive="active">Post a bounty</a>
           } @else if (u.role === 'admin') {
             <a class="btn" routerLink="/admin/reviews">Admin review</a>
           }
