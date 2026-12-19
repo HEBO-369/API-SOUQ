@@ -58,10 +58,10 @@ private ApiProjectEntity apiProject;
     @Column(name = "http_method", nullable = false, length = 20)
     private HttpMethod httpMethod;
 
-    @Column(nullable = false, length = 500)
+    @Column(nullable = true, length = 500)
     private String path;
 
-    @Column(name = "normalized_path", nullable = false, length = 500)
+    @Column(name = "normalized_path", nullable = true, length = 500)
     private String normalizedPath;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "io_schema", nullable = false, columnDefinition = "jsonb")

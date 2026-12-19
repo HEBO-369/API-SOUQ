@@ -46,6 +46,8 @@ class StripeWebhookIT {
     private StripeGateway stripeGateway;
 
     @Test
+    @Sql({"/sql/checkout-test-data.sql"})
+    @Sql(statements = "UPDATE subscription_plans SET price=25, duration_days=7, is_active=false WHERE id=9101")
     void shouldActivatePendingSubscriptionAndRecordPaymentWhenSignatureIsValid() throws Exception {
         String rawPayload = """
                 {"id":"evt_complete_9102","type":"checkout.session.completed"}

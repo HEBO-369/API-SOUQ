@@ -32,4 +32,13 @@ export interface SubscriptionStatusResponse {
   status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | string;
   startDate: string | null;
   endDate: string | null;
+  requestsUsed?: number | null;
+  requestLimit?: number | null;
+  hasActiveApiKey?: boolean;
+  apiKeyAvailable?: boolean;
+}
+
+export interface ApiKeyRetrievalResponse {
+  subscriptionId: number;
+  apiKey: string;
 }

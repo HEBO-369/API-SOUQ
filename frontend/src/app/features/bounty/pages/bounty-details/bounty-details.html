@@ -1,0 +1,276 @@
+<section class="bounty-details-page">
+  <div class="wrap">
+    <a routerLink="/bounties" class="back-link">&larr; Back to Bounty Board</a>
+
+    @if (loading() && !bounty()) {
+      <div class="panel state-panel" aria-live="polite">Loading bounty details...</div>
+    } @else if (errorMessage() && !bounty()) {
+      <div class="panel state-panel error" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="primary-button" (click)="reload()">Try again</button>
+      </div>
+    } @else if (bounty(); as b) {
+      <article class="panel hero-card">
+        <div class="hero-top">
+          <div class="hero-meta">
+            <span
+              class="status-badge"
+              [class.open]="b.status === 'OPEN'"
+              [class.pending]="b.status === 'PENDING'"
+              [class.fulfilled]="b.status === 'FULFILLED'"
+              [class.closed]="b.status === 'CLOSED'"
+              [class.rejected]="b.status === 'REJECTED'"
+            >
+              {{ statusLabels[b.status] }}
+            </span>
+            <span class="submission-pill">
+              {{ b.submissionsCount }}
+              {{ b.submissionsCount === 1 ? 'submission' : 'submissions' }}
+            </span>
+          </div>
+
+          <div class="hero-right">
+            <div class="reward-box">
+              <strong>{{ b.rewardAmount | number:'1.0-0' }} USD</strong>
+              <small>reward on approval</small>
+            </div>
+            @if (isOwner() && isOpenForSubmission()) {
+              <button
+                type="button"
+                class="danger-outline-button"
+                [disabled]="actionBusy()"
+                (click)="openCloseModal()"
+              >
+                Close bounty
+              </button>
+            }
+          </div>
+        </div>
+
+        <h1>{{ b.title }}</h1>
+        <p class="posted-meta">
+          Posted {{ formatDate(b.createdAt) }} by {{ b.buyerUsername }}
+        </p>
+
+        <div class="requirements-block">
+          <h2>Requirements</h2>
+          @for (section of requirementSections(); track $index) {
+            <p [class.requirement-io]="section.title">
+              @if (section.title) {
+                <strong>{{ section.title }}:</strong>
+              }
+              {{ section.text }}
+            </p>
+          }
+        </div>
+      </article>
+
+      <div class="details-grid" [class.owner-layout]="isOwner()">
+        @if (!isOwner()) {
+          <section id="submit-solution" class="panel section-card">
+            <h2>Submit Solution</h2>
+
+            @if (!isOpenForSubmission()) {
+              <p class="notice">
+                This bounty is {{ statusLabels[b.status].toLowerCase() }} and no longer accepting submissions.
+              </p>
+            } @else if (!auth.isLoggedIn()) {
+              <div class="notice-box">
+                <p>Sign in with a seller account to submit one of your active APIs.</p>
+                <a routerLink="/auth/login" class="primary-button link-button">Log in</a>
+              </div>
+            } @else if (!auth.currentUser()?.hasSellerProfile) {
+              <div class="notice-box">
+                <p>A seller profile and an active API are required to submit a solution.</p>
+                <a routerLink="/publish" class="primary-button link-button">Publish an API</a>
+              </div>
+            } @else {
+              <app-apply-bounty
+                [bounty]="b"
+                [showBountySummary]="false"
+                [showCloseButton]="false"
+                (submitted)="onSubmitted($event)"
+              />
+            }
+          </section>
+        }
+
+        <section class="panel section-card">
+          <div class="section-header">
+            <h2>{{ isOwner() ? 'Owner Review — Submitted Solutions' : 'Your submissions' }}</h2>
+          </div>
+
+          @if (actionError()) {
+            <p class="action-error" role="alert">{{ actionError() }}</p>
+          }
+
+          @if (!auth.isLoggedIn()) {
+            <p class="notice">Log in to view your submissions for this bounty.</p>
+          } @else if (submissionsLoading()) {
+            <p class="notice" aria-live="polite">Loading submissions...</p>
+          } @else if (submissionsError()) {
+            <p class="error-text" role="alert">{{ submissionsError() }}</p>
+          } @else if (submissions().length === 0) {
+            <p class="notice">
+              {{ isOwner() ? 'No solutions have been submitted yet.' : 'You have not submitted a solution to this bounty yet.' }}
+            </p>
+          } @else {
+            <div class="submission-list">
+              @for (sub of submissions(); track sub.id) {
+                <article class="submission-item">
+                  <div class="submission-head">
+                    <span
+                      class="status-badge"
+                      [class.pending]="sub.status === 'PENDING'"
+                      [class.accepted]="sub.status === 'ACCEPTED'"
+                      [class.rejected]="sub.status === 'REJECTED'"
+                      [class.closed]="sub.status === 'CLOSED'"
+                      [attr.title]="sub.status === 'CLOSED' ? 'Bounty ended before review' : null"
+                    >
+                      {{ submissionStatusLabels[sub.status] }}
+                    </span>
+                    <span class="submission-date">{{ formatDate(sub.submissionDate) }}</span>
+                  </div>
+
+                  @if (sub.status === 'CLOSED') {
+                    <p class="closed-note">Bounty ended before review</p>
+                  }
+
+                  @if (isOwner()) {
+                    <p class="seller-line">
+                      Submitted by <strong>{{ sub.sellerName || sub.sellerUsername }}</strong>
+                    </p>
+                  }
+
+                  @if (sub.api; as api) {
+                    <div class="linked-api">
+                      <a [routerLink]="['/marketplace', api.id]" class="api-card-link">
+                        @if (api.thumbnailUrl) {
+                          <img
+                            [src]="api.thumbnailUrl"
+                            [alt]="api.title + ' thumbnail'"
+                            class="api-thumb"
+                          />
+                        }
+                        <div class="api-info">
+                          <span class="api-title">{{ api.title }} &rarr;</span>
+                          <span class="api-slug mono">{{ api.slug }}</span>
+                          @if (api.shortDescription) {
+                            <p class="api-desc">{{ api.shortDescription }}</p>
+                          }
+                        </div>
+                      </a>
+                    </div>
+                  } @else {
+                    <p class="api-unavailable">Linked API unavailable</p>
+                  }
+
+                  @if (sub.codePayload) {
+                    <p class="submission-notes">{{ sub.codePayload }}</p>
+                  }
+
+                  @if (isOwner() && isOpenForSubmission() && sub.status === 'PENDING') {
+                    <div class="review-actions">
+                      <button
+                        type="button"
+                        class="accept-button"
+                        [disabled]="actionBusy()"
+                        (click)="openAcceptModal(sub)"
+                      >
+                        Accept &amp; Award
+                      </button>
+                      <button
+                        type="button"
+                        class="reject-button"
+                        [disabled]="actionBusy()"
+                        (click)="reject(sub)"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+</section>
+
+@if (confirmingAccept(); as target) {
+  <app-modal-shell
+    title="Accept solution & award bounty"
+    [showCloseButton]="false"
+    (closed)="closeAcceptModal()"
+  >
+    <div class="confirm-modal-body">
+      <p>
+        You are accepting <strong>{{ target.api?.title || 'this API' }}</strong> submitted by
+        <strong>{{ target.sellerName || target.sellerUsername }}</strong>.
+      </p>
+      <div class="payout-summary">
+        <div><span>Bounty reward</span><strong>{{ bounty()?.rewardAmount | number:'1.2-2' }} USD</strong></div>
+        <div><span>Developer payout (90% after 10% fee)</span><strong>{{ netSellerPayout() | number:'1.2-2' }} USD</strong></div>
+      </div>
+      <p class="confirm-warning">
+        This marks the bounty as <strong>Fulfilled</strong>, closes all other pending submissions,
+        and awards the net reward to the developer. This cannot be undone.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="accept-button"
+          [disabled]="actionBusy()"
+          (click)="confirmAccept()"
+        >
+          {{ actionBusy() ? 'Awarding...' : 'Confirm & Award' }}
+        </button>
+        <button
+          type="button"
+          class="outline-button"
+          [disabled]="actionBusy()"
+          (click)="closeAcceptModal()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </app-modal-shell>
+}
+
+@if (confirmingClose()) {
+  <app-modal-shell
+    title="Close bounty"
+    [showCloseButton]="false"
+    (closed)="closeCloseModal()"
+  >
+    <div class="confirm-modal-body">
+      <p>
+        Close <strong>{{ bounty()?.title }}</strong> without selecting a winner?
+      </p>
+      <p class="confirm-warning">
+        Closing this bounty sets its status to <strong>Closed</strong> and blocks any new submissions.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="reject-button"
+          [disabled]="actionBusy()"
+          (click)="confirmClose()"
+        >
+          {{ actionBusy() ? 'Closing...' : 'Confirm close' }}
+        </button>
+        <button
+          type="button"
+          class="outline-button"
+          [disabled]="actionBusy()"
+          (click)="closeCloseModal()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </app-modal-shell>
+}

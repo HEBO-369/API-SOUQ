@@ -84,9 +84,9 @@ class AuthIntegrationTest {
         String jwtToken = json.get("token").asText();
         assertNotNull(jwtToken);
 
-        // 3. Requesting a protected route WITHOUT token must be blocked (403)
+        // 3. Requesting a protected route WITHOUT token must be blocked (401)
         mockMvc.perform(get("/api/protected-resource"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
 
         // 4. Requesting a protected route WITH valid Bearer token passes JwtFilter
         // (Returns 404 because /api/protected-resource has no controller, proving security allowed it through)

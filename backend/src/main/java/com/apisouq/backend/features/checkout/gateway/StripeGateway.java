@@ -6,6 +6,13 @@ public interface StripeGateway {
 
     ParsedWebhookEvent verifyAndParseWebhook(String rawPayload, String signatureHeader);
 
+    String createExpressAccount(Integer sellerId, String contactEmail);
+    String createAccountLink(String accountId);
+
+    boolean isTransfersActive(String accountId);
+
+    String createLoginLink(String accountId);
+
     record StripeCheckoutSessionCommand(
             Integer subscriptionId,
             String planName,

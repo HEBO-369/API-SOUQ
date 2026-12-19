@@ -1,5 +1,9 @@
 <section class="checkout-shell">
-  <a class="back-link" routerLink="/marketplace">&larr; Back to Marketplace</a>
+  @if (plan(); as currentPlan) {
+    <a class="back-link" [routerLink]="['/marketplace', currentPlan.apiId]">&larr; Back to API Details</a>
+  } @else {
+    <a class="back-link" routerLink="/marketplace">&larr; Back to Marketplace</a>
+  }
 
   @if (wasCanceled()) {
     <div class="banner banner-info" role="status">

@@ -1,5 +1,7 @@
-<section class="page">
-  <h2 class="page-title">Edit Profile</h2>
+<section class="page" [class.wide]="activeTab() !== 'profile'">
+  <h2 class="page-title">
+    {{ activeTab() === 'profile' ? 'Edit Profile' : activeTab() === 'published' ? 'Published APIs' : 'Subscribed APIs' }}
+  </h2>
 
   <p class="notice" *ngIf="loading">Loading...</p>
   <p class="notice error" *ngIf="loadError">{{ loadError }}</p>
@@ -14,45 +16,100 @@
       <span class="cover-brand">API <b>SOUQ</b></span>
     </div>
 
-    <!-- First name -->
-    <div class="item">
-      <div class="item-head">
-        <span class="item-label">First Name</span>
-        <button type="button" class="update" (click)="openEdit('firstName')">Update</button>
+    <!-- RapidAPI-style Tab Bar -->
+    <div class="tabs-bar">
+      <div class="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'profile'"
+          [attr.aria-selected]="activeTab() === 'profile'"
+          (click)="setTab('profile')"
+        >
+          Edit Profile
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'published'"
+          [attr.aria-selected]="activeTab() === 'published'"
+          (click)="setTab('published')"
+        >
+          Published APIs
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'subscribed'"
+          [attr.aria-selected]="activeTab() === 'subscribed'"
+          (click)="setTab('subscribed')"
+        >
+          Subscribed APIs
+        </button>
       </div>
-      <div class="item-value">{{ user.firstName || '-' }}</div>
+
+      @if (isSeller) {
+        <a class="payouts-btn" routerLink="/seller/payouts">Payouts</a>
+      }
     </div>
 
-    <!-- Last name -->
-    <div class="item">
-      <div class="item-head">
-        <span class="item-label">Last Name</span>
-        <button type="button" class="update" (click)="openEdit('lastName')">Update</button>
-      </div>
-      <div class="item-value">{{ user.lastName || '-' }}</div>
-    </div>
+    <!-- Tab Panels -->
+    @switch (activeTab()) {
+      @case ('profile') {
+        <!-- First name -->
+        <div class="item">
+          <div class="item-head">
+            <span class="item-label">First Name</span>
+            <button type="button" class="update" (click)="openEdit('firstName')">Update</button>
+          </div>
+          <div class="item-value">{{ user.firstName || '-' }}</div>
+        </div>
 
-    <!-- Email -->
-    <div class="item">
-      <div class="item-head">
-        <span class="item-label">Email Address</span>
-        <button type="button" class="update" (click)="openEdit('email')">Update</button>
-      </div>
-      <div class="item-value">
-        {{ user.email }}
-        <span class="tag" [class.ok]="user.emailVerified">{{ user.emailVerified ? 'Verified' : 'Not verified' }}</span>
-      </div>
-    </div>
+        <!-- Last name -->
+        <div class="item">
+          <div class="item-head">
+            <span class="item-label">Last Name</span>
+            <button type="button" class="update" (click)="openEdit('lastName')">Update</button>
+          </div>
+          <div class="item-value">{{ user.lastName || '-' }}</div>
+        </div>
 
-    <!-- Password -->
-    <div class="item">
-      <div class="item-head">
-        <span class="item-label">Password</span>
-        <button *ngIf="isLocalUser" type="button" class="update" (click)="openEdit('password')">Update</button>
-      </div>
-      <div class="item-value" *ngIf="isLocalUser">***********</div>
-      <div class="item-value muted" *ngIf="!isLocalUser">Managed by your external login provider.</div>
-    </div>
+        <!-- Email -->
+        <div class="item">
+          <div class="item-head">
+            <span class="item-label">Email Address</span>
+            <button type="button" class="update" (click)="openEdit('email')">Update</button>
+          </div>
+          <div class="item-value">
+            {{ user.email }}
+            <span class="tag" [class.ok]="user.emailVerified">{{ user.emailVerified ? 'Verified' : 'Not verified' }}</span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="item">
+          <div class="item-head">
+            <span class="item-label">Password</span>
+            <button *ngIf="isLocalUser" type="button" class="update" (click)="openEdit('password')">Update</button>
+          </div>
+          <div class="item-value" *ngIf="isLocalUser">***********</div>
+          <div class="item-value muted" *ngIf="!isLocalUser">Managed by your external login provider.</div>
+        </div>
+      }
+
+      @case ('published') {
+        <app-user-projects-list mode="published" />
+      }
+
+      @case ('subscribed') {
+        <app-user-projects-list mode="subscribed" />
+      }
+    }
   </ng-container>
 </section>
 

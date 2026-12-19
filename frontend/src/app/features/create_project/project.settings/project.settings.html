@@ -1,0 +1,62 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Settings</h1>
+      @if (store.project(); as project) { <p class="sub">{{ project.title }}</p> }
+    </div>
+  </header>
+
+  @if (store.loading()) {
+    <p class="meta" role="status">Loading project…</p>
+  } @else if (store.error()) {
+    <div class="panel error" role="alert">
+      <p>{{ store.error() }}</p>
+      <button class="btn dark" type="button" (click)="store.retry()">Try again</button>
+    </div>
+  } @else if (store.project(); as project) {
+    @if (submitted()) {
+      <p role="status" class="notice success">Your API has been submitted for administrator review.</p>
+    }
+    <div class="panel">
+      <div class="title">
+        <h2>Publication</h2>
+        <span class="tag" [class.live]="state() === 'PUBLISHED' || state() === 'ACTIVE'">{{ state() }}</span>
+      </div>
+      @if (state() === 'DRAFT') {
+        <p>Complete these requirements before submitting your API for review.</p>
+        <ul>
+          <li>Set a public HTTPS base URL in <a routerLink="../hub-listing">Hub Listing</a>.</li>
+          <li>Add at least one active <a routerLink="../endpoints">endpoint</a>.</li>
+          <li>Define a 200 OK response for every active endpoint.</li>
+          <li>Activate at least one subscription plan in <a routerLink="../plans">Plans</a>.</li>
+        </ul>
+        @if (errors().length) {
+          <div class="notice error" role="alert">
+            <strong>Submission failed</strong>
+            <ul>@for (message of errors(); track $index) { <li>{{ message }}</li> }</ul>
+          </div>
+        }
+        @if (confirming()) {
+          <div class="confirm" role="group" aria-label="Confirm submission">
+            <strong>Submit this API for review?</strong>
+            <p>Editing pauses during review. Your API will appear on the marketplace only after approval.</p>
+            <div class="actions">
+              <button class="btn secondary" type="button" [disabled]="submitting()" (click)="confirming.set(false)">Cancel</button>
+              <button class="btn" type="button" [disabled]="submitting()" (click)="submit()">
+                {{ submitting() ? 'Submitting…' : 'Submit for review' }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="actions"><button type="button" class="btn" (click)="confirming.set(true)">Publish</button></div>
+        }
+      } @else if (state() === 'PENDING_REVIEW') {
+        <p>Your API is awaiting approval. Editing is paused and the listing remains private during review.</p>
+      } @else if (state() === 'REJECTED') {
+        <p>{{ project.rejectionReason || 'This submission was rejected.' }}</p>
+      } @else if (state() === 'PUBLISHED' || state() === 'ACTIVE') {
+        <p>Your API is published on the marketplace.</p>
+      }
+    </div>
+  }
+</section>

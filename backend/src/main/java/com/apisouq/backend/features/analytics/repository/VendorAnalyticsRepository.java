@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -17,6 +18,7 @@ public interface VendorAnalyticsRepository extends JpaRepository<ApiAnalytics, I
     @Query(value = "SELECT EXISTS(SELECT 1 FROM api_projects WHERE id = :apiId AND seller_id = :sellerId)", nativeQuery = true)
     boolean isOwner(@Param("apiId") Integer apiId, @Param("sellerId") Integer sellerId);
 
+    @Transactional
     @Modifying
     @Query(value = """
         INSERT INTO api_analytics (

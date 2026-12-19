@@ -1,6 +1,7 @@
 package com.apisouq.backend.features.checkout.job;
 
 import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
+import com.apisouq.backend.features.apikey.repository.ApiKeyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +22,7 @@ class SubscriptionCleanupJobTest {
 
     @Mock
     private SubscriptionRepository subscriptionRepository;
+    @Mock private ApiKeyRepository apiKeyRepository;
 
     private SubscriptionCleanupJob job;
 
@@ -28,7 +30,7 @@ class SubscriptionCleanupJobTest {
 
     @BeforeEach
     void setUp() {
-        job = new SubscriptionCleanupJob(subscriptionRepository, Clock.fixed(FIXED_NOW, ZoneOffset.UTC));
+        job = new SubscriptionCleanupJob(subscriptionRepository, apiKeyRepository, Clock.fixed(FIXED_NOW, ZoneOffset.UTC));
         ReflectionTestUtils.setField(job, "sessionLifetimeHours", 24L);
     }
 

@@ -194,4 +194,93 @@ class MarketplaceServiceTest {
             assertThat(result.getPageSize()).isEqualTo(7);
         }
     }
+
+    @Nested
+    @DisplayName("User Scoped Projects")
+    class UserScopedProjects {
+
+        @Test
+        @SuppressWarnings("unchecked")
+        void getMyProjects_mapsEntityFieldsAndLowestActivePrice() {
+            SubscriptionPlanEntity inactiveCheapPlan = SubscriptionPlanEntity.builder()
+                    .id(1)
+                    .price(new BigDecimal("1.00"))
+                    .isActive(false)
+                    .build();
+            SubscriptionPlanEntity activePlan = SubscriptionPlanEntity.builder()
+                    .id(2)
+                    .price(new BigDecimal("9.99"))
+                    .isActive(true)
+                    .build();
+
+            ApiProjectEntity entity = ApiProjectEntity.builder()
+                    .id(10)
+                    .title("Weather Pro API")
+                    .slug("weather-pro")
+                    .description("Live weather forecasts")
+                    .hostingType("PLATFORM_HOSTED")
+                    .thumbnailUrl("https://cdn.example.com/weather.png")
+                    .categories(Set.of())
+                    .languages(Set.of())
+                    .subscriptionPlans(Set.of(inactiveCheapPlan, activePlan))
+                    .build();
+
+            when(apiProjectRepository.findAll(any(Specification.class), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(entity)));
+
+            Page<ApiCardDto> result = marketplaceService.getMyProjects(
+                    42, ApiFilterRequest.builder().q("weather").build(), PageRequest.of(0, 12)
+            );
+
+            assertThat(result.getContent()).hasSize(1);
+            ApiCardDto card = result.getContent().getFirst();
+            assertThat(card.getId()).isEqualTo(10);
+            assertThat(card.getTitle()).isEqualTo("Weather Pro API");
+            assertThat(card.getHostingType()).isEqualTo("HOSTED");
+            assertThat(card.getStartingPrice()).isEqualByComparingTo("9.99");
+            verify(apiProjectRepository).findAll(any(Specification.class), any(Pageable.class));
+        }
+
+        @Test
+        @SuppressWarnings("unchecked")
+        void getSubscribedProjects_handlesNullFilterGracefully() {
+            when(apiProjectRepository.findAll(any(Specification.class), any(Pageable.class)))
+                    .thenReturn(Page.empty());
+
+            Page<ApiCardDto> result = marketplaceService.getSubscribedProjects(
+                    42, null, PageRequest.of(0, 12)
+            );
+
+            assertThat(result.getContent()).isEmpty();
+            verify(apiProjectRepository).findAll(any(Specification.class), any(Pageable.class));
+        }
+
+        @Test
+        void getMyProjects_throwsWhenMinPriceExceedsMaxPrice() {
+            ApiFilterRequest invalid = ApiFilterRequest.builder()
+                    .minPrice(new BigDecimal("50.00"))
+                    .maxPrice(new BigDecimal("10.00"))
+                    .build();
+
+            assertThatThrownBy(() -> marketplaceService.getMyProjects(42, invalid, PageRequest.of(0, 12)))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("minPrice cannot be greater than maxPrice");
+
+            verifyNoInteractions(apiProjectRepository);
+        }
+
+        @Test
+        void getSubscribedProjects_throwsWhenCreatedFromAfterCreatedTo() {
+            ApiFilterRequest invalid = ApiFilterRequest.builder()
+                    .createdFrom(LocalDate.of(2026, 12, 10))
+                    .createdTo(LocalDate.of(2026, 12, 1))
+                    .build();
+
+            assertThatThrownBy(() -> marketplaceService.getSubscribedProjects(42, invalid, PageRequest.of(0, 12)))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("createdFrom cannot be after createdTo");
+
+            verifyNoInteractions(apiProjectRepository);
+        }
+    }
 }

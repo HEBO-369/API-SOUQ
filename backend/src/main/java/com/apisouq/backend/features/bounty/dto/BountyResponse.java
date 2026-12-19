@@ -13,6 +13,7 @@ public record BountyResponse(
         BountyStatus status,
         LocalDateTime createdAt,
         long submissionsCount,
-        String buyerUsername
+        String buyerUsername,
+        Integer buyerId
 ) {
 }

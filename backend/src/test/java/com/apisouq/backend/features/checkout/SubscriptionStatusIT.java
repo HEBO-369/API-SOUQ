@@ -46,6 +46,8 @@ class SubscriptionStatusIT {
     }
 
     @Test
+    @Sql({"/sql/checkout-test-data.sql"})
+    @Sql(statements = "UPDATE subscription_plans SET request_limit=5 WHERE id=9101")
     void shouldAllowOwnerToReadOwnSubscriptionStatus() throws Exception {
         mockMvc.perform(get("/api/v1/subscriptions/{id}", OWNER_SUBSCRIPTION_ID)
                         .header(HttpHeaders.AUTHORIZATION, bearerTokenFor(OWNER_BUYER_ID)))
@@ -53,6 +55,7 @@ class SubscriptionStatusIT {
                 .andExpect(jsonPath("$.id").value(OWNER_SUBSCRIPTION_ID))
                 .andExpect(jsonPath("$.apiId").value(9101))
                 .andExpect(jsonPath("$.planId").value(9101))
+                .andExpect(jsonPath("$.requestLimit").value(10000))
                 .andExpect(jsonPath("$.apiTitle").value("Checkout OCR API"))
                 .andExpect(jsonPath("$.planName").value("Pro Monthly"))
                 .andExpect(jsonPath("$.status").value("ACTIVE"));

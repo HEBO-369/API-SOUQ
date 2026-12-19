@@ -1,5 +1,5 @@
 package com.apisouq.backend.features.gateway.security;
-
+import java.time.ZoneOffset;
 import com.apisouq.backend.features.apikey.dto.ApiKeyContext;
 import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.gateway.error.GatewayException;
@@ -39,8 +39,7 @@ public class SubscriptionAuthorizationService {
             );
         }
 
-        LocalDateTime now = LocalDateTime.now();
-
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         // 3. Check subscription start date
 
         if (context.startDate() == null

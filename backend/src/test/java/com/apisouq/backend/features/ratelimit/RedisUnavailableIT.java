@@ -47,7 +47,7 @@ class RedisUnavailableIT {
                 .andReturn().getResponse();
 
         assertThat(response.getStatus()).isEqualTo(503);
-        verify(requestForwarder, never()).forward(any(URI.class), any(GatewayRequest.class), any());
+        verify(requestForwarder, never()).forward(any(URI.class), any(GatewayRequest.class), any(), any());
     }
 
     @Test

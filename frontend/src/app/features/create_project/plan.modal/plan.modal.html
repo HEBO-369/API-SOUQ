@@ -1,0 +1,59 @@
+<dialog #dialog aria-labelledby="plan-title" (cancel)="$event.preventDefault(); cancel()">
+  <h2 id="plan-title">{{ plan() ? 'Edit plan' : 'Create plan' }}</h2>
+  <button type="button" class="close" aria-label="Close" [disabled]="saving()" (click)="cancel()">✕</button>
+  <p class="hint">{{ plan() ? 'Existing subscribers keep their purchased terms.' : 'Set the price and usage limits for this plan.' }}</p>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset [disabled]="saving()">
+      <div class="field">
+        <label for="plan-name">Plan name</label>
+        <input id="plan-name" formControlName="name" maxlength="150" autofocus placeholder="Professional">
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="err">Enter a name of up to 150 characters.</small>
+        }
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="price">Price (USD)</label>
+          <input id="price" type="number" formControlName="price" step="0.01" placeholder="5.00">
+          @if (form.controls.price.touched && form.controls.price.invalid) {
+            <small class="err">Enter $5.00 to $9,999,999,999.99 with up to two decimal places.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="duration">Duration in days</label>
+          <input id="duration" type="number" formControlName="durationDays" min="1" step="1">
+          @if (form.controls.durationDays.touched && form.controls.durationDays.invalid) {
+            <small class="err">Enter a positive whole number of days.</small>
+          }
+        </div>
+      </div>
+      @for (limit of limits; track limit.key) {
+        @let control = form.controls[limit.key];
+        <div class="field">
+          <div class="line">
+            <label [for]="limit.key">{{ limit.label }}</label>
+            <label class="check">
+              <input type="checkbox" [checked]="control.disabled" (change)="toggleLimit(limit.key)"
+                     [attr.aria-label]="'Unlimited ' + limit.label.toLowerCase()"> Unlimited
+            </label>
+          </div>
+          <input type="number" [id]="limit.key" [formControlName]="limit.key" min="1" step="1"
+                 [placeholder]="control.disabled ? 'Unlimited' : ''">
+          @if (control.touched && control.invalid) {
+            <small class="err">Enter a whole number from 1 to 2,147,483,647 or select Unlimited.</small>
+          }
+        </div>
+      }
+      <label class="check"><input type="checkbox" formControlName="isActive"> Active</label>
+      @if (errors().length) {
+        <div role="alert" class="server-error">
+          @for (message of errors(); track $index) { <p>{{ message }}</p> }
+        </div>
+      }
+      <div class="actions">
+        <button class="btn cancel" type="button" (click)="cancel()">Cancel</button>
+        <button class="btn" type="submit">{{ saving() ? 'Saving…' : plan() ? 'Save changes' : 'Create' }}</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>

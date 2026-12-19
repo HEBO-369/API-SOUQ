@@ -20,6 +20,9 @@ public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity
     @EntityGraph(attributePaths = {"apiProject", "plan"})
     Optional<SubscriptionEntity> findWithDetailsById(Integer id);
 
+    @EntityGraph(attributePaths = {"apiProject", "plan"})
+    List<SubscriptionEntity> findAllWithDetailsByBuyerIdOrderByCreatedAtDesc(Integer buyerId);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE SubscriptionEntity s

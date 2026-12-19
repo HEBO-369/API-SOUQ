@@ -15,7 +15,10 @@ import lombok.*;
 public class ApiRequestLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
+
+    @Column(name = "request_id", length = 64)
+    private String requestId;
 
     @Column(name = "buyer_id", nullable = false)
     private Integer buyerId;
@@ -31,6 +34,9 @@ public class ApiRequestLog {
 
     @Column(name = "endpoint_id", nullable = false)
     private Integer endpointId;
+
+    @Column(name = "http_method", length = 10)
+    private String httpMethod;
 
     @Column(name = "status_code")
     private Integer statusCode;

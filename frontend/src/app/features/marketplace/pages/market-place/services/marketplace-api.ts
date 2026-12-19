@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiCardDto, ApiFilter, FilterOptions, PageResponse } from '../models/marketplace.models';
+import { ApiCardDto, ApiDetailsDto, ApiFilter, FilterOptions, PageResponse } from '../models/marketplace.models';
 import { environment } from '../../../../../../enviroments/enviroment';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,15 @@ export class MarketplaceApi {
 
   getFilterOptions(): Observable<FilterOptions> {
     return this.http.get<FilterOptions>(`${this.baseUrl}/filters`);
+  }
+
+  getProjectDetails(idOrSlug: string): Observable<ApiDetailsDto> {
+    const trimmed = idOrSlug.trim();
+    const isNumeric = /^\d+$/.test(trimmed);
+    const url = isNumeric
+      ? `${this.baseUrl}/${trimmed}`
+      : `${this.baseUrl}/slug/${encodeURIComponent(trimmed)}`;
+    return this.http.get<ApiDetailsDto>(url);
   }
 
   search(

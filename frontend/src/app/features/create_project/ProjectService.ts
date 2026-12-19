@@ -21,6 +21,10 @@ export class ProjectService {
     return this.http.put<Project>(this.baseUrl, project);
   }
 
+  publish(projectId: number): Observable<Project> {
+    return this.http.post<Project>(`${this.baseUrl}/${projectId}/publish`, {});
+  }
+
   // ---- catalogs (everything the user can pick from) ----
   getCategories(): Observable<ProjectTag[]> {
     return this.http.get<ProjectTag[]>(`${this.baseUrl}/categories`);

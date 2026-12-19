@@ -20,6 +20,7 @@ export class ProjectSidebar {
       { label: 'Requests', route: `${base}/requests` },
       { label: 'Hub Listing', route: `${base}/hub-listing` },
       { label: 'EndPoints Of Project ', route: `${base}/endpoints` },
+      { label: 'Plans', route: `${base}/plans` },
       { label: 'Analytics', route: `${base}/analytics` },
       { label: 'Settings', route: `${base}/settings` },
     ];

@@ -12,4 +12,6 @@ public class StripeProperties {
     private String webhookSecret;
     private String successUrl = "http://localhost:4200/checkout/success";
     private String cancelUrl = "http://localhost:4200/marketplace?canceled=true";
+    private String onboardingReturnUrl = "http://localhost:4200/seller/stripe/return";
+    private String onboardingRefreshUrl = "http://localhost:4200/seller/stripe/refresh";
 }

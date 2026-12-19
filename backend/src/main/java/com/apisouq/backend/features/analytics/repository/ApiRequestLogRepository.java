@@ -180,7 +180,7 @@ public interface ApiRequestLogRepository extends JpaRepository<ApiRequestLog, Lo
     List<Object[]> fetchPlanDistribution(@Param("apiId") Integer apiId);
 
     @Query(value = """
-        SELECT u.id, u.username, sp.name, s.requests_used, sp.request_limit
+        SELECT u.id, u.username, sp.name, s.requests_used, s.request_limit
         FROM subscriptions s
         JOIN users u ON u.id = s.buyer_id
         JOIN subscription_plans sp ON sp.id = s.plan_id

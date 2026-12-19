@@ -18,6 +18,11 @@ function formatItem(item: any): string {
 export function extractErrors(e: HttpErrorResponse, fallback: string): string[] {
   if (e.status === 0) return ['Cannot reach the server. Check your connection.'];
   const body = e.error;
+  if (Array.isArray(body) && body.length) return body.map(formatItem);
+  if (body?.fieldErrors && !Array.isArray(body.fieldErrors)) {
+    const fields = Object.entries(body.fieldErrors);
+    if (fields.length) return fields.map(([field, message]) => field + " " + message);
+  }
   if (typeof body === 'string' && body.trim()) return [body];
   if (body && typeof body === 'object') {
     const list = [body.errors, body.violations, body.details, body.fieldErrors, body.validationErrors].find(
