@@ -1,18 +1,20 @@
 export type BountyStatus =
+  | 'PENDING'
   | 'OPEN'
-  | 'IN_REVIEW'
+  | 'FULFILLED'
+  | 'CLOSED'
+  | 'REJECTED';
+
+export type PublicBountyStatus =
+  | 'OPEN'
   | 'FULFILLED'
   | 'CLOSED';
-
-export type BuyerBountyStatus =
-  | BountyStatus
-  | 'PENDING'
-  | 'REJECTED';
 
 export type BountySubmissionStatus =
   | 'PENDING'
   | 'ACCEPTED'
-  | 'REJECTED';
+  | 'REJECTED'
+  | 'CLOSED';
 
 export interface Bounty {
   id: number;
@@ -22,7 +24,7 @@ export interface Bounty {
   status: BountyStatus;
   createdAt: string;
   submissionsCount: number;
-  buyerUsername: string;
+  buyerUsername?: string;
   buyerId?: number;
 }
 
@@ -37,11 +39,12 @@ export interface BuyerBounty {
   title: string;
   requirements: string;
   rewardAmount: number;
-  status: BuyerBountyStatus;
+  status: BountyStatus;
   createdAt: string;
   updatedAt: string;
   submissionsCount: number;
   editable: boolean;
+  rejectionReason?: string | null;
 }
 
 export interface BountyApiError {
@@ -79,9 +82,17 @@ export interface BountySubmissionResponse {
 }
 
 export const BOUNTY_STATUS_LABELS: Record<BountyStatus, string> = {
+  PENDING: 'Pending approval',
   OPEN: 'Open',
-  IN_REVIEW: 'In review',
   FULFILLED: 'Fulfilled',
+  CLOSED: 'Closed',
+  REJECTED: 'Rejected',
+};
+
+export const BOUNTY_SUBMISSION_STATUS_LABELS: Record<BountySubmissionStatus, string> = {
+  PENDING: 'Pending',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
   CLOSED: 'Closed',
 };
 

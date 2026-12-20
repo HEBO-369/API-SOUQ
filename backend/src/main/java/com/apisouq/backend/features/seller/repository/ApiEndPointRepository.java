@@ -15,6 +15,8 @@ public interface ApiEndPointRepository extends JpaRepository<ApiEndpointEntity,I
 //    Optional<ApiEndpointEntity> findByApiProjectEntityId(Integer projectId);
 //List<ApiEndpointEntity> findAllByApiProjectEntity(ApiProjectEntity apiProjectEntity);
     List<ApiEndpointEntity> findAllByApiProject_Id(Integer projectId);
+    List<ApiEndpointEntity> findAllByApiProject_IdAndIsActiveTrueOrderById(Integer projectId);
+    Optional<ApiEndpointEntity> findByIdAndApiProject_Id(Integer endpointId, Integer projectId);
     List<ApiEndpointEntity> findAllByNormalizedPathAndHttpMethodAndApiProject_Id(String normalizedPath,HttpMethod method,Integer projectId);
     List<ApiEndpointEntity>
     findAllByApiProject_IdAndHttpMethod(

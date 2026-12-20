@@ -55,7 +55,8 @@ public class BountyMapper {
                 bounty.getCreatedAt(),
                 bounty.getUpdatedAt(),
                 submissionsCount,
-                bounty.getStatus() == com.apisouq.backend.features.bounty.enums.BountyStatus.PENDING
+                bounty.getStatus() == com.apisouq.backend.features.bounty.enums.BountyStatus.PENDING,
+                bounty.getRejectionReason()
         );
     }
 

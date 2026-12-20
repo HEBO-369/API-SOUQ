@@ -56,8 +56,7 @@ public class BountyService {
 
         List<BountyEntity> bounties = status == null
                 ? bountyRepository.findPublicWithBuyerOrderedByCreatedAt(
-                        List.of(BountyStatus.OPEN, BountyStatus.IN_REVIEW,
-                                BountyStatus.FULFILLED, BountyStatus.CLOSED))
+                        List.of(BountyStatus.OPEN, BountyStatus.FULFILLED, BountyStatus.CLOSED))
                 : bountyRepository.findByStatusWithBuyerOrderedByCreatedAt(status);
 
         if (bounties.isEmpty()) {
@@ -156,7 +155,7 @@ public class BountyService {
         BountyEntity bounty = bountyRepository.findByIdForUpdate(bountyId)
                 .orElseThrow(BountyNotFoundException::new);
 
-        if (bounty.getStatus() != BountyStatus.OPEN && bounty.getStatus() != BountyStatus.IN_REVIEW) {
+        if (bounty.getStatus() != BountyStatus.OPEN) {
             throw new BountyConflictException("This bounty is no longer accepting submissions");
         }
 
@@ -237,11 +236,11 @@ public class BountyService {
         submission.setUpdatedAt(now);
         bountySubmissionRepository.save(submission);
 
-        bountySubmissionRepository.rejectOtherPendingSubmissions(
+        bountySubmissionRepository.closeOtherPendingSubmissions(
                 bountyId,
                 submissionId,
                 BountySubmissionStatus.PENDING,
-                BountySubmissionStatus.REJECTED,
+                BountySubmissionStatus.CLOSED,
                 now
         );
 
@@ -284,13 +283,21 @@ public class BountyService {
             throw new AccessDeniedException("Only the bounty creator can close this bounty");
         }
 
-        if (bounty.getStatus() != BountyStatus.OPEN && bounty.getStatus() != BountyStatus.IN_REVIEW) {
-            throw new BountyConflictException("Only open or in-review bounties can be closed");
+        if (bounty.getStatus() != BountyStatus.PENDING && bounty.getStatus() != BountyStatus.OPEN) {
+            throw new BountyConflictException("Only pending or open bounties can be closed");
         }
 
+        LocalDateTime now = LocalDateTime.now();
         bounty.setStatus(BountyStatus.CLOSED);
-        bounty.setUpdatedAt(LocalDateTime.now());
+        bounty.setUpdatedAt(now);
         bountyRepository.save(bounty);
+
+        bountySubmissionRepository.closePendingSubmissions(
+                bountyId,
+                BountySubmissionStatus.PENDING,
+                BountySubmissionStatus.CLOSED,
+                now
+        );
 
         long submissionCount = bountySubmissionRepository.countByBounty_Id(bountyId);
         return bountyMapper.toMyBountyResponse(bounty, submissionCount);
@@ -315,7 +322,7 @@ public class BountyService {
             );
         }
 
-        if (bounty.getStatus() != BountyStatus.OPEN && bounty.getStatus() != BountyStatus.IN_REVIEW) {
+        if (bounty.getStatus() != BountyStatus.OPEN) {
             throw new BountyConflictException("This bounty is not open for review");
         }
 

@@ -7,7 +7,6 @@ import com.apisouq.backend.features.checkout.gateway.StripeGateway.ParsedWebhook
 import com.apisouq.backend.features.checkout.repository.PaymentTransactionRepository;
 import com.apisouq.backend.features.checkout.repository.SubscriptionRepository;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
-import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
 import lombok.RequiredArgsConstructor;
@@ -65,22 +64,21 @@ public class FulfillmentService {
             return;
         }
 
-        SubscriptionPlanEntity plan = subscription.getPlan();
         Instant startInstant = Instant.now();
-        Instant endInstant = subscriptionDateCalculator.calculateEndDate(startInstant, plan.getDurationDays());
+        Instant endInstant = subscriptionDateCalculator.calculateEndDate(startInstant, subscription.getDurationDays());
 
         subscription.setStatus(SubscriptionStatus.ACTIVE);
         subscription.setStartDate(LocalDateTime.ofInstant(startInstant, ZoneOffset.UTC));
         subscription.setEndDate(LocalDateTime.ofInstant(endInstant, ZoneOffset.UTC));
         subscriptionRepository.saveAndFlush(subscription);
 
-        apiKeyService.issueInitialApiKey(subscription);
+        String rawApiKey = apiKeyService.issueInitialApiKey(subscription);
 
-        FeeBreakdown fees = feeCalculator.calculate(plan.getPrice());
+        FeeBreakdown fees = feeCalculator.calculate(subscription.getPurchasedPrice());
         PaymentTransactionEntity transaction = PaymentTransactionEntity.builder()
                 .buyerId(subscription.getBuyerId())
                 .subscription(subscription)
-                .amount(plan.getPrice())
+                .amount(subscription.getPurchasedPrice())
                 .platformFee(fees.platformFee())
                 .sellerAmount(fees.sellerAmount())
                 .externalReference(event.paymentIntentId())
@@ -90,6 +88,10 @@ public class FulfillmentService {
 
         apiProjectRepository.addRevenue(api.getId(), fees.sellerAmount());
         sellerRepository.addRevenue(api.getSeller().getUserId(), fees.sellerAmount());
+
+        if (rawApiKey != null) {
+            apiKeyService.storeRawKeyForOneTimeRetrieval(subscription.getId(), rawApiKey);
+        }
     }
 
     public void expireCheckoutSession(ParsedWebhookEvent event) {

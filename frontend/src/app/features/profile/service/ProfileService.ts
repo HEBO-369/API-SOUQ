@@ -1,15 +1,27 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable,map} from 'rxjs';
-import { User } from '../model/user';
+import { User} from '../model/user';
+
 import { environment } from '../../../../enviroments/enviroment';
 import {ApiCardDto,ApiFilter,PageResponse} from '../../marketplace/pages/market-place/models/marketplace.models';
+import { SubscriptionDetailsDTO } from '../model/SubscriptionDetailsDTO';
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
   // Change to your backend URL (better: put it in environment.ts)
   // private readonly baseUrl = 'http://localhost:8080';
 private readonly baseUrl = environment.apiBaseUrl;
   constructor(private http: HttpClient) {}
+
+getSubscriptionDetails(
+  subscriptionId: number
+): Observable<SubscriptionDetailsDTO> {
+  console.log(subscriptionId);
+  return this.http.get<SubscriptionDetailsDTO>(
+    `${this.baseUrl}/buyer/subscriptions/${subscriptionId}`
+  );
+}
+
 
   getUser(id: number): Observable<User> {
     const params = new HttpParams().set('id', id);
@@ -78,7 +90,7 @@ private readonly baseUrl = environment.apiBaseUrl;
   ): Observable<PageResponse<ApiCardDto>> {
     const params = this.buildFilterParams(filter, page, size, sort);
     return this.http
-      .get<any>(`${this.baseUrl}/api/v1/projects/mine`, { params })
+      .get<any>(`${this.baseUrl}/v1/projects/mine`, { params })
       .pipe(map((res) => this.normalizePage<ApiCardDto>(res)));
   }
 
@@ -90,7 +102,8 @@ private readonly baseUrl = environment.apiBaseUrl;
   ): Observable<PageResponse<ApiCardDto>> {
     const params = this.buildFilterParams(filter, page, size, sort);
     return this.http
-      .get<any>(`${this.baseUrl}/api/v1/projects/subscribed`, { params })
+      .get<any>(`${this.baseUrl}/v1/projects/subscribed`, { params })
       .pipe(map((res) => this.normalizePage<ApiCardDto>(res)));
   }
+  
 }

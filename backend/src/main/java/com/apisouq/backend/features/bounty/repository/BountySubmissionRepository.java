@@ -74,16 +74,30 @@ public interface BountySubmissionRepository
     @Modifying
     @Query("""
             update BountySubmissionEntity s
-            set s.status = :rejectedStatus, s.updatedAt = :updatedAt
+            set s.status = :closedStatus, s.updatedAt = :updatedAt
             where s.bounty.id = :bountyId
               and s.id <> :acceptedSubmissionId
               and s.status = :pendingStatus
             """)
-    int rejectOtherPendingSubmissions(
+    int closeOtherPendingSubmissions(
             @Param("bountyId") Integer bountyId,
             @Param("acceptedSubmissionId") Integer acceptedSubmissionId,
             @Param("pendingStatus") BountySubmissionStatus pendingStatus,
-            @Param("rejectedStatus") BountySubmissionStatus rejectedStatus,
+            @Param("closedStatus") BountySubmissionStatus closedStatus,
+            @Param("updatedAt") LocalDateTime updatedAt
+    );
+
+    @Modifying
+    @Query("""
+            update BountySubmissionEntity s
+            set s.status = :closedStatus, s.updatedAt = :updatedAt
+            where s.bounty.id = :bountyId
+              and s.status = :pendingStatus
+            """)
+    int closePendingSubmissions(
+            @Param("bountyId") Integer bountyId,
+            @Param("pendingStatus") BountySubmissionStatus pendingStatus,
+            @Param("closedStatus") BountySubmissionStatus closedStatus,
             @Param("updatedAt") LocalDateTime updatedAt
     );
 }

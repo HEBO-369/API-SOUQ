@@ -1,0 +1,179 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <h2>Bounty Moderation</h2>
+      <p class="sub">
+        {{ totalElements() }} {{ totalElements() === 1 ? 'bounty' : 'bounties' }} · review oldest submissions first
+      </p>
+    </div>
+    <div class="field">
+      <label for="bounty-status-filter">Status</label>
+      <select id="bounty-status-filter" [value]="status()" (change)="onStatusChange($event)">
+        @for (option of statuses; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert error" role="alert">{{ error() }}</div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert success" role="status">{{ successMessage() }}</div>
+  }
+
+  <div class="card table-card">
+    @if (loading()) {
+      <p class="empty" role="status">Loading bounties...</p>
+    } @else if (!error() && bounties().length === 0) {
+      <p class="empty">No bounties found for this status.</p>
+    } @else if (bounties().length > 0) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Bounty</th>
+              <th>Buyer</th>
+              <th>Reward</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (bounty of bounties(); track bounty.id) {
+              <tr>
+                <td>
+                  <span class="strong">{{ bounty.title }}</span>
+                  <small class="requirements-preview">{{ bounty.requirements }}</small>
+                  @if (bounty.rejectionReason) {
+                    <small class="rejection-note">Reason: {{ bounty.rejectionReason }}</small>
+                  }
+                </td>
+                <td>{{ bounty.buyerUsername || '—' }}</td>
+                <td class="mono">{{ bounty.rewardAmount | number: '1.0-2' }} USD</td>
+                <td class="mono">
+                  {{ bounty.createdAt ? (bounty.createdAt | date: 'dd MMM yyyy, HH:mm') : '—' }}
+                </td>
+                <td>
+                  <span
+                    class="tag"
+                    [class.tag-pending]="bounty.status === 'PENDING'"
+                    [class.tag-open]="bounty.status === 'OPEN'"
+                    [class.tag-fulfilled]="bounty.status === 'FULFILLED'"
+                    [class.tag-closed]="bounty.status === 'CLOSED'"
+                    [class.tag-rejected]="bounty.status === 'REJECTED'"
+                  >
+                    {{ bounty.status }}
+                  </span>
+                </td>
+                <td class="right">
+                  @if (bounty.status === 'PENDING') {
+                    <div class="row-actions">
+                      <button
+                        type="button"
+                        class="btn small approve"
+                        [disabled]="actionBusyId() !== null"
+                        (click)="approve(bounty)"
+                      >
+                        {{ actionBusyId() === bounty.id ? 'Approving...' : 'Approve' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn small reject"
+                        [disabled]="actionBusyId() !== null"
+                        (click)="openRejectDialog(bounty)"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="mono muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <footer class="pager">
+    <span class="mono">
+      Page {{ page() + 1 }} · {{ totalElements() }} {{ totalElements() === 1 ? 'bounty' : 'bounties' }}
+    </span>
+    <div class="pager-actions">
+      <button
+        class="btn small"
+        type="button"
+        (click)="previousPage()"
+        [disabled]="page() === 0 || loading()"
+      >
+        Previous
+      </button>
+      <button
+        class="btn small"
+        type="button"
+        (click)="nextPage()"
+        [disabled]="(page() + 1) * size() >= totalElements() || loading()"
+      >
+        Next
+      </button>
+    </div>
+  </footer>
+</section>
+
+@if (rejectingBounty(); as target) {
+  <app-modal-shell
+    title="Reject bounty"
+    [showCloseButton]="false"
+    (closed)="closeRejectDialog()"
+  >
+    <div class="reject-dialog-body">
+      <p>
+        Provide a rejection reason for <strong>{{ target.title }}</strong>. This will be shown to the buyer.
+      </p>
+
+      <div class="field">
+        <div class="reason-header">
+          <label for="bounty-reject-reason">Rejection reason</label>
+          <span class="mono char-count">{{ rejectReason().length }}/{{ maxReasonLength }}</span>
+        </div>
+        <textarea
+          id="bounty-reject-reason"
+          rows="4"
+          [attr.maxlength]="maxReasonLength"
+          [value]="rejectReason()"
+          (input)="onRejectReasonInput($event)"
+          placeholder="Explain why this bounty was rejected..."
+        ></textarea>
+      </div>
+
+      @if (rejectValidationError()) {
+        <p class="dialog-error" role="alert">{{ rejectValidationError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="btn small reject"
+          [disabled]="actionBusyId() !== null"
+          (click)="confirmReject()"
+        >
+          {{ actionBusyId() === target.id ? 'Rejecting...' : 'Confirm Reject' }}
+        </button>
+        <button
+          type="button"
+          class="btn small"
+          [disabled]="actionBusyId() !== null"
+          (click)="closeRejectDialog()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </app-modal-shell>
+}

@@ -1,8 +1,10 @@
 package com.apisouq.backend.features.checkout.service;
 
 import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import com.apisouq.backend.features.apikey.entity.ApiKeyStatus;
 import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
+import com.apisouq.backend.features.checkout.dto.ApiKeyRetrievalResponse;
 import com.apisouq.backend.features.checkout.dto.CheckoutPlanSummaryResponse;
 import com.apisouq.backend.features.checkout.dto.CreateCheckoutSessionResponse;
 import com.apisouq.backend.features.checkout.dto.SubscriptionStatusResponse;
@@ -43,7 +45,7 @@ public class CheckoutService {
         ApiProjectEntity api = plan.getApiProject();
 
 // Hide plans of unpublished/rejected APIs so buyers can't enumerate them by ID
-        if (!isApiPublished(api)) {
+        if (!api.isPublished()) {
             throw new ResourceNotFoundException("Subscription plan not found.");
         }
 
@@ -74,7 +76,7 @@ public class CheckoutService {
                 buyerId,
                 seller.getUserId(),
                 Boolean.TRUE.equals(plan.getIsActive()),
-                isApiPublished(api),
+                api.isPublished(),
                 seller.getStripeAccountId(),
                 Boolean.TRUE.equals(seller.getTransfersEnabled()),
                 hasActiveSubscription
@@ -97,7 +99,9 @@ public class CheckoutService {
                 .plan(plan)
                 .status(SubscriptionStatus.PENDING)
                 .requestsUsed(0)
-                // Snapshot of the plan limits: later plan edits must not change existing subscriptions.
+                // Snapshot of the purchased terms: later plan edits must not change existing subscriptions.
+                .purchasedPrice(plan.getPrice())
+                .durationDays(plan.getDurationDays())
                 .requestLimit(plan.getRequestLimit())
                 .rateLimitPerMinute(plan.getRateLimitPerMinute())
                 .build();
@@ -130,14 +134,13 @@ public class CheckoutService {
 
         syncExpirationIfNeeded(subscription);
 
-        String oneTimeKey = subscription.getStatus() == SubscriptionStatus.ACTIVE
-                ? apiKeyService.consumeOneTimePlaintextKey(subscription.getId())
-                : null;
-
         boolean hasActiveKey = apiKeyRepository.existsBySubscriptionIdAndStatus(
                 subscription.getId(), ApiKeyStatus.ACTIVE);
+        boolean apiKeyAvailable = subscription.getStatus() == SubscriptionStatus.ACTIVE
+                && hasActiveKey
+                && apiKeyService.hasAvailableRawKey(subscription.getId());
 
-        return toStatusResponse(subscription, hasActiveKey, oneTimeKey);
+        return toStatusResponse(subscription, hasActiveKey, apiKeyAvailable);
     }
 
     @Transactional
@@ -148,13 +151,43 @@ public class CheckoutService {
                     syncExpirationIfNeeded(sub);
                     boolean hasActiveKey = apiKeyRepository.existsBySubscriptionIdAndStatus(
                             sub.getId(), ApiKeyStatus.ACTIVE);
-                    return toStatusResponse(sub, hasActiveKey, null);
+                    boolean apiKeyAvailable = sub.getStatus() == SubscriptionStatus.ACTIVE
+                            && hasActiveKey
+                            && apiKeyService.hasAvailableRawKey(sub.getId());
+                    return toStatusResponse(sub, hasActiveKey, apiKeyAvailable);
                 })
                 .toList();
     }
 
     @Transactional
-    public SubscriptionStatusResponse rotateSubscriptionApiKey(Integer buyerId, Integer subscriptionId) {
+    public ApiKeyRetrievalResponse retrieveOneTimeApiKey(Integer buyerId, Integer subscriptionId) {
+        SubscriptionEntity subscription = subscriptionRepository.findWithDetailsById(subscriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Subscription not found."));
+
+        if (!subscription.getBuyerId().equals(buyerId)) {
+            throw new AccessDeniedException("You are not authorized to access this subscription's API key.");
+        }
+
+        syncExpirationIfNeeded(subscription);
+
+        if (subscription.getStatus() != SubscriptionStatus.ACTIVE) {
+            throw new IllegalStateException("Subscription is not active.");
+        }
+
+        if (!apiKeyRepository.existsBySubscriptionIdAndStatus(subscriptionId, ApiKeyStatus.ACTIVE)) {
+            throw new ResourceNotFoundException("No active API key found for this subscription.");
+        }
+
+        String rawApiKey = apiKeyService.consumeOneTimePlaintextKey(subscriptionId);
+        if (rawApiKey == null || rawApiKey.isBlank()) {
+            throw new IllegalStateException("API key has already been retrieved or is no longer available.");
+        }
+
+        return new ApiKeyRetrievalResponse(subscriptionId, rawApiKey);
+    }
+
+    @Transactional
+    public ApiKeyRetrievalResponse rotateSubscriptionApiKey(Integer buyerId, Integer subscriptionId) {
         SubscriptionEntity subscription = subscriptionRepository.findWithDetailsById(subscriptionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription not found."));
 
@@ -169,7 +202,7 @@ public class CheckoutService {
         }
 
         String newPlaintextKey = apiKeyService.rotateApiKey(subscription);
-        return toStatusResponse(subscription, true, newPlaintextKey);
+        return new ApiKeyRetrievalResponse(subscription.getId(), newPlaintextKey);
     }
 
     private void syncExpirationIfNeeded(SubscriptionEntity subscription) {
@@ -190,7 +223,7 @@ public class CheckoutService {
     private SubscriptionStatusResponse toStatusResponse(
             SubscriptionEntity subscription,
             boolean hasActiveKey,
-            String plaintextApiKey
+            boolean apiKeyAvailable
     ) {
         return new SubscriptionStatusResponse(
                 subscription.getId(),
@@ -202,14 +235,9 @@ public class CheckoutService {
                 subscription.getStartDate(),
                 subscription.getEndDate(),
                 subscription.getRequestsUsed(),
-                subscription.getPlan().getRequestLimit(),
+                subscription.getRequestLimit(),
                 hasActiveKey,
-                plaintextApiKey
+                apiKeyAvailable
         );
-    }
-
-    private boolean isApiPublished(ApiProjectEntity api) {
-        String status = api.getStatus();
-        return "PUBLISHED".equalsIgnoreCase(status) || "ACTIVE".equalsIgnoreCase(status);
     }
 }

@@ -29,6 +29,7 @@ class SessionExpiryTest {
     @Mock private ApiProjectRepository apiProjectRepository;
     @Mock private SellerRepository sellerRepository;
     @Mock private FeeCalculator feeCalculator;
+    @Mock private ApiKeyService apiKeyService;
     @Mock private SubscriptionDateCalculator dateCalculator;
 
     private FulfillmentService fulfillmentService;
@@ -41,7 +42,7 @@ class SessionExpiryTest {
                 apiProjectRepository,
                 sellerRepository,
                 feeCalculator,
-                dateCalculator
+                dateCalculator, apiKeyService
         );
     }
 

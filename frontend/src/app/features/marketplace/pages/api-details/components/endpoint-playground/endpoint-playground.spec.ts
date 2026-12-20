@@ -18,12 +18,12 @@ describe('EndpointPlaygroundComponent', () => {
       description: null,
       httpMethod: 'GET',
       path: '/weather/current',
-      ioSchema: { input: { city: 'string' }, output: { temp_c: 'number' } },
-      dummyInputData: { city: 'Alexandria' },
+      ioSchema: { queryParams: [{ name: 'city', type: 'string' }] },
+      dummyInputData: { queryParams: { city: 'Alexandria' } },
       dummyOutputData: null,
     });
 
-    expect(fixture.componentInstance.paramValues()['city']).toBe('Alexandria');
+    expect(fixture.componentInstance.queryValues()['city']).toBe('Alexandria');
     expect(fixture.componentInstance.codeSnippet()).toContain('curl -X GET');
     expect(fixture.componentInstance.codeSnippet()).toContain('city=Alexandria');
   });
@@ -35,13 +35,26 @@ describe('EndpointPlaygroundComponent', () => {
       description: null,
       httpMethod: 'GET',
       path: '/weather/{city}/now',
-      ioSchema: { input: { city: 'string' } },
-      dummyInputData: { city: 'Cairo' },
+      ioSchema: { pathParams: [{ name: 'city', type: 'string' }] },
+      dummyInputData: { pathParams: { city: 'Cairo' } },
       dummyOutputData: null,
     });
 
     expect(fixture.componentInstance.resolvedPath()).toBe('/weather/Cairo/now');
     expect(fixture.componentInstance.requestUrl()).not.toContain('{city}');
     expect(fixture.componentInstance.requestUrl()).not.toContain('city=Cairo');
+
+    const root = fixture.nativeElement;
+    const city = root.querySelector('#path-city');
+    city.value = 'Alexandria';
+    city.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(root.querySelector('.code-box').textContent).toContain('/weather/Alexandria/now');
+    root.querySelector('[aria-label="Hide preview"]').click();
+    fixture.detectChanges();
+    expect(root.querySelector('.code-box')).toBeNull();
+    root.querySelector('[aria-label="Show preview"]').click();
+    fixture.detectChanges();
+    expect(root.querySelector('.code-box').textContent).toContain('/weather/Alexandria/now');
   });
 });

@@ -208,13 +208,13 @@ List<String> names=new ArrayList<>();
 
             }}
 if(names.size()!=params.size()){
-    errorCollector.add("param","","");
+    errorCollector.add("param","","make the path paramter consisit with path ");
     return false;
 }
 for(int i=0;i<names.size();++i){
     if(!names.get(i).equals(params.get(i).getName())){
 //        System.out.println("errororrrrrrrrooooooooooooooooooooooooooooooooooooooooooo");
-        errorCollector.add("param","","");
+        errorCollector.add("param","path","make the path paramter consisit with path ");
 
         return false;
     }

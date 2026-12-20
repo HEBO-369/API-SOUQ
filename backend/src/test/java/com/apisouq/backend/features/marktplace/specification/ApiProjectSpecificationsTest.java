@@ -4,6 +4,7 @@ import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.buyer.entity.BuyerEntity;
 import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import com.apisouq.backend.features.seller.entity.SubscriptionPlanEntity;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
@@ -117,6 +118,16 @@ class ApiProjectSpecificationsTest {
                 .price(new BigDecimal("10.00"))
                 .isActive(true)
                 .build());
+    }
+
+    @Test
+    void pendingReviewOverridesLegacyPublishedStatus() {
+        sellerOneApi.setState(ApiProjectStatus.PENDING_REVIEW);
+        apiProjectRepository.saveAndFlush(sellerOneApi);
+        assertThat(apiProjectRepository.findAll(ApiProjectSpecifications.isPublished()))
+                .extracting(ApiProjectEntity::getId)
+                .doesNotContain(sellerOneApi.getId())
+                .contains(sellerTwoActiveApi.getId());
     }
 
     @Test

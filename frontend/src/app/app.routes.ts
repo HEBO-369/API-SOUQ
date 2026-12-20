@@ -38,6 +38,10 @@ export const routes: Routes = [
             .then(m => m.EndpointDetail),
       },
       {
+        path: 'plans',
+        loadComponent: () => import('./features/create_project/plans.list/plans.list').then(m => m.PlansList),
+      },
+      {
         path: 'analytics',
         loadComponent: () =>
           import('./features/analytics/pages/analytics-dashboard/analytics-dashboard')
@@ -46,8 +50,7 @@ export const routes: Routes = [
       {
         path: 'settings',
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
-        data: { title: 'Settings' },
+          import('./features/create_project/project.settings/project.settings').then(m => m.ProjectSettings),
       },
     ],
   },
@@ -173,6 +176,13 @@ export const routes: Routes = [
             .then(m => m.AdminReviewDetails),
       },
       {
+        path: 'admin/bounties',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('./features/admin/pages/admin-bounty-review/admin-bounty-review')
+            .then(m => m.AdminBountyReview),
+      },
+      {
         path: 'profile',
         canActivate: [loggedInGuard],
         loadComponent: () =>
@@ -190,7 +200,7 @@ export const routes: Routes = [
         path: 'admin/support',
         canActivate: [roleGuard(['admin'])],
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
+          import('./features/support/pages/admin-support/admin-support').then(m => m.AdminSupport),
         data: { title: 'Support Tickets (Admin)' },
       },
       {

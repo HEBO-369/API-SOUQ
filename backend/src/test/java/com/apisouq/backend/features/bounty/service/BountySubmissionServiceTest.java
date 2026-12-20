@@ -3,6 +3,9 @@ package com.apisouq.backend.features.bounty.service;
 import com.apisouq.backend.common.exception.BountyConflictException;
 import com.apisouq.backend.common.exception.BountyNotFoundException;
 import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import com.apisouq.backend.features.adminreview.dto.AdminBountyDto;
+import com.apisouq.backend.features.adminreview.dto.RejectBountyRequest;
+import com.apisouq.backend.features.adminreview.service.AdminBountyReviewService;
 import com.apisouq.backend.features.auth.entity.UserEntity;
 import com.apisouq.backend.features.bounty.dto.BountyResponse;
 import com.apisouq.backend.features.bounty.dto.BountySubmissionRequest;
@@ -23,6 +26,8 @@ import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import com.apisouq.backend.features.seller.entity.SellerEntity;
 import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.repository.SellerRepository;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -60,6 +65,7 @@ class BountySubmissionServiceTest {
     private SellerRepository sellerRepository;
 
     private BountyService bountyService;
+    private AdminBountyReviewService adminBountyReviewService;
 
     @BeforeEach
     void setUp() {
@@ -72,6 +78,7 @@ class BountySubmissionServiceTest {
                 sellerRepository,
                 new PlatformProperties()
         );
+        adminBountyReviewService = new AdminBountyReviewService(bountyRepository);
     }
 
     @Test
@@ -109,7 +116,7 @@ class BountySubmissionServiceTest {
 
     @Test
     void submitSolution_publishedStateAndBlankNotes_succeedsWithNullNotes() {
-        BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.IN_REVIEW);
+        BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.OPEN);
         ApiProjectEntity api = makeApi(50, 2, "seller_two", ApiProjectStatus.PUBLISHED, null);
 
         when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
@@ -271,10 +278,10 @@ class BountySubmissionServiceTest {
         assertEquals("https://example.com/thumb.png", response.api().thumbnailUrl());
         assertEquals(BountyStatus.FULFILLED, bounty.getStatus());
         verify(bountySubmissionRepository).save(submission);
-        verify(bountySubmissionRepository).rejectOtherPendingSubmissions(
+        verify(bountySubmissionRepository).closeOtherPendingSubmissions(
                 eq(10), eq(77),
                 eq(BountySubmissionStatus.PENDING),
-                eq(BountySubmissionStatus.REJECTED),
+                eq(BountySubmissionStatus.CLOSED),
                 any(LocalDateTime.class)
         );
         verify(bountyRepository).save(bounty);
@@ -283,7 +290,7 @@ class BountySubmissionServiceTest {
 
     @Test
     void acceptSubmission_smallReward_awardsNetWithoutFiveDollarMinimum() {
-        BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.IN_REVIEW);
+        BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.OPEN);
         bounty.setRewardAmount(new BigDecimal("1.00"));
         ApiProjectEntity api = makeApi(50, 2, "seller_two", ApiProjectStatus.PUBLISHED, "ACTIVE");
         BountySubmissionEntity submission = BountySubmissionEntity.builder()
@@ -325,7 +332,7 @@ class BountySubmissionServiceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = BountySubmissionStatus.class, names = {"ACCEPTED", "REJECTED"})
+    @EnumSource(value = BountySubmissionStatus.class, names = {"ACCEPTED", "REJECTED", "CLOSED"})
     void acceptSubmission_nonPendingSubmission_throwsConflict(BountySubmissionStatus subStatus) {
         BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.OPEN);
         ApiProjectEntity api = makeApi(50, 2, "seller_two", ApiProjectStatus.PUBLISHED, "ACTIVE");
@@ -401,8 +408,8 @@ class BountySubmissionServiceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = BountyStatus.class, names = {"OPEN", "IN_REVIEW"})
-    void closeBounty_openOrInReviewByOwner_setsClosed(BountyStatus initialStatus) {
+    @EnumSource(value = BountyStatus.class, names = {"PENDING", "OPEN"})
+    void closeBounty_pendingOrOpenByOwner_setsClosedAndClosesPendingSubmissions(BountyStatus initialStatus) {
         BountyEntity bounty = makeBounty(10, 1, "buyer_one", initialStatus);
         when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
         when(bountySubmissionRepository.countByBounty_Id(10)).thenReturn(2L);
@@ -412,6 +419,12 @@ class BountySubmissionServiceTest {
         assertEquals(BountyStatus.CLOSED, response.status());
         assertEquals(2L, response.submissionsCount());
         verify(bountyRepository).save(bounty);
+        verify(bountySubmissionRepository).closePendingSubmissions(
+                eq(10),
+                eq(BountySubmissionStatus.PENDING),
+                eq(BountySubmissionStatus.CLOSED),
+                any(LocalDateTime.class)
+        );
     }
 
     @Test
@@ -421,15 +434,71 @@ class BountySubmissionServiceTest {
 
         assertThrows(AccessDeniedException.class, () -> bountyService.closeBounty(10, 2));
         verify(bountyRepository, never()).save(any());
+        verify(bountySubmissionRepository, never()).closePendingSubmissions(any(), any(), any(), any());
     }
 
     @ParameterizedTest
-    @EnumSource(value = BountyStatus.class, names = {"FULFILLED", "CLOSED", "PENDING", "REJECTED"})
+    @EnumSource(value = BountyStatus.class, names = {"FULFILLED", "CLOSED", "REJECTED"})
     void closeBounty_invalidStatus_throwsConflict(BountyStatus status) {
         BountyEntity bounty = makeBounty(10, 1, "buyer_one", status);
         when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
 
         assertThrows(BountyConflictException.class, () -> bountyService.closeBounty(10, 1));
+        verify(bountyRepository, never()).save(any());
+        verify(bountySubmissionRepository, never()).closePendingSubmissions(any(), any(), any(), any());
+    }
+
+    @Test
+    void adminApprove_pendingBounty_transitionsToOpen() {
+        BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.PENDING);
+        when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
+
+        AdminBountyDto result = adminBountyReviewService.approve(10);
+
+        assertEquals(BountyStatus.OPEN, result.status());
+        assertNull(result.rejectionReason());
+        verify(bountyRepository).save(bounty);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BountyStatus.class, names = {"OPEN", "FULFILLED", "CLOSED", "REJECTED"})
+    void adminApprove_nonPendingBounty_throwsConflict(BountyStatus status) {
+        BountyEntity bounty = makeBounty(10, 1, "buyer_one", status);
+        when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
+
+        assertThrows(BountyConflictException.class, () -> adminBountyReviewService.approve(10));
+        verify(bountyRepository, never()).save(any());
+    }
+
+    @Test
+    void adminReject_pendingBounty_transitionsToRejectedAndStoresReason() {
+        BountyEntity bounty = makeBounty(10, 1, "buyer_one", BountyStatus.PENDING);
+        when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
+
+        AdminBountyDto result = adminBountyReviewService.reject(10, "  Incomplete requirements  ");
+
+        assertEquals(BountyStatus.REJECTED, result.status());
+        assertEquals("Incomplete requirements", result.rejectionReason());
+        assertEquals("Incomplete requirements", bounty.getRejectionReason());
+        verify(bountyRepository).save(bounty);
+    }
+
+    @Test
+    void adminReject_blankReason_failsValidationAndThrows() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        assertFalse(validator.validate(new RejectBountyRequest("   ")).isEmpty());
+
+        assertThrows(IllegalArgumentException.class, () -> adminBountyReviewService.reject(10, "   "));
+        verify(bountyRepository, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BountyStatus.class, names = {"OPEN", "FULFILLED", "CLOSED", "REJECTED"})
+    void adminReject_nonPendingBounty_throwsConflict(BountyStatus status) {
+        BountyEntity bounty = makeBounty(10, 1, "buyer_one", status);
+        when(bountyRepository.findByIdForUpdate(10)).thenReturn(Optional.of(bounty));
+
+        assertThrows(BountyConflictException.class, () -> adminBountyReviewService.reject(10, "Not valid"));
         verify(bountyRepository, never()).save(any());
     }
 

@@ -14,5 +14,5 @@ public record SubscriptionStatusResponse(
         Integer requestsUsed,
         Integer requestLimit,
         boolean hasActiveApiKey,
-        String apiKey
+        boolean apiKeyAvailable
 ) {}

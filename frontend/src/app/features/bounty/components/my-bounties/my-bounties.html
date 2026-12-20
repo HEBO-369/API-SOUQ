@@ -22,7 +22,6 @@
             <span
               class="status-badge"
               [class.open]="bounty.status === 'OPEN'"
-              [class.in-review]="bounty.status === 'IN_REVIEW'"
               [class.fulfilled]="bounty.status === 'FULFILLED'"
               [class.closed]="bounty.status === 'CLOSED'"
               [class.pending]="bounty.status === 'PENDING'"
@@ -37,6 +36,11 @@
           </div>
 
           <p class="status-message">{{ statusMessage(bounty.status) }}</p>
+          @if (bounty.status === 'REJECTED' && bounty.rejectionReason) {
+            <p class="rejection-reason">
+              <strong>Reason:</strong> {{ bounty.rejectionReason }}
+            </p>
+          }
           <p class="buyer-dates">
             {{ postedDate(bounty.createdAt) }}
             @if (updatedDate(bounty.createdAt, bounty.updatedAt); as updated) {
@@ -44,7 +48,7 @@
             }
           </p>
 
-          @if (bounty.status === 'OPEN' || bounty.status === 'IN_REVIEW' ||
+          @if (bounty.status === 'OPEN' ||
                bounty.status === 'FULFILLED' || bounty.status === 'CLOSED') {
             <p class="submission-count">
               {{ bounty.submissionsCount }}
@@ -61,15 +65,13 @@
             >
               Edit
             </button>
-            @if (bounty.status === 'PENDING' ||
-                 bounty.status === 'OPEN' ||
-                 bounty.status === 'IN_REVIEW') {
+            @if (bounty.status === 'PENDING' || bounty.status === 'OPEN') {
               <button
                 type="button"
                 class="danger-button"
-                (click)="deleteOrClose(bounty)"
+                (click)="cancelOrClose(bounty)"
               >
-                {{ bounty.status === 'PENDING' ? 'Delete' : 'Close' }}
+                {{ bounty.status === 'PENDING' ? 'Cancel' : 'Close' }}
               </button>
             }
           </div>

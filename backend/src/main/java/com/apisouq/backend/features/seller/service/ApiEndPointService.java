@@ -12,11 +12,10 @@ import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import com.apisouq.backend.features.seller.mapper.EndPointMapp;
 import com.apisouq.backend.features.seller.repository.ApiEndPointRepository;
-import com.apisouq.backend.features.seller.repository.ApiProjectRepository;
 import com.apisouq.backend.features.seller.validation.ErrorCollector;
-import com.apisouq.backend.features.seller.validation.ValidationError;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.apisouq.backend.common.exception.ResourceNotFoundException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -26,16 +25,18 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ApiEndPointService {
     private  final  ProjectOwnershipService projectOwnershipService;
-    @Autowired
-    ApiEndPointRepository apiEndPointRepository;
-    @Autowired
-ApiProjectRepository apiProjectRepository;
+    private final ApiEndPointRepository apiEndPointRepository;
 
+    private ApiEndpointEntity endpoint(Integer projectId, Integer endpointId) {
+        return apiEndPointRepository.findByIdAndApiProject_Id(endpointId, projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("Endpoint not found for this project."));
+    }
 
-
+    @Transactional
     public ApiEndPointDTO updateEndPoint(ApiEndPointDTO dto) {
 
-        ApiProjectEntity project =projectOwnershipService.requireOwnedProject(dto.getApiProjectID());
+        ApiProjectEntity project =projectOwnershipService.requireEditableProject(dto.getApiProjectID());
+        ApiEndpointEntity apiEndpointEntity = endpoint(project.getId(), dto.getId());
 
         validateEndpoint(dto);
 
@@ -47,9 +48,6 @@ ApiProjectRepository apiProjectRepository;
        }
 
 
-        ApiEndpointEntity apiEndpointEntity=apiEndPointRepository.findById(dto.getId())
-                .orElseThrow(()->new RuntimeException("not found this endpoint to update it "));
-
         ApiEndpointEntity entity = EndPointMapp.toEntity(dto, project,apiEndpointEntity);
 entity.setNormalizedPath(normalizedPath);
         ApiEndpointEntity savedEntity = apiEndPointRepository.save(entity);
@@ -57,9 +55,12 @@ entity.setNormalizedPath(normalizedPath);
         return EndPointMapp.toDTO(savedEntity);
     }
 
-//we just need to add check here this user have this endpoint but we need to delete user have it
-    public void deleteEndPoint(Integer endPointID){
-        apiEndPointRepository.deleteById(endPointID);
+    @Transactional
+    public void deleteEndPoint(Integer endPointID) {
+        ApiEndpointEntity endpoint = apiEndPointRepository.findById(endPointID)
+                .orElseThrow(() -> new ResourceNotFoundException("Endpoint not found."));
+        projectOwnershipService.requireEditableProject(endpoint.getApiProject().getId());
+        apiEndPointRepository.delete(endpoint);
     }
 
     public List<EndPointCard> getAllEndpointsOfProject(Integer projectId){
@@ -73,21 +74,14 @@ entity.setNormalizedPath(normalizedPath);
            return  dtos;
     }
 
-    public ApiEndPointDTO getCertainEndPoint(Integer projectId,Integer endPointId){
-
-        ApiProjectEntity project =projectOwnershipService.requireOwnedProject(projectId);
-
-        ApiEndpointEntity apiEndpointEntity=  apiEndPointRepository.
-              findById(endPointId).orElseThrow(()->new RuntimeException("not endpoint with this id"));
-    return EndPointMapp.toDTO(apiEndpointEntity);
+    public ApiEndPointDTO getCertainEndPoint(Integer projectId, Integer endPointId) {
+        projectOwnershipService.requireOwnedProject(projectId);
+        return EndPointMapp.toDTO(endpoint(projectId, endPointId));
     }
 
-public EndPointCard initializeEndPoint(EndPointCard endPointCard){
-
-
-    ApiProjectEntity apiProjectEntity =projectOwnershipService.requireOwnedProject(endPointCard.getProjectId());
-
-
+    @Transactional
+    public EndPointCard initializeEndPoint(EndPointCard endPointCard) {
+        ApiProjectEntity apiProjectEntity = projectOwnershipService.requireEditableProject(endPointCard.getProjectId());
         ApiEndpointEntity apiEndpointEntity=new ApiEndpointEntity();
          apiEndpointEntity=EndPointMapp.toEntityFromCard(endPointCard,apiProjectEntity,apiEndpointEntity);
             apiEndpointEntity=apiEndPointRepository.save(apiEndpointEntity);

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Bounty, BountyStatus } from '../../../../models';
+import { BOUNTY_STATUS_LABELS, Bounty } from '../../../../models';
 import { MOCK_BOUNTIES } from '../../../../mocks/mock-data';
 @Component({
   selector: 'app-bounties',
@@ -13,12 +13,7 @@ import { MOCK_BOUNTIES } from '../../../../mocks/mock-data';
 export class BountiesComponent implements OnInit {
   isLoading = true;
 
-  readonly statusLabels: Record<BountyStatus, string> = {
-    OPEN: 'Open',
-    IN_REVIEW: 'In review',
-    FULFILLED: 'Fulfilled',
-    CLOSED: 'Closed',
-  };
+  readonly statusLabels = BOUNTY_STATUS_LABELS;
 
   bounties: Bounty[] = [];
 

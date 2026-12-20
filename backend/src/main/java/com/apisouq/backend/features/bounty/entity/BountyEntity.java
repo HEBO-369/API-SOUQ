@@ -40,6 +40,9 @@ public class BountyEntity {
     @Column(length = 50)
     private BountyStatus status;
 
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

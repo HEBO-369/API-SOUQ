@@ -119,6 +119,11 @@ public class ApiProjectEntity {
     @OneToMany(mappedBy = "apiProject", fetch = FetchType.LAZY)
     private Set<SubscriptionPlanEntity> subscriptionPlans = new HashSet<>();
 
+    public boolean isPublished() {
+        return state != null ? state == ApiProjectStatus.PUBLISHED
+                : "PUBLISHED".equalsIgnoreCase(status) || "ACTIVE".equalsIgnoreCase(status);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

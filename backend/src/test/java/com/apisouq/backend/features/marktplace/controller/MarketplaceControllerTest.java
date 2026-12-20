@@ -63,13 +63,13 @@ class MarketplaceControllerTest {
     @Test
     void getMyProjects_withoutAuth_returnsForbidden() throws Exception {
         mockMvc.perform(get("/api/v1/projects/mine"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     void getSubscribedProjects_withoutAuth_returnsForbidden() throws Exception {
         mockMvc.perform(get("/api/v1/projects/subscribed"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

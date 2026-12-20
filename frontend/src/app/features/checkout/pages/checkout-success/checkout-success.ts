@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, switchMap, take, takeUntil, timer } from 'rxjs';
+import { Subject, exhaustMap, take, takeUntil, timer } from 'rxjs';
 import { SubscriptionStatusResponse } from '../../models/checkout.models';
 import { CheckoutService } from '../../services/checkout.service';
 
@@ -46,7 +46,7 @@ export class CheckoutSuccessPage {
     timer(0, POLL_INTERVAL_MS)
       .pipe(
         take(MAX_POLL_ATTEMPTS),
-        switchMap(() => this.checkoutService.getSubscriptionStatus(subscriptionId)),
+        exhaustMap(() => this.checkoutService.getSubscriptionStatus(subscriptionId)),
         takeUntil(this.stopPolling$),
         takeUntilDestroyed(this.destroyRef),
       )

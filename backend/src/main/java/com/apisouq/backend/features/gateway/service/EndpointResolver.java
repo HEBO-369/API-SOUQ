@@ -77,6 +77,7 @@ return apiProjectEntity;
         PathPattern bestPattern=null;
 PathPatternParser pathPatternParser=new PathPatternParser();
         for (ApiEndpointEntity e:apiEndpointEntities){
+            if (!Boolean.TRUE.equals(e.getIsActive()) || e.getPath() == null) continue;
 
             PathPattern pattern=  pathPatternParser.parse(e.getPath());
             boolean matches = pattern.matches(incomingPath);

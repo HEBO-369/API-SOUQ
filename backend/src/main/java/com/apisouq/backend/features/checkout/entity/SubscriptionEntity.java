@@ -8,6 +8,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -58,6 +59,12 @@ public class SubscriptionEntity {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Column(name = "purchased_price", precision = 12, scale = 2, updatable = false)
+    private BigDecimal purchasedPrice;
+
+    @Column(name = "duration_days", updatable = false)
+    private Integer durationDays;
 
     @Column(name = "request_limit")
     private Integer requestLimit;

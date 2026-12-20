@@ -7,6 +7,8 @@ import com.apisouq.backend.features.seller.entity.SellerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -22,6 +24,9 @@ import java.math.BigDecimal;
 public interface ApiProjectRepository extends JpaRepository<ApiProjectEntity, Integer>,
         JpaSpecificationExecutor<ApiProjectEntity> {
 
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ApiProjectEntity> findForUpdateById(Integer id);
 
     Optional<ApiProjectEntity> findBySlug(String slug);
     List<ApiProjectEntity>findAllBySeller(SellerEntity seller);

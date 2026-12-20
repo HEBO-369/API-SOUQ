@@ -67,7 +67,9 @@ class MarketPlaceServiceDetailsTest {
         endpoint.setDummyOutputData(JsonNodeFactory.instance.objectNode());
 
         when(apiProjectRepository.findById(1)).thenReturn(Optional.of(project));
-        when(apiEndPointRepository.findAllByApiProject_Id(1)).thenReturn(List.of(endpoint));
+        ApiEndpointEntity inactive = new ApiEndpointEntity();
+        inactive.setIsActive(false);
+        when(apiEndPointRepository.findAllByApiProject_Id(1)).thenReturn(List.of(endpoint, inactive));
         when(apiMediaRepository.findAllByApiProject_IdOrderByIdAsc(1)).thenReturn(List.of());
 
         ApiDetailsDto dto = marketPlaceService.getApiDetailsById(1);

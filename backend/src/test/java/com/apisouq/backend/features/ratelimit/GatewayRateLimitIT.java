@@ -55,7 +55,7 @@ class GatewayRateLimitIT extends AbstractRedisIT {
     }
 
     private void providerAnswers(int status) {
-        when(requestForwarder.forward(any(URI.class), any(GatewayRequest.class), any()))
+        when(requestForwarder.forward(any(URI.class), any(GatewayRequest.class), any(), any()))
                 .thenReturn(ResponseEntity.status(status).body(new byte[0]));
     }
 
