@@ -1,0 +1,22 @@
+<div class="modal-backdrop" (click)="closeOnBackdrop($event)">
+  <section
+    #dialog
+    class="modal-shell"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="title"
+  >
+    <ng-content></ng-content>
+    @if (showCloseButton) {
+      <button
+        #closeButton
+        type="button"
+        class="shell-close"
+        [attr.aria-label]="'Close ' + title"
+        (click)="close()"
+      >
+        Close
+      </button>
+    }
+  </section>
+</div>

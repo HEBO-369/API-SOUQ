@@ -1,0 +1,138 @@
+<section class="bounty-board">
+  <div class="wrap">
+    <header class="board-header">
+      <div class="header-copy">
+        <h1>Bounty Board</h1>
+        <p>Describe the API you need, set the reward, and the first developer whose code is approved gets paid.</p>
+      </div>
+      @if (auth.currentUser()?.role === 'buyer') {
+        <div class="header-actions">
+          <button type="button" class="post-bounty-button" (click)="openCreateForm()">Post a bounty</button>
+          <button type="button" class="my-bounties-button" (click)="openMyBounties()">My bounties</button>
+        </div>
+      }
+    </header>
+
+    <div class="board-controls">
+      <div class="filters" aria-label="Filter bounties by status">
+        @for (filter of filters; track filter.value) {
+          <button
+            type="button"
+            class="filter-button"
+            [class.active]="activeFilter() === filter.value"
+            [attr.aria-pressed]="activeFilter() === filter.value"
+            (click)="setFilter(filter.value)"
+          >
+            {{ filter.label }}
+          </button>
+        }
+      </div>
+
+      <div class="sort-control">
+        <label for="bounty-sort">Sort</label>
+        <select id="bounty-sort" [value]="activeSort()" (change)="setSort($event)">
+          <option value="NEWEST">Newest first</option>
+          <option value="REWARD">Highest reward</option>
+        </select>
+      </div>
+    </div>
+
+    @if (!isLoading() && !errorMessage()) {
+      <p class="result-count">
+        {{ resultCount() }} {{ resultCount() === 1 ? 'result' : 'results' }}
+      </p>
+    }
+
+    @if (isLoading()) {
+      <div class="loading-grid" aria-live="polite" aria-label="Loading bounties">
+        @for (_ of [1, 2, 3]; track _) {
+          <div class="loading-card"></div>
+        }
+      </div>
+    } @else if (errorMessage()) {
+      <div class="board-state" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="retry-button" (click)="reload()">Try again</button>
+      </div>
+    } @else if (sortedBounties().length === 0) {
+      <div class="board-state">
+        <p>{{ emptyMessage() }}</p>
+      </div>
+    } @else {
+      <div class="flyers">
+        @for (bounty of sortedBounties(); track bounty.id) {
+          <article class="flyer">
+            <button
+              type="button"
+              class="card-details"
+              [attr.aria-label]="'Open details for ' + bounty.title"
+              (click)="openDetails(bounty, $event)"
+            >
+              <p class="bounty-title">{{ bounty.title }}</p>
+              <p class="requirements">{{ bounty.requirements }}</p>
+              <div class="reward">
+                {{ bounty.rewardAmount | number:'1.0-0' }} USD
+                <small>reward on approval</small>
+              </div>
+              <div class="status-row">
+                <span
+                  class="status-badge"
+                  [class.open]="bounty.status === 'OPEN'"
+                  [class.fulfilled]="bounty.status === 'FULFILLED'"
+                  [class.closed]="bounty.status === 'CLOSED'"
+                >
+                  {{ statusLabels[bounty.status] }}
+                </span>
+                <span class="submissions">
+                  {{ bounty.submissionsCount }}
+                  {{ bounty.submissionsCount === 1 ? 'submission' : 'submissions' }}
+                </span>
+              </div>
+              <p class="posted-by">
+                {{ postedDate(bounty.createdAt) }} by {{ bounty.buyerUsername }}
+              </p>
+            </button>
+            <button
+              type="button"
+              class="apply-button"
+              [disabled]="bounty.status === 'FULFILLED' || bounty.status === 'CLOSED'"
+              (click)="openApplyForm(bounty, $event)"
+            >
+              Apply
+            </button>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- TODO: pagination when backend supports it -->
+  </div>
+</section>
+
+@if (buyerModal() === 'form') {
+  <app-modal-shell
+    [title]="formMode() === 'edit' ? 'Edit bounty' : 'Post a bounty'"
+    [showCloseButton]="false"
+    (closed)="closeBuyerModal()"
+  >
+    <app-post-bounty-form
+      [mode]="formMode()"
+      [bounty]="editingBounty()"
+      (saved)="onBountySaved()"
+      (closed)="closeBuyerModal()"
+      (conflict)="onBountyConflict()"
+      (viewMine)="openMyBounties()"
+    />
+  </app-modal-shell>
+}
+
+@if (buyerModal() === 'mine') {
+  <app-modal-shell title="My bounties" (closed)="closeBuyerModal()">
+    <app-my-bounties
+      (closed)="closeBuyerModal()"
+      (edit)="openEditForm($event)"
+      (post)="openCreateForm()"
+      (changed)="reload()"
+    />
+  </app-modal-shell>
+}

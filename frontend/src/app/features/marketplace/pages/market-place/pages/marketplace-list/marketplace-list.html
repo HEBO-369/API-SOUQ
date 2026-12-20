@@ -1,0 +1,147 @@
+<form role="search" (ngSubmit)="apply()">
+  <header class="market-head">
+    <div class="market-wrap">
+      <div>
+        <h1>Marketplace</h1>
+        <p>Explore APIs, compare plans and find the right fit.</p>
+      </div>
+      <div class="search-bar">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="M13 13 17 17" />
+        </svg>
+        <input id="q" name="q" type="search" autocomplete="off" aria-label="Search APIs"
+          placeholder="Search APIs…" [(ngModel)]="filter.q">
+        <button type="submit" class="btn">Search</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="market-wrap catalog-layout">
+    <aside class="filters" aria-label="API filters">
+      <div class="filters-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>
+        </svg>
+        <h2>Filters</h2>
+        <button type="button" class="filter-toggle" aria-controls="filter-fields"
+          [attr.aria-expanded]="moreOpen" (click)="moreOpen = !moreOpen">
+          Filters {{ moreOpen ? '−' : '+' }}
+        </button>
+        @if (selectedCount) { <span class="selection">{{ selectedCount }}</span> }
+        @if (hasFilters) {
+          <button type="button" class="reset-link" (click)="reset()">Clear all</button>
+        }
+      </div>
+
+      <div id="filter-fields" [class.expanded]="moreOpen">
+        <fieldset>
+          <legend>Hosting</legend>
+          <div class="seg">
+            @for (o of hostingOptions; track o.value) {
+              <button type="button" [attr.aria-pressed]="filter.hostingType === o.value"
+                (click)="filter.hostingType = o.value; apply()">{{ o.label }}</button>
+            }
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Price per plan (USD)</legend>
+          <div class="price-range">
+            <input name="minPrice" type="number" min="0" step="any" placeholder="Min" aria-label="Minimum price" [(ngModel)]="filter.minPrice">
+            <span aria-hidden="true">–</span>
+            <input name="maxPrice" type="number" min="0" step="any" placeholder="Max" aria-label="Maximum price" [(ngModel)]="filter.maxPrice">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Published between</legend>
+          <label>From <input name="createdFrom" type="date" aria-label="Published from" [(ngModel)]="filter.createdFrom"></label>
+          <label>To <input name="createdTo" type="date" aria-label="Published until" [(ngModel)]="filter.createdTo"></label>
+        </fieldset>
+        <button type="submit" class="btn apply" [disabled]="!!rangeError">Apply filters</button>
+
+        @for (g of groups; track g.label) {
+          <details [open]="$first">
+            <summary>{{ g.label }} @if (g.selected.length) { ({{ g.selected.length }}) }</summary>
+            <div class="chips" role="group" [attr.aria-label]="g.label">
+              @for (o of g.options; track o.id) {
+                <button type="button" [attr.aria-pressed]="g.selected.includes(o.id)"
+                  (click)="toggle(g.selected, o.id)">{{ o.name }}</button>
+              }
+            </div>
+          </details>
+        }
+      </div>
+      @if (rangeError) { <p class="hint" role="alert">{{ rangeError }}</p> }
+      @if (optionsError()) {
+        <p class="hint" role="status">
+          Couldn't load category, language and framework filters.
+          <button type="button" class="reset-link" (click)="loadOptions()">Retry</button>
+        </p>
+      }
+    </aside>
+
+    <section class="results" aria-label="Results" [attr.aria-busy]="loading()">
+      <div class="results-head">
+        <p class="count" aria-live="polite">
+          @if (!loading() && result(); as r) {
+            @if (r.content.length) {
+              <strong>{{ r.totalElements }} {{ r.totalElements === 1 ? 'API' : 'APIs' }}</strong>
+              @if (r.totalPages > 1) {
+                <span>{{ page * pageSize + 1 }}–{{ page * pageSize + r.content.length }} shown</span>
+              }
+            }
+          }
+        </p>
+        <div class="sort">
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort" [ngModel]="sort" (ngModelChange)="sort = $event; apply()">
+            @for (o of sortOptions; track o.value) {
+              <option [value]="o.value">{{ o.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <div class="api-grid" aria-hidden="true">
+          @for (_ of skeletons; track $index) {
+            <div class="skeleton"></div>
+          }
+        </div>
+      } @else if (error(); as message) {
+        <div class="state error" role="alert">
+          <h3>Couldn't load the APIs</h3>
+          <p>{{ message }}</p>
+          <button type="button" class="btn" (click)="load()">Try again</button>
+        </div>
+      } @else if (result(); as r) {
+        @if (r.content.length === 0) {
+          <div class="state">
+            @if (hasFilters) {
+              <h3>No APIs match your search</h3>
+              <p>Try a different keyword or widen the price range.</p>
+              <button type="button" class="btn" (click)="reset()">Clear filters</button>
+            } @else {
+              <h3>No APIs published yet</h3>
+              <p>Check back soon, new APIs are added regularly.</p>
+            }
+          </div>
+        } @else {
+          <div class="api-grid">
+            @for (api of r.content; track api.id) {
+              <app-api-card class="catalog" [api]="api" (viewDetails)="onViewDetails($event)" />
+            }
+          </div>
+
+          @if (r.totalPages > 1) {
+            <nav class="pager" aria-label="Pagination">
+              <button type="button" class="btn" [disabled]="page === 0" (click)="goToPage(page - 1)">Previous</button>
+              <span>Page {{ page + 1 }} of {{ r.totalPages }}</span>
+              <button type="button" class="btn" [disabled]="page + 1 >= r.totalPages" (click)="goToPage(page + 1)">Next</button>
+            </nav>
+          }
+        }
+      }
+    </section>
+  </div>
+</form>

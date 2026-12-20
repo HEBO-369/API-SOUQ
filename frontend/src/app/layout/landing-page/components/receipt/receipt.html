@@ -1,0 +1,26 @@
+<div class="printer" aria-label="Example subscription receipt">
+  <div class="slot" aria-hidden="true"></div>
+  <div class="paper-wrap">
+    <div class="receipt">
+      <h3>API Souq</h3>
+      <p class="c">Receipt 4021 · 16 Nov 2026</p>
+      <hr>
+      <div class="row"><span>Receipt OCR (Arabic)</span><i></i><span>1 month</span></div>
+      <div class="row"><span>Seller: nour-dev</span><i></i><span>9.99 USD</span></div>
+      <hr>
+      <div>Your key: sk_live_••••9f2a</div>
+      <div>Valid until 16 Dec 2026</div>
+      <hr>
+      <div>Test call from the sandbox</div>
+<pre>POST /v1/receipt-ocr
+&#123; "image": "scan_0012.jpg" &#125;</pre>
+      <div><span class="ok">200 OK</span> 184 ms</div>
+<pre>&#123; "vendor": "Seoudi",
+  "total": 249.50,
+  "currency": "USD" &#125;</pre>
+      <hr>
+      <p class="c">Thank you, come back tomorrow.<br>The key still works.</p>
+      <div class="barcode" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>

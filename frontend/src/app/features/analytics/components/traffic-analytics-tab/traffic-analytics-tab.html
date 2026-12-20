@@ -1,0 +1,217 @@
+<!-- Top Filter & Time Control Bar -->
+<section class="controls-bar">
+  <div class="primary-controls">
+    <select
+      class="souq-input endpoint-select"
+      [(ngModel)]="filters.endpointId"
+      (ngModelChange)="onFilterChanged()">
+      <option [ngValue]="null">All Endpoints (default)</option>
+      @for (ep of filterOptions()?.endpoints ?? []; track ep.id) {
+        <option [ngValue]="ep.id">{{ ep.method }} {{ ep.path }}</option>
+      }
+    </select>
+
+    <div class="time-controls">
+      <select
+        class="souq-input tz-select"
+        [(ngModel)]="filters.timezone"
+        (ngModelChange)="onFilterChanged()">
+        @for (tz of timezones; track tz) {
+          <option [value]="tz">{{ tz }}</option>
+        }
+      </select>
+
+      <div class="range-pills">
+        @for (r of timeRanges; track r) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="filters.range === r"
+            (click)="setRange(r)">
+            {{ r }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary Dimension Dropdowns -->
+  <div class="secondary-filters">
+    <select class="souq-input" [(ngModel)]="filters.buyerId" (ngModelChange)="onFilterChanged()">
+      <option [ngValue]="null">All consumers</option>
+      @for (c of filterOptions()?.consumers ?? []; track c.id) {
+        <option [ngValue]="c.id">{{ c.username }}</option>
+      }
+    </select>
+
+    <div class="version-pill" title="Project-level API version">
+      Version: <strong>{{ filterOptions()?.currentVersion ?? 'v1' }}</strong>
+    </div>
+
+    <select class="souq-input" [(ngModel)]="filters.method" (ngModelChange)="onFilterChanged()">
+      <option [ngValue]="null">All methods</option>
+      @for (m of filterOptions()?.methods ?? []; track m) {
+        <option [value]="m">{{ m }}</option>
+      }
+    </select>
+
+    <select class="souq-input" [(ngModel)]="filters.statusCode" (ngModelChange)="onFilterChanged()">
+      <option [ngValue]="null">All responses</option>
+      @for (code of filterOptions()?.statusCodes ?? []; track code) {
+        <option [ngValue]="code">{{ code }}</option>
+      }
+    </select>
+
+    <select class="souq-input" [(ngModel)]="filters.countryCode" (ngModelChange)="onFilterChanged()">
+      <option [ngValue]="null">All locations</option>
+      @for (cc of filterOptions()?.countryCodes ?? []; track cc) {
+        <option [value]="cc">{{ cc }}</option>
+      }
+    </select>
+  </div>
+</section>
+
+<!-- Receipt-Styled Chart & KPI Card -->
+<section class="receipt-card">
+  <div class="receipt-top-bar"></div>
+  <div class="receipt-body">
+    <div class="kpi-strip">
+      <div class="kpi-item">
+        <span class="kpi-label">TOTAL API CALLS</span>
+        <span class="kpi-value">{{ overview()?.totalCalls ?? 0 | number }}</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">AVERAGE ERROR RATE</span>
+        <span class="kpi-value" [class.error-text]="(overview()?.errorRatePct ?? 0) > 5">
+          {{ overview()?.errorRatePct ?? 0 }}<small>%</small>
+        </span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">AVERAGE LATENCY</span>
+        <span class="kpi-value">{{ overview()?.avgLatencyMs ?? 0 }}<small>ms</small></span>
+      </div>
+    </div>
+
+    <hr class="dashed-divider" />
+
+    <div class="chart-wrapper">
+      <canvas #trafficCanvas></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Breakdown Summary Cards -->
+<section class="breakdown-grid">
+  <div class="mini-card">
+    <span class="mini-label">Endpoints</span>
+    <span class="mini-num">{{ overview()?.uniqueEndpoints ?? 0 }}</span>
+  </div>
+  <div class="mini-card">
+    <span class="mini-label">Consumers</span>
+    <span class="mini-num">{{ overview()?.uniqueConsumers ?? 0 }}</span>
+  </div>
+  <div class="mini-card">
+    <span class="mini-label">Versions</span>
+    <span class="mini-num">{{ overview()?.uniqueVersions ?? 0 }}</span>
+  </div>
+  <div class="mini-card">
+    <span class="mini-label">Methods</span>
+    <span class="mini-num">{{ overview()?.uniqueMethods ?? 0 }}</span>
+  </div>
+  <div class="mini-card">
+    <span class="mini-label">Responses</span>
+    <span class="mini-num">{{ overview()?.uniqueResponses ?? 0 }}</span>
+  </div>
+  <div class="mini-card">
+    <span class="mini-label">Locations</span>
+    <span class="mini-num">{{ overview()?.uniqueLocations ?? 0 }}</span>
+  </div>
+</section>
+
+<!-- Terminal-Style Request Logs Table -->
+<section class="logs-section">
+  <div class="logs-header">
+    <h2>Gateway Request Logs</h2>
+    <span class="logs-count">{{ totalElements() | number }} matching calls</span>
+  </div>
+
+  <div class="terminal-table-wrap">
+    <table class="terminal-table">
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>Consumer</th>
+          <th>Endpoint</th>
+          <th>Version</th>
+          <th>Method</th>
+          <th>Response</th>
+          <th>Location</th>
+          <th>Latency</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of logs(); track row.id) {
+          <tr>
+            <td class="mono">{{ row.createdAt | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+            <td class="consumer">{{ row.consumerUsername }}</td>
+            <td class="mono path">{{ row.endpointPath }}</td>
+            <td class="mono">{{ row.apiVersion }}</td>
+            <td>
+              <span class="method-tag">{{ row.httpMethod }}</span>
+            </td>
+            <td>
+              <span
+                class="status-badge"
+                [class.ok]="row.statusCode >= 200 && row.statusCode < 400"
+                [class.err]="row.statusCode >= 400">
+                {{ row.statusCode }}
+              </span>
+            </td>
+            <td class="mono">{{ row.countryCode || '—' }}</td>
+            <td class="mono latency">{{ row.latencyMs }} ms</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty-row">
+              No request logs recorded for the selected filters and timeframe.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination Footer -->
+  <div class="pagination-bar">
+    <div class="page-size-box">
+      <select
+        class="souq-input small"
+        [ngModel]="pageSize()"
+        (ngModelChange)="onPageSizeChange($event)">
+        <option [value]="10">10 per page</option>
+        <option [value]="25">25 per page</option>
+        <option [value]="50">50 per page</option>
+      </select>
+    </div>
+
+    <div class="page-nav">
+      <button
+        type="button"
+        class="nav-btn"
+        [disabled]="currentPage() === 0"
+        (click)="changePage(currentPage() - 1)">
+        &lt; Prev
+      </button>
+      <span class="page-indicator">
+        Page {{ currentPage() + 1 }} of {{ totalPages() || 1 }}
+      </span>
+      <button
+        type="button"
+        class="nav-btn"
+        [disabled]="currentPage() + 1 >= totalPages()"
+        (click)="changePage(currentPage() + 1)">
+        Next &gt;
+      </button>
+    </div>
+  </div>
+</section>

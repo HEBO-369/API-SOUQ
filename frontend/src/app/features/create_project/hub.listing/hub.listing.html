@@ -1,0 +1,155 @@
+<section class="page">
+  @if (store.loading() && !store.project()) {
+    <p class="meta">Loading project…</p>
+  } @else if (store.error() && !store.project()) {
+    <div class="panel error" role="alert">{{ store.error() }}</div>
+  } @else if (store.project(); as p) {
+    <header class="head">
+      <h1>Hub Listing</h1>
+      <p class="sub">This is how your API appears to buyers. Update the details and save.</p>
+    </header>
+
+    <div class="layout">
+      <!-- ============ left: editor ============ -->
+      <div class="editor">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="card">
+          <h2>General information</h2>
+
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" type="text" formControlName="title" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="shortDescription">Short description</label>
+            <textarea id="shortDescription" rows="3" formControlName="shortDescription"></textarea>
+            <small class="note">Used on your API's card and at the top of its page.</small>
+          </div>
+
+          <div class="field">
+            <label for="description">Long description <span class="opt">(optional)</span></label>
+            <textarea id="description" rows="8" formControlName="description"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="slug">Slug</label>
+            <input id="slug" type="text" formControlName="slug" class="mono" autocomplete="off" />
+            @if (slugChanged()) {
+              <small class="warn">Changing the slug changes your API's address for buyers.</small>
+            }
+          </div>
+
+          @if (showBaseUrl()) {
+            <div class="field">
+              <label for="externalBaseUrl">Base URL</label>
+              <input id="externalBaseUrl" type="text" formControlName="externalBaseUrl" class="mono" autocomplete="off" />
+              <small class="note">The address where your API runs.</small>
+            </div>
+          }
+
+          @if (saveError()) {
+            <div class="server-error" role="alert">{{ saveError() }}</div>
+          }
+          @if (saved()) {
+            <div class="ok" role="status">Changes saved.</div>
+          }
+
+          <div class="actions">
+            <button type="submit" class="btn" [disabled]="saving() || form.pristine">
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
+            <button type="button" class="btn cancel" [disabled]="saving() || form.pristine" (click)="resetForm()">
+              Discard
+            </button>
+          </div>
+        </form>
+        @if (p.gatewaySecret; as secret) {
+  <div class="card">
+    <h2>Gateway secret</h2>
+    <p class="note">
+      Your API should check this value on requests coming through the gateway.
+      Keep it private. It can't be changed here.
+    </p>
+
+    <div class="field">
+      <label for="gatewaySecret">Secret</label>
+      <input id="gatewaySecret" class="mono" readonly
+             [type]="revealSecret() ? 'text' : 'password'" [value]="secret" />
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn dark" (click)="toggleSecret()">
+        {{ revealSecret() ? 'Hide' : 'Reveal' }}
+      </button>
+      <button type="button" class="btn" (click)="copySecret(secret)">
+        {{ copied() ? 'Copied ✓' : 'Copy' }}
+      </button>
+    </div>
+  </div>
+}
+
+        <div class="card">
+          <h2>Tags</h2>
+          <p class="note">Changes in this section are applied immediately. You don't need to press Save.</p>
+
+          @if (tagError()) {
+            <div class="server-error" role="alert">{{ tagError() }}</div>
+          }
+
+          @for (g of groups; track g.kind) {
+            <div class="tags">
+              <h3>{{ g.label }}</h3>
+              <ul class="chips">
+                @for (t of p[g.kind] ?? []; track t.id ?? t.name) {
+                  <li class="chip">
+                    {{ t.name }}
+                    <button type="button" [attr.aria-label]="'Remove ' + t.name" [disabled]="tagBusy()" (click)="remove(g.kind, t)">✕</button>
+                  </li>
+                } @empty {
+                  <li class="none">None added yet.</li>
+                }
+              </ul>
+              <div class="add">
+                <select
+                  [attr.aria-label]="'Add to ' + g.label"
+                  [disabled]="tagBusy()"
+                  [value]="selected()[g.kind]"
+                  (change)="pick(g.kind, $any($event.target).value)"
+                >
+                  <option value="">Choose…</option>
+                  @for (o of availableFor(g.kind); track o.id) {
+                    <option [value]="o.id">{{ o.name }}</option>
+                  }
+                </select>
+                <button type="button" class="btn dark" [disabled]="tagBusy() || !selected()[g.kind]" (click)="add(g.kind)">
+                  Add
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ============ right: live preview ============ -->
+      <aside class="side">
+        <p class="side-title">Preview</p>
+        <div class="preview">
+          <h3>{{ form.controls.title.value || 'Untitled project' }}</h3>
+          <p class="desc">{{ form.controls.shortDescription.value || 'No description yet.' }}</p>
+          <div class="rule"></div>
+          <p class="slug">{{ form.controls.slug.value }}</p>
+          <span class="tag" [class.live]="badge(p).toLowerCase() === 'published' || badge(p).toLowerCase() === 'active'">
+            {{ badge(p) }}
+          </span>
+        </div>
+
+        <dl class="info">
+          <div><dt>Hosting</dt><dd>{{ p.hostingType || 'Not set' }}</dd></div>
+          <div><dt>Created</dt><dd>{{ p.createdAt ? (p.createdAt | date: 'medium') : '–' }}</dd></div>
+          <div><dt>Last updated</dt><dd>{{ p.updatedAt ? (p.updatedAt | date: 'medium') : '–' }}</dd></div>
+          <div><dt>Published</dt><dd>{{ p.publishedAT ? (p.publishedAT | date: 'medium') : 'Not published yet' }}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  }
+</section>

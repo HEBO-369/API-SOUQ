@@ -1,0 +1,215 @@
+<main class="page">
+  <a class="back-link" routerLink="/admin/reviews">← Back to project review</a>
+
+  @if (loading()) {
+    <p class="empty" role="status">Loading project...</p>
+  } @else if (pageError()) {
+    <div class="alert error" role="alert">{{ pageError() }}</div>
+    <a class="btn small" routerLink="/admin/reviews">Back to project review</a>
+  } @else if (project(); as project) {
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">API project review</p>
+        <h1>{{ project.title }}</h1>
+        @if (project.slug) {
+          <p class="slug">{{ project.slug }}</p>
+        }
+      </div>
+      <span class="tag"
+        [class.tag-pending]="(project.state ?? project.status) === 'PENDING_REVIEW'"
+        [class.tag-published]="(project.state ?? project.status) === 'PUBLISHED'"
+        [class.tag-rejected]="(project.state ?? project.status) === 'REJECTED'">
+        {{ project.state ?? project.status ?? 'UNKNOWN' }}
+      </span>
+    </header>
+
+    @if (successMessage()) {
+      <div class="alert success" role="status">
+        {{ successMessage() }}
+        <a routerLink="/admin/reviews">Back to project review</a>
+      </div>
+    }
+    @if (actionError()) {
+      <div class="alert error" role="alert">{{ actionError() }}</div>
+    }
+
+    <section class="card section">
+      <h2>Overview</h2>
+      @if (project.shortDescription) {
+        <p class="lead">{{ project.shortDescription }}</p>
+      }
+      @if (project.description) {
+        <p class="description">{{ project.description }}</p>
+      }
+      <dl class="facts">
+        <div><dt>Hosting type</dt><dd>{{ project.hostingType || '—' }}</dd></div>
+        <div><dt>External base URL</dt><dd>{{ project.externalBaseUrl || '—' }}</dd></div>
+        <div><dt>Submitted</dt><dd>{{ project.submittedAt ? (project.submittedAt | date: 'medium') : '—' }}</dd></div>
+        <div><dt>Published</dt><dd>{{ project.publishedAt ? (project.publishedAt | date: 'medium') : '—' }}</dd></div>
+      </dl>
+    </section>
+
+    <div class="two-column">
+      <section class="card section">
+        <h2>Seller</h2>
+        @if (project.seller; as seller) {
+          <dl class="facts">
+            <div><dt>Name</dt><dd>{{ seller.name || '—' }}</dd></div>
+            <div><dt>Email</dt><dd>{{ seller.email || '—' }}</dd></div>
+            <div><dt>Seller ID</dt><dd>{{ seller.id }}</dd></div>
+          </dl>
+        } @else {
+          <p class="empty">Seller information unavailable.</p>
+        }
+      </section>
+
+      <section class="card section">
+        <h2>Categories</h2>
+        @if (project.categories.length > 0) {
+          <ul class="category-list">
+            @for (category of project.categories; track category) {
+              <li>{{ category }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">No categories listed.</p>
+        }
+      </section>
+    </div>
+
+    <section class="card section">
+      <h2>Endpoints</h2>
+      @if (project.endpoints.length > 0) {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Path</th><th>Name</th><th>Description</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              @for (endpoint of project.endpoints; track endpoint.id) {
+                <tr>
+                  <td><span class="method">{{ endpoint.httpMethod }}</span></td>
+                  <td class="mono">{{ endpoint.path }}</td>
+                  <td>{{ endpoint.name }}</td>
+                  <td>{{ endpoint.description || '—' }}</td>
+                  <td>{{ endpoint.isActive ? 'Active' : 'Inactive' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">No endpoints listed.</p>
+      }
+    </section>
+
+    <section class="card section">
+      <h2>Plans</h2>
+      @if (project.plans.length > 0) {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Price</th><th>Request limit</th><th>Rate limit / minute</th><th>Duration</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              @for (plan of project.plans; track plan.id) {
+                <tr>
+                  <td>{{ plan.name }}</td>
+                  <td>{{ plan.price }}</td>
+                  <td>{{ plan.requestLimit ?? '—' }}</td>
+                  <td>{{ plan.rateLimitPerMinute ?? '—' }}</td>
+                  <td>{{ plan.durationDays === null ? '—' : plan.durationDays + ' days' }}</td>
+                  <td>{{ plan.isActive ? 'Active' : 'Inactive' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">No plans listed.</p>
+      }
+    </section>
+
+    <section class="card section">
+      <h2>Media</h2>
+      @if (project.media.length > 0) {
+        <div class="media-gallery">
+          @for (media of project.media; track media.id) {
+            <figure>
+              <img [src]="media.url" [alt]="media.type || 'Project media'">
+              <figcaption>{{ media.type || 'Media' }}</figcaption>
+            </figure>
+          }
+        </div>
+      } @else {
+        <p class="empty">No media attached.</p>
+      }
+    </section>
+
+    <section class="card section review">
+      <h2>Review history</h2>
+      @if (project.review; as review) {
+        @if (review.rejectionReason) {
+          <h3>Rejection reason</h3>
+          <p>{{ review.rejectionReason }}</p>
+        } @else {
+          <p>No rejection reason recorded.</p>
+        }
+        <dl class="facts">
+          <div><dt>Reviewed by</dt><dd>{{ review.reviewedByName || (review.reviewedBy ? 'Admin #' + review.reviewedBy : '—') }}</dd></div>
+          <div><dt>Reviewed at</dt><dd>{{ review.reviewedAt ? (review.reviewedAt | date: 'medium') : '—' }}</dd></div>
+        </dl>
+      } @else {
+        <p>No previous review details.</p>
+      }
+    </section>
+
+    @if (isPendingReview()) {
+      <section class="review-actions" aria-label="Review actions">
+        @if (confirmingApprove()) {
+          <p>Approve this project and publish it?</p>
+          <button class="btn approve" type="button" (click)="approveProject()" [disabled]="approving()">
+            {{ approving() ? 'Approving...' : 'Confirm approval' }}
+          </button>
+          <button class="btn secondary" type="button" (click)="confirmingApprove.set(false)" [disabled]="approving()">
+            Cancel
+          </button>
+        } @else {
+          <button class="btn approve" type="button" (click)="confirmingApprove.set(true)">Approve</button>
+        }
+        <button class="btn reject" type="button" (click)="openRejectModal()">Reject</button>
+      </section>
+    }
+  }
+</main>
+
+@if (showRejectModal()) {
+  <app-modal-shell title="Reject project" (closed)="closeRejectModal()">
+    <div class="reject-dialog">
+      <p class="eyebrow">Reject project</p>
+      <h2>Provide a reason</h2>
+      <label for="rejection-reason">Reason <span aria-hidden="true">*</span></label>
+      <textarea
+        id="rejection-reason"
+        rows="5"
+        required
+        maxlength="1000"
+        [value]="reason()"
+        (input)="onReasonInput($event)"
+        aria-describedby="reason-counter"
+      ></textarea>
+      <p id="reason-counter" class="counter">{{ reason().length }} / 1000</p>
+      @if (actionError()) {
+        <div class="alert error" role="alert">{{ actionError() }}</div>
+      }
+      <div class="dialog-actions">
+        <button class="btn reject" type="button" (click)="rejectProject()" [disabled]="!canSubmitRejection()">
+          {{ rejecting() ? 'Rejecting...' : 'Confirm rejection' }}
+        </button>
+        <button class="btn secondary" type="button" (click)="closeRejectModal()" [disabled]="rejecting()">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </app-modal-shell>
+}

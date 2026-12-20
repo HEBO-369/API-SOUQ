@@ -1,0 +1,142 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <h2>Admin Management</h2>
+      <p class="sub">
+        {{ activeCount() }} active of {{ admins().length }} admins
+      </p>
+    </div>
+    <button class="btn" type="button" (click)="openForm()">+ Create New Admin</button>
+  </header>
+
+  @if (successMsg()) {
+    <div class="alert success" role="status">{{ successMsg() }}</div>
+  }
+ @if (errorMsg() && !showForm()) {
+    <div class="alert error" role="alert">{{ errorMsg() }}</div>
+  }
+
+  @if (showForm()) {
+  <div class="backdrop" (click)="closeForm()">
+<form class="card modal" [formGroup]="form" (ngSubmit)="submit()"
+      (click)="$event.stopPropagation()" role="dialog" aria-modal="true" novalidate>
+  <div class="modal-head">
+    <h3>New Admin</h3>
+    <button class="close" type="button" (click)="closeForm()" aria-label="Close">×</button>
+  </div>
+
+  @if (errorMsg()) {
+    <div class="alert error" role="alert">{{ errorMsg() }}</div>
+  }
+
+      <div class="grid">
+        <div class="field">
+          <label for="firstName">First name</label>
+          <input id="firstName" type="text" formControlName="firstName" />
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <small class="err">First name is required.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="lastName">Last name</label>
+          <input id="lastName" type="text" formControlName="lastName" />
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+            <small class="err">Last name is required.</small>
+          }
+        </div>
+       <div class="field">
+  <label for="username">Username</label>
+  <input id="username" type="text" formControlName="username" />
+
+  @if (form.controls.username.touched && form.controls.username.invalid) {
+    <small class="err">Username is required.</small>
+  }
+</div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="err">Enter a valid email.</small>
+          }
+        </div>
+       
+
+        <div class="field full">
+          <label for="password"> password</label>
+          <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="err">At least 8 characters.</small>
+          }
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn dark" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : 'Create Admin' }}
+        </button>
+      </div>
+    </form>
+      </div>
+  }
+
+  <div class="card table-card">
+    @if (loading()) {
+      <p class="empty">Loading admins...</p>
+    } @else if (admins().length === 0) {
+      <p class="empty">No admins found.</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Username</th>
+              <th>Level</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of admins(); track a.id) {
+                <tr [class.inactive]="a.adminStatus === 'NOT_ACTIVE'">
+                    <td class="strong">{{ a.firstName }} {{ a.lastName }}</td>
+                <td>{{ a.email }}</td>
+                <td>{{ a.username }}</td>
+                <td>
+            <span class="tag" [class.tag-super]="a.adminLevel === 'SUPER_ADMIN'">
+  {{ a.adminLevel === 'SUPER_ADMIN' ? 'Super Admin' : a.adminLevel === 'MODERATOR' ? 'Moderator' : 'Normal Admin' }}
+              </span>
+                </td>
+                <td>
+                  <span class="tag"
+                        [class.tag-active]="a.adminStatus === 'ACTIVE'"
+                        [class.tag-off]="a.adminStatus === 'NOT_ACTIVE'">
+                    {{ a.adminStatus }}
+                  </span>
+                </td>
+                <td class="mono">{{ a.createdAt | date: 'dd MMM yyyy' }}</td>
+                
+               <td class="right">
+  @if (a.adminLevel === 'SUPER_ADMIN') {
+    <span class="dash">—</span>
+  } @else if (a.adminStatus === 'ACTIVE') {
+    <button class="btn small dark" type="button" (click)="deactivate(a)">
+      Deactivate
+    </button>
+  } @else {
+    <button class="btn small" type="button" (click)="activate(a)">
+      Activate
+    </button>
+  }
+</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

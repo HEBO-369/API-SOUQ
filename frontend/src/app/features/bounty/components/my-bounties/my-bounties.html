@@ -1,0 +1,82 @@
+<div class="my-bounties">
+  <h2>My bounties</h2>
+
+  @if (isLoading()) {
+    <div class="my-loading" aria-live="polite">Loading your bounties...</div>
+  } @else if (errorMessage()) {
+    <div class="my-state" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="outline-button" (click)="reload()">Try again</button>
+    </div>
+  } @else if (bounties().length === 0) {
+    <div class="my-state">
+      <p>You haven’t posted any bounties yet</p>
+      <button type="button" class="primary-button" (click)="post.emit()">Post a bounty</button>
+    </div>
+  } @else {
+    <div class="bounty-list">
+      @for (bounty of bounties(); track bounty.id) {
+        <article class="buyer-bounty">
+          <div class="buyer-bounty-heading">
+            <h3>{{ bounty.title }}</h3>
+            <span
+              class="status-badge"
+              [class.open]="bounty.status === 'OPEN'"
+              [class.fulfilled]="bounty.status === 'FULFILLED'"
+              [class.closed]="bounty.status === 'CLOSED'"
+              [class.pending]="bounty.status === 'PENDING'"
+              [class.rejected]="bounty.status === 'REJECTED'"
+            >
+              {{ statusLabels[bounty.status] }}
+            </span>
+          </div>
+
+          <div class="buyer-reward">
+            {{ bounty.rewardAmount | number:'1.0-0' }} USD
+          </div>
+
+          <p class="status-message">{{ statusMessage(bounty.status) }}</p>
+          @if (bounty.status === 'REJECTED' && bounty.rejectionReason) {
+            <p class="rejection-reason">
+              <strong>Reason:</strong> {{ bounty.rejectionReason }}
+            </p>
+          }
+          <p class="buyer-dates">
+            {{ postedDate(bounty.createdAt) }}
+            @if (updatedDate(bounty.createdAt, bounty.updatedAt); as updated) {
+              · {{ updated }}
+            }
+          </p>
+
+          @if (bounty.status === 'OPEN' ||
+               bounty.status === 'FULFILLED' || bounty.status === 'CLOSED') {
+            <p class="submission-count">
+              {{ bounty.submissionsCount }}
+              {{ bounty.submissionsCount === 1 ? 'submission' : 'submissions' }}
+            </p>
+          }
+
+          <div class="buyer-actions">
+            <button
+              type="button"
+              class="edit-button"
+              [disabled]="!bounty.editable"
+              (click)="edit.emit(bounty)"
+            >
+              Edit
+            </button>
+            @if (bounty.status === 'PENDING' || bounty.status === 'OPEN') {
+              <button
+                type="button"
+                class="danger-button"
+                (click)="cancelOrClose(bounty)"
+              >
+                {{ bounty.status === 'PENDING' ? 'Cancel' : 'Close' }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,88 @@
+@if (success) {
+  <div class="form-success" role="status">
+    <h2>Post a bounty</h2>
+    <p>Your bounty was sent for review. It will appear on the board once approved.</p>
+    <div class="success-actions">
+      <button type="button" class="primary-button" (click)="viewMine.emit()">View my bounties</button>
+      <button type="button" class="outline-button" (click)="close()">Close</button>
+    </div>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>{{ mode === 'edit' ? 'Edit bounty' : 'Post a bounty' }}</h2>
+
+    @if (formError) {
+      <p class="form-error" role="alert">{{ formError }}</p>
+    }
+
+    <div class="field">
+      <div class="field-heading">
+        <label for="bounty-title">Title</label>
+        <span>{{ form.controls.title.value.trim().length }}/255</span>
+      </div>
+      <input
+        id="bounty-title"
+        type="text"
+        formControlName="title"
+        [attr.aria-invalid]="
+          (form.controls.title.touched && form.controls.title.invalid) || !!fieldErrors.title
+        "
+        [attr.aria-describedby]="titleError() ? 'title-error' : null"
+      />
+      @if ((form.controls.title.touched || fieldErrors.title) && titleError()) {
+        <small id="title-error" class="field-error">{{ titleError() }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <div class="field-heading">
+        <label for="bounty-requirements">Requirements</label>
+        <span>{{ form.controls.requirements.value.trim().length }}/5000</span>
+      </div>
+      <textarea
+        id="bounty-requirements"
+        rows="8"
+        formControlName="requirements"
+        placeholder="Describe the inputs and outputs required for the API"
+        [attr.aria-invalid]="
+          (form.controls.requirements.touched && form.controls.requirements.invalid) ||
+          !!fieldErrors.requirements
+        "
+        [attr.aria-describedby]="requirementsError() ? 'requirements-error' : null"
+      ></textarea>
+      @if ((form.controls.requirements.touched || fieldErrors.requirements) && requirementsError()) {
+        <small id="requirements-error" class="field-error">{{ requirementsError() }}</small>
+      }
+    </div>
+
+    <div class="field reward-field">
+      <label for="bounty-reward">Suggested reward (USD)</label>
+      <div class="reward-input">
+        <input
+          id="bounty-reward"
+          type="number"
+          step="0.01"
+          min="1"
+          max="1000000"
+          formControlName="rewardAmount"
+          [attr.aria-invalid]="
+            (form.controls.rewardAmount.touched && form.controls.rewardAmount.invalid) ||
+            !!fieldErrors.rewardAmount
+          "
+          [attr.aria-describedby]="rewardError() ? 'reward-error' : null"
+        />
+        <span>USD</span>
+      </div>
+      @if ((form.controls.rewardAmount.touched || fieldErrors.rewardAmount) && rewardError()) {
+        <small id="reward-error" class="field-error">{{ rewardError() }}</small>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="primary-button" [disabled]="isSending">
+        {{ isSending ? 'Sending...' : mode === 'edit' ? 'Save changes' : 'Submit for review' }}
+      </button>
+      <button type="button" class="outline-button" (click)="close()">Close</button>
+    </div>
+  </form>
+}

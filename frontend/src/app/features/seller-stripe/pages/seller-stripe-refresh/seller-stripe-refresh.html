@@ -1,0 +1,20 @@
+<section class="payouts-shell">
+  <div class="payouts-card">
+    @if (errorMessage(); as message) {
+      <span class="status-badge failed">ERROR</span>
+      <h1>We couldn't reopen Stripe</h1>
+      <p class="error-text" role="alert">{{ message }}</p>
+      <div class="state-actions">
+        <button type="button" class="btn" [disabled]="busy()" (click)="retry()">Try again</button>
+      </div>
+    } @else {
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Redirecting you to Stripe...</h1>
+      <p class="subtitle">Your previous onboarding link expired, so we're requesting a new one.</p>
+    }
+
+    <div class="state-actions link-row">
+      <a class="btn dark" routerLink="/seller/payouts">Back to Payouts</a>
+    </div>
+  </div>
+</section>

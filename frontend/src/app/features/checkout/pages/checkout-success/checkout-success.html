@@ -1,0 +1,69 @@
+<section class="checkout-shell">
+  <div class="checkout-card state-box">
+    @switch (state()) {
+      @case ('confirming') {
+        <div class="spinner" aria-hidden="true"></div>
+        <h1>Confirming your payment...</h1>
+        <p class="subtitle">
+          We're waiting for Stripe to confirm your subscription. This usually takes a few seconds.
+        </p>
+      }
+
+      @case ('active') {
+        @if (subscription(); as sub) {
+          <span class="status-badge active">ACTIVE</span>
+          <h1>You're subscribed!</h1>
+          <p class="subtitle">
+            Your subscription to <strong>{{ sub.apiTitle }}</strong> ({{ sub.planName }}) is now active.
+            You can retrieve your API key from the Subscriptions section of your profile.
+            Your API key can only be revealed once, so make sure to save it securely.
+          </p>
+
+          <dl class="details-grid">
+            <div class="detail-item">
+              <dt>API</dt>
+              <dd>{{ sub.apiTitle }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Plan</dt>
+              <dd>{{ sub.planName }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Active until</dt>
+              <dd>{{ sub.endDate ? (sub.endDate | date: 'mediumDate') : '—' }}</dd>
+            </div>
+          </dl>
+
+          <div class="state-actions">
+            <a class="btn" routerLink="/profile" [queryParams]="{ tab: 'subscribed' }">Go to My Subscriptions</a>
+            <a class="btn dark" routerLink="/marketplace">Browse Marketplace</a>
+          </div>
+        }
+      }
+
+      @case ('timeout') {
+        <span class="status-badge pending">PROCESSING</span>
+        <h1>Still confirming...</h1>
+        <p class="subtitle">
+          Payment received, activation is taking longer, check again soon.
+        </p>
+        <div class="state-actions">
+          <a class="btn" routerLink="/profile" [queryParams]="{ tab: 'subscribed' }">Go to My Subscriptions</a>
+          <a class="btn dark" routerLink="/marketplace">Back to Marketplace</a>
+        </div>
+      }
+
+      @case ('failed') {
+        <span class="status-badge failed">FAILED</span>
+        <h1>Payment not confirmed</h1>
+        <p class="error-text">{{ errorMessage() }}</p>
+        <div class="state-actions">
+          @if (subscription(); as sub) {
+            <a class="btn" [routerLink]="['/checkout', sub.planId]">Try again</a>
+          }
+          <a class="btn dark" routerLink="/marketplace">Back to Marketplace</a>
+        </div>
+      }
+    }
+  </div>
+</section>

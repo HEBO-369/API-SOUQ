@@ -1,0 +1,99 @@
+@if (success()) {
+  <div class="success-state" role="status">
+    <h2>Solution submitted</h2>
+    <p>Your API submission is pending review.</p>
+    <div class="form-actions">
+      <button type="button" class="outline-button" (click)="success.set(false)">
+        Submit another API
+      </button>
+      @if (showCloseButton) {
+        <button type="button" class="primary-button" (click)="closed.emit()">Close</button>
+      }
+    </div>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (showBountySummary) {
+      <h2>Submit a solution</h2>
+
+      <div class="bounty-summary">
+        <p class="summary-label">Bounty</p>
+        <h3>{{ bounty.title }}</h3>
+        <p class="summary-requirements">{{ bounty.requirements }}</p>
+        <div class="summary-meta">
+          <strong>{{ bounty.rewardAmount | number:'1.0-0' }} USD</strong>
+          <span>Open</span>
+        </div>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    @if (apisLoading()) {
+      <p class="helper-note">Loading your active APIs...</p>
+    } @else if (apisError()) {
+      <div class="api-callout" role="alert">
+        <p>{{ apisError() }}</p>
+        <button type="button" class="outline-button" (click)="loadSellerApis()">Retry</button>
+      </div>
+    } @else if (activeApis().length === 0) {
+      <div class="api-callout">
+        <p>You don't have any active/published APIs yet.</p>
+        <a routerLink="/publish" class="primary-button link-button">Publish a new API</a>
+      </div>
+    } @else {
+      <div class="field">
+        <div class="field-heading">
+          <label for="solution-api">Select active API</label>
+          <a routerLink="/publish" class="publish-link">Publish a new API</a>
+        </div>
+        <select
+          id="solution-api"
+          formControlName="apiId"
+          [attr.aria-invalid]="
+            form.controls.apiId.touched && form.controls.apiId.invalid
+          "
+        >
+          <option value="">Choose an active API...</option>
+          @for (api of activeApis(); track api.id) {
+            <option [value]="api.id">{{ api.title }} ({{ api.slug }})</option>
+          }
+        </select>
+        @if (form.controls.apiId.touched && apiError()) {
+          <small class="field-error">{{ apiError() }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <div class="field-heading">
+          <label for="solution-notes">Implementation notes (optional)</label>
+          <span>{{ form.controls.codePayload.value.length }}/50000</span>
+        </div>
+        <textarea
+          id="solution-notes"
+          rows="6"
+          formControlName="codePayload"
+          maxlength="50000"
+          placeholder="Optional notes on how your API satisfies the bounty requirements, auth details, or test endpoints"
+          [attr.aria-invalid]="
+            form.controls.codePayload.touched && form.controls.codePayload.invalid
+          "
+        ></textarea>
+        @if (form.controls.codePayload.touched && notesError()) {
+          <small class="field-error">{{ notesError() }}</small>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-button" [disabled]="isSending()">
+          {{ isSending() ? 'Submitting...' : 'Submit solution' }}
+        </button>
+        @if (showCloseButton) {
+          <button type="button" class="outline-button" (click)="closed.emit()">Close</button>
+        }
+      </div>
+    }
+  </form>
+}

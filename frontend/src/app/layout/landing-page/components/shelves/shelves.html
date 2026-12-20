@@ -1,0 +1,31 @@
+<section class="shelves" id="shelves">
+  <div class="wrap">
+    <div class="top">
+      <h2>On the shelves today</h2>
+      <a class="btn" routerLink="/marketplace">Browse all APIs</a>
+    </div>
+    <div class="board">
+      @if (isLoading) {
+        <div class="loading-state">Loading APIs...</div>
+      } @else {
+        @for (api of apis; track api.id) {
+          <article class="item">
+            <div class="nm">
+              <a class="item-link" [routerLink]="['/marketplace', api.slug]"><b>{{ api.title }}</b></a>
+              <i></i>
+            </div>
+            <div class="pr">{{ api.startingPrice | number:'1.2-2' }} <small>USD / month</small></div>
+            <p>{{ api.description }}</p>
+            <div class="meta">
+              <em>{{ api.languages.join(', ') }}</em>
+              <em>{{ api.hostingType === 'HOSTED' ? 'Hosted by Souq' : 'External' }}</em>
+              Try in sandbox
+            </div>
+          </article>
+        } @empty {
+          <div class="loading-state">No APIs available right now.</div>
+        }
+      }
+    </div>
+  </div>
+</section>

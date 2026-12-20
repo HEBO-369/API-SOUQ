@@ -1,0 +1,459 @@
+<section class="support-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMIN DASHBOARD</span>
+      <h1>Support Tickets</h1>
+      <p>Manage user requests and provide support.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn refresh-button"
+      (click)="loadTickets()"
+      [disabled]="isLoading() || isSubmitting()"
+    >
+      Refresh
+    </button>
+  </header>
+
+  <!-- Ticket Statistics -->
+
+  <div class="stats-grid">
+
+    <button
+      type="button"
+      class="stat-card"
+      [class.active]="statusFilter() === 'ALL'"
+      (click)="setFilter('ALL')"
+    >
+      <span>Total Tickets</span>
+      <strong>{{ ticketCounts().total }}</strong>
+    </button>
+
+    <button
+      type="button"
+      class="stat-card open-stat"
+      [class.active]="statusFilter() === 'OPEN'"
+      (click)="setFilter('OPEN')"
+    >
+      <span>Open</span>
+      <strong>{{ ticketCounts().open }}</strong>
+    </button>
+
+    <button
+      type="button"
+      class="stat-card progress-stat"
+      [class.active]="statusFilter() === 'IN_PROGRESS'"
+      (click)="setFilter('IN_PROGRESS')"
+    >
+      <span>In Progress</span>
+      <strong>{{ ticketCounts().inProgress }}</strong>
+    </button>
+
+    <button
+      type="button"
+      class="stat-card resolved-stat"
+      [class.active]="statusFilter() === 'RESOLVED'"
+      (click)="setFilter('RESOLVED')"
+    >
+      <span>Resolved</span>
+      <strong>{{ ticketCounts().resolved }}</strong>
+    </button>
+
+  </div>
+
+  <div class="support-layout">
+
+    <!-- LEFT PANEL: Ticket List -->
+
+    <section class="panel ticket-list-panel">
+
+      <div class="panel-heading">
+        <h2>Tickets</h2>
+
+        <span class="count-label">
+          {{ filteredTickets().length }} tickets
+        </span>
+      </div>
+
+      <div class="filter-bar">
+
+        <button
+          type="button"
+          [class.active]="statusFilter() === 'ALL'"
+          (click)="setFilter('ALL')"
+        >
+          All
+        </button>
+
+        <button
+          type="button"
+          [class.active]="statusFilter() === 'OPEN'"
+          (click)="setFilter('OPEN')"
+        >
+          Open
+        </button>
+
+        <button
+          type="button"
+          [class.active]="statusFilter() === 'IN_PROGRESS'"
+          (click)="setFilter('IN_PROGRESS')"
+        >
+          In Progress
+        </button>
+
+        <button
+          type="button"
+          [class.active]="statusFilter() === 'RESOLVED'"
+          (click)="setFilter('RESOLVED')"
+        >
+          Resolved
+        </button>
+
+      </div>
+
+      @if (isLoading()) {
+
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading tickets...</p>
+        </div>
+
+      } @else if (loadError()) {
+
+        <div class="error-state">
+          <p>{{ loadError() }}</p>
+
+          <button
+            type="button"
+            class="retry-button"
+            (click)="loadTickets()"
+          >
+            Try Again
+          </button>
+        </div>
+
+      } @else if (filteredTickets().length === 0) {
+
+        <div class="empty-state">
+          <h3>No Tickets</h3>
+          <p>No tickets match the selected status.</p>
+        </div>
+
+      } @else {
+
+        <div class="ticket-list">
+
+          @for (ticket of filteredTickets(); track ticket.id) {
+
+            <button
+              type="button"
+              class="ticket-card"
+              [class.selected]="selectedTicketId() === ticket.id"
+              [disabled]="isSubmitting()"
+              (click)="selectTicket(ticket)"
+            >
+
+              <div class="ticket-heading">
+
+                <span class="ticket-id">
+                  #{{ ticket.id }}
+                </span>
+
+                <span
+                  class="status-badge"
+                  [class.open]="ticket.status === 'OPEN'"
+                  [class.in-progress]="ticket.status === 'IN_PROGRESS'"
+                  [class.resolved]="ticket.status === 'RESOLVED'"
+                >
+                  {{ statusLabels[ticket.status] }}
+                </span>
+
+              </div>
+
+              <h3 class="ticket-subject">
+                {{ ticket.subject }}
+              </h3>
+
+              <p class="ticket-meta">
+                {{ ticket.apiTitle }}
+                ·
+                {{ categoryLabels[ticket.category] }}
+              </p>
+
+              <p class="ticket-email">
+                {{ ticket.userEmail }}
+              </p>
+
+              <p class="ticket-date">
+                {{ ticket.createdAt | date:'medium' }}
+              </p>
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+    <!-- RIGHT PANEL: Ticket Details -->
+
+    <section class="panel ticket-details-panel">
+
+      @if (selectedTicket(); as ticket) {
+
+        <div class="details-header">
+
+          <div>
+            <span class="ticket-id">
+              TICKET #{{ ticket.id }}
+            </span>
+
+            <h2>{{ ticket.subject }}</h2>
+          </div>
+
+          <span
+            class="status-badge"
+            [class.open]="ticket.status === 'OPEN'"
+            [class.in-progress]="ticket.status === 'IN_PROGRESS'"
+            [class.resolved]="ticket.status === 'RESOLVED'"
+          >
+            {{ statusLabels[ticket.status] }}
+          </span>
+
+        </div>
+
+        <!-- Ticket Information -->
+
+        <div class="info-grid">
+
+          <div class="info-item">
+            <span>User Email</span>
+            <strong>{{ ticket.userEmail }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>User ID</span>
+            <strong>#{{ ticket.userId }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>API Project</span>
+            <strong>{{ ticket.apiTitle }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Category</span>
+            <strong>
+              {{ categoryLabels[ticket.category] }}
+            </strong>
+          </div>
+
+          <div class="info-item">
+            <span>Created At</span>
+            <strong>
+              {{ ticket.createdAt | date:'medium' }}
+            </strong>
+          </div>
+
+          <div class="info-item">
+            <span>Resolved At</span>
+            <strong>
+              @if (ticket.resolvedAt) {
+                {{ ticket.resolvedAt | date:'medium' }}
+              } @else {
+                Not resolved
+              }
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- User Message -->
+
+        <section class="message-section">
+
+          <h3>User Message</h3>
+
+          <div class="user-message">
+            {{ ticket.message }}
+          </div>
+
+        </section>
+
+        <!-- Feedback Messages -->
+
+        @if (formError()) {
+          <div class="form-error" role="alert">
+            {{ formError() }}
+          </div>
+        }
+
+        @if (successMessage()) {
+          <div class="success-message" role="status">
+            {{ successMessage() }}
+          </div>
+        }
+
+        <!-- Admin Reply -->
+
+        <section class="reply-section">
+
+          <h3>Admin Response</h3>
+
+          <form
+            [formGroup]="replyForm"
+            (ngSubmit)="submitReply()"
+          >
+
+            <div class="field">
+
+              <label for="adminResponse">
+                Your response
+              </label>
+
+              <textarea
+                id="adminResponse"
+                formControlName="adminResponse"
+                placeholder="Write a response to the user..."
+                [readOnly]="isSubmitting() || isLoading()"
+              ></textarea>
+
+              @if (
+                replyForm.controls.adminResponse.touched &&
+                replyForm.controls.adminResponse.invalid
+              ) {
+                <span class="field-error">
+                  Response is required.
+                </span>
+              }
+
+            </div>
+
+            <button
+              type="submit"
+              class="btn action-button"
+              [disabled]="isSubmitting() || isLoading() || loadError()"
+            >
+              @if (isSubmitting()) {
+                Saving...
+              } @else if (ticket.adminResponse) {
+                Update Reply
+              } @else {
+                Send Reply
+              }
+            </button>
+
+          </form>
+
+        </section>
+
+        <!-- Status Management -->
+
+        <section class="status-section">
+
+          <h3>Manage Status</h3>
+
+          <form
+            [formGroup]="statusForm"
+            (ngSubmit)="updateStatus()"
+          >
+
+            <div class="status-controls">
+
+              <div class="field">
+
+                <label for="ticketStatus">
+                  Ticket Status
+                </label>
+
+                <select
+                  id="ticketStatus"
+                  formControlName="status"
+                >
+
+                  @for (status of statuses; track status) {
+
+                    <option [value]="status">
+                      {{ statusLabels[status] }}
+                    </option>
+
+                  }
+
+                </select>
+
+              </div>
+
+              <button
+                type="submit"
+                class="btn action-button"
+                [disabled]="
+                  isSubmitting() ||
+                  isLoading() ||
+                  loadError() ||
+                  statusForm.controls.status.value === ticket.status
+                "
+              >
+                Update Status
+              </button>
+
+            </div>
+
+          </form>
+
+          <div class="quick-actions">
+
+            @if (ticket.status !== 'RESOLVED') {
+
+              <button
+                type="button"
+                class="btn resolve-button"
+                [disabled]="isSubmitting() || isLoading() || loadError()"
+                (click)="resolveTicket()"
+              >
+                Resolve Ticket
+              </button>
+
+            } @else {
+
+              <button
+                type="button"
+                class="btn reopen-button"
+                [disabled]="isSubmitting() || isLoading() || loadError()"
+                (click)="reopenTicket()"
+              >
+                Reopen Ticket
+              </button>
+
+            }
+
+          </div>
+
+        </section>
+
+      } @else {
+
+        <div class="empty-selection">
+
+          <span class="empty-icon">#</span>
+
+          <h2>Select a Ticket</h2>
+
+          <p>
+            Choose a ticket from the list to view its
+            details, reply to the user, or update its status.
+          </p>
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</section>
