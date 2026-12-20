@@ -6,7 +6,7 @@ export interface User {
   auth0UserId: string | null;
   firstName: string | null;
   lastName: string | null;
-  emailVerified: boolean | null;
+  emailVerified:true;
   authenticationProvider: AuthenticationProvider;
   createdAt: string; // ISO date string from LocalDateTime
   updatedAt: string | null;
