@@ -26,7 +26,7 @@ export class Sidebar {
     if (user.role === 'admin') {
       return [
         { label: 'Marketplace', route: '/marketplace' },
-        { label: 'Code Review', route: '/admin/code-review' },
+        { label: 'Code Review', route: '/admin/reviews' },
         { label: 'Bounty Review', route: '/admin/bounties' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },

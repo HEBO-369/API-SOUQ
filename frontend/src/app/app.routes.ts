@@ -200,7 +200,7 @@ export const routes: Routes = [
         path: 'admin/support',
         canActivate: [roleGuard(['admin'])],
         loadComponent: () =>
-          import('./shared/placeholder/placeholder').then(m => m.Placeholder),
+          import('./features/support/pages/admin-support/admin-support').then(m => m.AdminSupport),
         data: { title: 'Support Tickets (Admin)' },
       },
       {
