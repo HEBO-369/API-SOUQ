@@ -6,12 +6,15 @@ import com.apisouq.backend.features.auth.entity.UserEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/vendor/apis/{apiId}/analytics")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER')")
+
 public class VendorAnalyticsController {
 
     private final VendorAnalyticsService analyticsService;

@@ -6,12 +6,14 @@ import com.apisouq.backend.features.checkout.dto.SubscriptionDetailsDTO;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/buyer/subscriptions")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER')")
 public class BuyerSubscriptionController {
 
     private final BuyerSubscriptionService buyerSubscriptionService;
