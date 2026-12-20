@@ -185,3 +185,214 @@
     </div>
   </div>
 }
+  <!-- Subscription Details Modal -->
+@if (subscriptionDetailsOpen()) {
+  <div
+    class="key-backdrop"
+    (click)="closeSubscriptionDetails()"
+  >
+    <div
+      class="key-modal subscription-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="subscription-details-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="subscription-header">
+        <h3
+          class="key-modal-title"
+          id="subscription-details-title"
+        >
+          Subscription Details
+        </h3>
+
+        <button
+          type="button"
+          class="subscription-close"
+          aria-label="Close subscription details"
+          (click)="closeSubscriptionDetails()"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      @if (subscriptionDetailsLoading()) {
+        <div class="subscription-loading">
+          Loading subscription details...
+        </div>
+      }
+
+      <!-- Error State -->
+      @else if (subscriptionDetailsError(); as error) {
+        <p class="key-error" role="alert">
+          {{ error }}
+        </p>
+
+        <button
+          type="button"
+          class="key-btn primary"
+          (click)="retrySubscriptionDetails()"
+        >
+          Retry
+        </button>
+      }
+
+      <!-- Subscription Details -->
+      @else if (selectedSubscriptionDetails(); as sub) {
+
+        <div class="subscription-heading">
+          <div>
+            <h4>{{ sub.apiProjectName }}</h4>
+            <p>{{ sub.planName }}</p>
+          </div>
+
+          <span
+            class="subscription-status"
+            [class.active]="sub.status === 'ACTIVE'"
+            [class.expired]="sub.status === 'EXPIRED'"
+            [class.pending]="sub.status === 'PENDING'"
+            [class.cancelled]="sub.status === 'CANCELLED'"
+          >
+            {{ sub.status }}
+          </span>
+        </div>
+
+        <!-- General Information -->
+        <h4 class="subscription-section-title">
+          Plan Information
+        </h4>
+
+        <div class="subscription-grid">
+
+          <div class="subscription-info">
+            <span>Purchased Price</span>
+            <strong>
+              {{ (sub.purchasedPrice | number:'1.2-2') ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Duration</span>
+            <strong>
+              {{ sub.durationDays ?? '—' }} days
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Start Date</span>
+            <strong>
+              {{ (utcDate(sub.startDate) | date:'mediumDate') ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Expiration Date</span>
+            <strong>
+              {{ (utcDate(sub.endDate) | date:'mediumDate') ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Remaining Days</span>
+            <strong>
+              {{ sub.remainingDays ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Rate Limit</span>
+            <strong>
+              @if (sub.rateLimitPerMinute !== null) {
+                {{ sub.rateLimitPerMinute }} req/min
+              } @else {
+                Unlimited
+              }
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Request Usage -->
+        <h4 class="subscription-section-title">
+          Request Usage
+        </h4>
+
+        <div class="subscription-grid">
+
+          <div class="subscription-info">
+            <span>Request Limit</span>
+            <strong>
+              {{ sub.requestLimit ?? 'Unlimited' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Requests Used</span>
+            <strong>{{ sub.requestsUsed }}</strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Remaining Requests</span>
+            <strong>
+              {{ sub.remainingRequests ?? 'Unlimited' }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Progress Bar -->
+        @if (sub.usagePercentage !== null) {
+          <div class="quota-section">
+
+            <div class="quota-label">
+              <span>Quota Consumption</span>
+
+              <strong>
+                {{ sub.usagePercentage | number:'1.0-1' }}%
+              </strong>
+            </div>
+
+            <div
+              class="quota-track"
+              role="progressbar"
+              aria-label="Request quota consumption"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="quotaProgress(sub.usagePercentage)"
+            >
+              <div
+                class="quota-fill"
+                [class.quota-danger]="sub.usagePercentage >= 90"
+                [style.width.%]="quotaProgress(sub.usagePercentage)"
+              ></div>
+            </div>
+
+          </div>
+        }
+
+        <!-- Actions -->
+        <div class="key-actions subscription-actions">
+
+          <button
+            type="button"
+            class="key-btn secondary"
+            (click)="closeSubscriptionDetails()"
+          >
+            Close
+          </button>
+
+          <button
+            type="button"
+            class="key-btn primary"
+            (click)="openMarketplaceApi(sub.apiProjectId)"
+          >
+            View API
+          </button>
+
+        </div>
+      }
+    </div>
+  </div>
+}
+

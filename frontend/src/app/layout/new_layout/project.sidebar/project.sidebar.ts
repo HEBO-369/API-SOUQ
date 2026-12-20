@@ -17,7 +17,7 @@ export class ProjectSidebar {
     const base = `/projects/${this.projectId()}`;
     return [
       { label: 'All projects', route: '/publish' },
-      { label: 'Requests', route: `${base}/requests` },
+      // { label: 'Requests', route: `${base}/requests` },
       { label: 'Hub Listing', route: `${base}/hub-listing` },
       { label: 'EndPoints Of Project ', route: `${base}/endpoints` },
       { label: 'Plans', route: `${base}/plans` },

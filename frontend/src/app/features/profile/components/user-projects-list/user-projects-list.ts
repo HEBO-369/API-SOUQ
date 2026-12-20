@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, HostListener, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+import { EMPTY, Subject, Subscription, catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { ApiCard } from '../../../../shared/components/api-card/api-card';
 import {
   ApiCardDto,
@@ -12,14 +12,31 @@ import {
 import { SubscriptionStatusResponse } from '../../../checkout/models/checkout.models';
 import { CheckoutService } from '../../../checkout/services/checkout.service';
 import { ProfileService } from '../../service/ProfileService';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { SubscriptionDetailsDTO } from '../../model/SubscriptionDetailsDTO';
 
 @Component({
   selector: 'app-user-projects-list',
-  imports: [ApiCard],
+  imports: [ApiCard, DatePipe, DecimalPipe],
   templateUrl: './user-projects-list.html',
   styleUrl: './user-projects-list.css',
 })
 export class UserProjectsList implements OnInit {
+  selectedSubscriptionDetails =
+  signal<SubscriptionDetailsDTO | null>(null);
+
+subscriptionDetailsOpen = signal(false);
+
+subscriptionDetailsLoading = signal(false);
+
+subscriptionDetailsError = signal<string | null>(null);
+
+private detailsRequest?: Subscription;
+
+private selectedApiId: number | null = null;
+
+subscriptionsByApiId =
+  signal<Record<number, SubscriptionStatusResponse>>({});
   private readonly profileService = inject(ProfileService);
   private readonly checkoutService = inject(CheckoutService);
   private readonly router = inject(Router);
@@ -164,15 +181,16 @@ export class UserProjectsList implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
-  handleEscape(): void {
-    if (this.revealedApiKey()) {
-      this.closeRevealModal();
-    } else if (this.confirmingSubscription()) {
-      this.closeConfirmModal();
-    }
+@HostListener('document:keydown.escape')
+handleEscape(): void {
+  if (this.revealedApiKey()) {
+    this.closeRevealModal();
+  } else if (this.confirmingSubscription()) {
+    this.closeConfirmModal();
+  } else if (this.subscriptionDetailsOpen()) {
+    this.closeSubscriptionDetails();
   }
-
+}
   closeRevealModal(): void {
     this.revealedApiKey.set(null);
     this.revealedSubscription.set(null);
@@ -202,30 +220,52 @@ export class UserProjectsList implements OnInit {
   }
 
   onViewDetails(api: ApiCardDto): void {
-    if (this.mode() === 'published') {
-      this.router.navigate(['/profile/projects', api.id]);
-    } else {
-      this.router.navigate(['/marketplace', api.id]);
-    }
+  if (this.mode() === 'published') {
+    this.router.navigate(['/projects', api.id, 'hub-listing']);
+    return;
   }
 
-  private loadActiveSubscriptions(): void {
-    this.checkoutService
-      .getMySubscriptions()
-      .pipe(
-        catchError(() => EMPTY),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((subs) => {
-        const map: Record<number, SubscriptionStatusResponse> = {};
-        for (const sub of subs) {
-          if (sub.status === 'ACTIVE' && !map[sub.apiId]) {
-            map[sub.apiId] = sub;
-          }
+  this.openSubscriptionDetails(api.id);
+}
+private loadActiveSubscriptions(): void {
+  this.checkoutService
+    .getMySubscriptions()
+    .pipe(
+      catchError(() => EMPTY),
+      takeUntilDestroyed(this.destroyRef),
+    )
+    .subscribe((subs) => {
+      const activeMap: Record<
+        number,
+        SubscriptionStatusResponse
+      > = {};
+
+      const detailsMap: Record<
+        number,
+        SubscriptionStatusResponse
+      > = {};
+
+      for (const sub of subs) {
+        if (sub.status === 'ACTIVE' && !activeMap[sub.apiId]) {
+          activeMap[sub.apiId] = sub;
         }
-        this.activeSubscriptionsByApiId.set(map);
-      });
-  }
+
+        if (
+          !detailsMap[sub.apiId] ||
+          sub.id > detailsMap[sub.apiId].id
+        ) {
+          detailsMap[sub.apiId] = sub;
+        }
+      }
+
+      for (const sub of Object.values(activeMap)) {
+        detailsMap[sub.apiId] = sub;
+      }
+
+      this.activeSubscriptionsByApiId.set(activeMap);
+      this.subscriptionsByApiId.set(detailsMap);
+    });
+}
 
   private markSubscriptionKeyUnavailable(apiId: number): void {
     this.activeSubscriptionsByApiId.update((current) => {
@@ -258,4 +298,76 @@ export class UserProjectsList implements OnInit {
     }
     return 'Unable to retrieve the API key right now. Please try again.';
   }
+  openSubscriptionDetails(apiId: number): void {
+  this.detailsRequest?.unsubscribe();
+
+  this.selectedApiId = apiId;
+
+  this.subscriptionDetailsOpen.set(true);
+  this.selectedSubscriptionDetails.set(null);
+  this.subscriptionDetailsError.set(null);
+  this.subscriptionDetailsLoading.set(false);
+
+  const sub = this.subscriptionsByApiId()[apiId];
+
+  if (!sub) {
+    this.subscriptionDetailsError.set(
+      'Subscription information is unavailable.'
+    );
+    return;
+  }
+
+  this.subscriptionDetailsLoading.set(true);
+
+  this.detailsRequest = this.profileService
+    .getSubscriptionDetails(sub.id)
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: (details) => {
+        this.selectedSubscriptionDetails.set(details);
+        this.subscriptionDetailsLoading.set(false);
+      },
+
+      error: () => {
+        this.subscriptionDetailsError.set(
+          'Failed to load subscription details. Please try again.'
+        );
+
+        this.subscriptionDetailsLoading.set(false);
+      },
+    });
+}
+closeSubscriptionDetails(): void {
+  this.detailsRequest?.unsubscribe();
+
+  this.subscriptionDetailsOpen.set(false);
+  this.selectedSubscriptionDetails.set(null);
+  this.subscriptionDetailsError.set(null);
+  this.subscriptionDetailsLoading.set(false);
+
+  this.selectedApiId = null;
+}
+
+retrySubscriptionDetails(): void {
+  if (this.selectedApiId !== null) {
+    this.openSubscriptionDetails(this.selectedApiId);
+  }
+}
+quotaProgress(percentage: number | null): number {
+  return Math.min(100, Math.max(0, percentage ?? 0));
+}
+openMarketplaceApi(apiId: number): void {
+  this.closeSubscriptionDetails();
+
+  this.router.navigate(['/marketplace', apiId]);
+}
+utcDate(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+
+  return /(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    ? value
+    : `${value}Z`;
+}
 }

@@ -38,7 +38,7 @@ export class Sidebar {
 
     if (user.hasBuyerProfile) {
       items.push(
-        { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
+        // { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
         // { label: 'Submit Bounty', route: '/bounties/submit' },
       );
     }
