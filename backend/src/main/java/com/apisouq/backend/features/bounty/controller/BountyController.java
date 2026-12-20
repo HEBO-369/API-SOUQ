@@ -29,15 +29,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/bounties")
 @RequiredArgsConstructor
-@CrossOrigin(
-        origins = "http://localhost:4200",
-        methods = {org.springframework.web.bind.annotation.RequestMethod.GET,
-                org.springframework.web.bind.annotation.RequestMethod.POST,
-                org.springframework.web.bind.annotation.RequestMethod.PUT,
-                org.springframework.web.bind.annotation.RequestMethod.PATCH,
-                org.springframework.web.bind.annotation.RequestMethod.DELETE},
-        allowedHeaders = {"Authorization", "Content-Type"}
-)
+
 public class BountyController {
 
     private final BountyService bountyService;
