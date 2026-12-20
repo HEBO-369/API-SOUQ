@@ -61,7 +61,7 @@ class SubscriptionLimitsSnapshotIT {
 
     private Map<String, Object> pendingSubscription() {
         return jdbcTemplate.queryForMap(
-                "SELECT request_limit, rate_limit_per_minute FROM subscriptions WHERE buyer_id = ? AND status = 'PENDING'",
+                "SELECT request_limit, rate_limit_per_minute, purchased_price, duration_days FROM subscriptions WHERE buyer_id = ? AND status = 'PENDING'",
                 BUYER_ID);
     }
 
@@ -73,17 +73,21 @@ class SubscriptionLimitsSnapshotIT {
 
         assertThat(row.get("request_limit")).isEqualTo(10000);
         assertThat(row.get("rate_limit_per_minute")).isEqualTo(60);
+        assertThat(row.get("duration_days")).isEqualTo(30);
+        assertThat(row.get("purchased_price")).isEqualTo(new java.math.BigDecimal("100.00"));
     }
 
     @Test
     void planEditedLater_existingSubscriptionKeepsItsSnapshot() throws Exception {
         checkout();
 
-        jdbcTemplate.update("UPDATE subscription_plans SET request_limit = 1, rate_limit_per_minute = 1 WHERE id = ?", PLAN_ID);
+        jdbcTemplate.update("UPDATE subscription_plans SET price = 6, duration_days = 2, request_limit = 1, rate_limit_per_minute = 1 WHERE id = ?", PLAN_ID);
 
         Map<String, Object> row = pendingSubscription();
         assertThat(row.get("request_limit")).isEqualTo(10000);
         assertThat(row.get("rate_limit_per_minute")).isEqualTo(60);
+        assertThat(row.get("duration_days")).isEqualTo(30);
+        assertThat(row.get("purchased_price")).isEqualTo(new java.math.BigDecimal("100.00"));
     }
 
     @Test
@@ -95,5 +99,7 @@ class SubscriptionLimitsSnapshotIT {
         Map<String, Object> row = pendingSubscription();
         assertThat(row.get("request_limit")).isNull();
         assertThat(row.get("rate_limit_per_minute")).isNull();
+        assertThat(row.get("duration_days")).isEqualTo(30);
+        assertThat(row.get("purchased_price")).isEqualTo(new java.math.BigDecimal("100.00"));
     }
 }

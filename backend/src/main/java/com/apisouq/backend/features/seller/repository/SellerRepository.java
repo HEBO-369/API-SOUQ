@@ -8,10 +8,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Repository
 public interface SellerRepository extends JpaRepository<SellerEntity, Integer> {
     @Modifying
     @Query(value = "UPDATE sellers SET total_revenue = COALESCE(total_revenue, 0) + :amount WHERE user_id = :sellerId", nativeQuery = true)
     void addRevenue(@Param("sellerId") Integer sellerId, @Param("amount") BigDecimal amount);
+
+    Optional<SellerEntity> findByStripeAccountId(String stripeAccountId);
 }

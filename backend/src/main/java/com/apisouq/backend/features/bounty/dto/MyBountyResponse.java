@@ -14,6 +14,7 @@ public record MyBountyResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         long submissionsCount,
-        boolean editable
+        boolean editable,
+        String rejectionReason
 ) {
 }

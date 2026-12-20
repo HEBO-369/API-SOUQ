@@ -26,7 +26,8 @@ export class Sidebar {
     if (user.role === 'admin') {
       return [
         { label: 'Marketplace', route: '/marketplace' },
-        { label: 'Code Review', route: '/admin/code-review' },
+        { label: 'Code Review', route: '/admin/reviews' },
+        { label: 'Bounty Review', route: '/admin/bounties' },
         { label: 'User Management', route: '/admin/users' },
         { label: 'Support Tickets (Admin)', route: '/admin/support' },
         // { label: 'Edit Profile', route: '/profile' },
@@ -37,15 +38,14 @@ export class Sidebar {
 
     if (user.hasBuyerProfile) {
       items.push(
-        { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
-        { label: 'Submit Bounty', route: '/bounties/submit' },
+        // { label: 'Consumer Dashboard', route: '/consumer/dashboard' },
+        // { label: 'Submit Bounty', route: '/bounties/submit' },
       );
     }
 
     if (user.hasSellerProfile) {
       items.push(
-        { label: 'Developer Dashboard', route: '/seller/dashboard' },
-        { label: 'Analytics', route: '/seller/analytics' },
+        // { label: 'Developer Dashboard', route: '/seller/dashboard' },
         { label: 'Upload/Publish API', route: '/publish' },
         { label: 'Bounty Board', route: '/bounties' },
       );

@@ -1,0 +1,7 @@
+.panel, .notice { max-width: 760px; }
+ul { padding-left: 24px; display: grid; gap: 8px; }
+a { color: var(--lapis); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+a:hover { background: var(--sun); }
+.confirm { border-top: 2px solid var(--paper); padding-top: 16px; display: grid; gap: 12px; }
+.notice.error { background: #fdecea; margin: 0; }
+.notice ul { margin-top: 8px; }

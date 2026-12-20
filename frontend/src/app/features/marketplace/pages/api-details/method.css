@@ -1,0 +1,13 @@
+.method {
+  flex: none;
+  min-width: 52px;
+  text-align: center;
+  padding: 4px 6px;
+  font: 500 .75rem/1.2 var(--mono);
+  background: var(--lapis);
+  color: white;
+}
+.method[data-method="GET"] { background: #cbf0e9; color: #07594f; }
+.method[data-method="POST"] { background: #ffe5ae; color: #754004; }
+.method[data-method="DELETE"] { background: #fee2dd; color: #a32919; }
+.method[data-method="PUT"] { background: #dde7fc; color: #263f80; }

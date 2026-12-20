@@ -35,3 +35,4 @@ build/
 
 ### environment files ###
 .env
+application-local.properties

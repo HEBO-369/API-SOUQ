@@ -2,6 +2,7 @@ package com.apisouq.backend.features.gateway.service;
 
 import com.apisouq.backend.features.apikey.dto.ApiKeyContext;
 import com.apisouq.backend.features.gateway.dto.GatewayRequest;
+import com.apisouq.backend.features.gateway.dto.GatewayRequestLog;
 import com.apisouq.backend.features.gateway.security.ApiKeyAuthenticationService;
 import com.apisouq.backend.features.gateway.security.ApiKeyExtractor;
 import com.apisouq.backend.features.gateway.security.SubscriptionAuthorizationService;
@@ -11,12 +12,12 @@ import com.apisouq.backend.features.seller.entity.ApiEndpointEntity;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
 import org.springframework.stereotype.Service;
 
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 
 import java.net.URI;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -76,12 +77,18 @@ public class GatewayService {
         );
         requestLimitGuard.checkBeforeForward(limitContext);
 
-        // 5. Forward request
+        // 5. Pass only the resolved identifiers and method to the exchange logger.
+        GatewayRequestLog.Builder call = GatewayRequestLog.builder()
+                .requestId(UUID.randomUUID().toString())
+                .buyerId(context.buyerId())
+                .subscriptionId(context.subscriptionId())
+                .apiKeyId(context.apiKeyId())
+                .apiId(project.getId())
+                .endpointId(endpoint.getId())
+                .httpMethod(request.getHttpMethod());
+
         ResponseEntity<byte[]> response = requestForwarder.forward(
-                providerUri,
-                request,
-                project.getGatewaySecret()
-        );
+                providerUri, request, project.getGatewaySecret(), call);
 
         // 6. Count the request against the quota only if the provider answered 2xx
         requestLimitGuard.recordAfterResponse(limitContext, response.getStatusCode().value());

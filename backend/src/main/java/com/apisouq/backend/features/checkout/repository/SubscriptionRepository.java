@@ -20,6 +20,9 @@ public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity
     @EntityGraph(attributePaths = {"apiProject", "plan"})
     Optional<SubscriptionEntity> findWithDetailsById(Integer id);
 
+    @EntityGraph(attributePaths = {"apiProject", "plan"})
+    List<SubscriptionEntity> findAllWithDetailsByBuyerIdOrderByCreatedAtDesc(Integer buyerId);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE SubscriptionEntity s
@@ -38,4 +41,10 @@ public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity
         WHERE s.status = com.apisouq.backend.features.buyer.entity.SubscriptionStatus.ACTIVE AND s.endDate < :now
         """)
     int expireEndedActiveSubscriptions(@Param("now") LocalDateTime now);
+    //to check this user have this subscription
+    @EntityGraph(attributePaths = {"apiProject", "plan"})
+    Optional<SubscriptionEntity> findWithDetailsByIdAndBuyerId(
+            Integer id,
+            Integer buyerId
+    );
 }

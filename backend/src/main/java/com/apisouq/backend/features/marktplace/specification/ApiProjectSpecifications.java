@@ -1,12 +1,14 @@
 package com.apisouq.backend.features.marktplace.specification;
 
+import com.apisouq.backend.features.buyer.entity.SubscriptionStatus;
 import com.apisouq.backend.features.seller.entity.ApiProjectEntity;
+import com.apisouq.backend.features.seller.entity.ApiProjectStatus;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
-
+import com.apisouq.backend.features.checkout.entity.SubscriptionEntity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -17,7 +19,9 @@ public final class ApiProjectSpecifications {
     private ApiProjectSpecifications() {}
 
     public static Specification<ApiProjectEntity> isPublished() {
-        return (root, query, cb) -> cb.upper(root.get("status")).in("PUBLISHED", "ACTIVE");
+        return (root, query, cb) -> cb.or(
+                cb.equal(root.get("state"), ApiProjectStatus.PUBLISHED),
+                cb.and(cb.isNull(root.get("state")), cb.upper(root.get("status")).in("PUBLISHED", "ACTIVE")));
     }
 
     public static Specification<ApiProjectEntity> hasKeyword(String keyword) {
@@ -120,4 +124,36 @@ public final class ApiProjectSpecifications {
             return cb.exists(subquery);
         };
     }
+
+    public static Specification<ApiProjectEntity> hasSellerId(Integer userId){
+        return (root,query , cb) -> {
+            if(userId == null){
+                return cb.disjunction();
+            }
+            return cb.equal(root.get("seller").get("userId"),userId);
+        };
+    }
+
+    public static Specification<ApiProjectEntity> isSubscribedByBuyer(Integer userId) {
+        return (root, query, cb) -> {
+            if (userId == null) {
+                return cb.disjunction();
+            }
+
+            Subquery<Integer> subquery = query.subquery(Integer.class);
+            Root<SubscriptionEntity> subRoot = subquery.from(SubscriptionEntity.class);
+
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(subRoot.get("apiProject").get("id"), root.get("id")));
+            predicates.add(cb.equal(subRoot.get("buyerId"), userId));
+            predicates.add(cb.equal(subRoot.get("status"), SubscriptionStatus.ACTIVE));
+
+            subquery.select(cb.literal(1))
+                    .where(predicates.toArray(new Predicate[0]));
+
+            return cb.exists(subquery);
+        };
+    }
+
+
 }

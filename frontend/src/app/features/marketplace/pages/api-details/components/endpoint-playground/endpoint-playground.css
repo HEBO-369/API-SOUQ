@@ -1,0 +1,114 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 47%);
+  grid-template-rows: minmax(0, 1fr);
+  font: .92rem/1.5 var(--sans);
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.request { overflow: auto; }
+.ep-intro, .tab-body { padding: 20px 22px; }
+.ep-intro { padding-bottom: 8px; }
+h2 { font: 600 1.3rem/1.35 var(--sans); margin-bottom: 12px; }
+.ep-header {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  background: var(--subtle);
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+code { font: 500 .88rem/1.5 var(--mono); }
+.ep-intro p { margin-top: 12px; color: var(--secondary); }
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+button, select { font: 600 .85rem var(--sans); cursor: pointer; color: inherit; }
+nav button {
+  padding: 14px 0 11px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+}
+.request-tabs { position: sticky; top: 0; background: white; color: var(--secondary); }
+.request-tabs span { font: .75rem var(--mono); background: var(--subtle); padding: 2px 5px; }
+.request-tabs button:hover, .request-tabs [aria-pressed="true"] { color: var(--ink); }
+nav button[aria-pressed="true"] { border-color: var(--sun); }
+.section-title { font: 600 1rem var(--sans); margin-bottom: 12px; }
+.section-title:not(:first-child) { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
+.param-group, .info-box, .kv-row { display: grid; gap: 6px; margin-bottom: 16px; }
+.param-group label, .kv-key { display: flex; gap: 10px; align-items: baseline; font: 500 .9rem var(--mono); }
+.req, .type-hint, .muted { font: 400 .82rem/1.5 var(--sans); color: var(--secondary); }
+.req { color: #a72a1b; }
+.field-input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font: .9rem/1.5 var(--mono);
+  color: var(--lapis);
+  background: white;
+  border: 1px solid #8c96a7;
+  border-radius: 0;
+}
+.field-input[readonly], .info-box code { background: var(--subtle); }
+.body-editor { margin-top: 10px; min-height: 190px; resize: vertical; }
+.validation-error { color: #9b2719; padding-top: 8px; }
+.reference { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.preview {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--lapis);
+  color: white;
+}
+.preview.folded { flex: none; }
+.preview-tabs { border-color: #ffffff40; color: #dce4ef; gap: 0 14px; padding: 0 16px; }
+.preview-tabs button { font-size: .82rem; }
+.preview-tabs button:hover, .preview-tabs [aria-pressed="true"] { color: var(--sun); }
+.preview-tabs .fold { margin-left: auto; padding: 6px; font: 500 1.2rem var(--mono); }
+.preview-body { padding: 14px 18px 20px; overflow: auto; }
+.tools, .response-status-tabs, .copy-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tools, .response-status-tabs { flex-wrap: wrap; margin-bottom: 14px; }
+.tools { justify-content: space-between; }
+.tools button, .tools select, .response-status-button {
+  padding: 7px 10px;
+  font: 500 .81rem var(--mono);
+  border: 1px solid #ffffff80;
+  border-radius: 0;
+  background: var(--lapis);
+}
+.tools button:hover, .response-status-button:hover { background: #ffffff20; }
+.copy-btn svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.code-box {
+  font: .85rem/1.65 var(--mono);
+  white-space: pre-wrap;
+  color: #e7f6fa;
+}
+.invalid { color: #ffd68e; }
+.response-status-button[aria-pressed="true"] { background: var(--sun); color: var(--ink); }
+.sample-title { margin: 14px 0 6px; font-size: .88rem; color: var(--sun); }
+.sample-muted { color: #cad3e3; font-size: .85rem; }
+.empty-state { padding: 24px; }
+@container api (max-width: 1000px) {
+  :host { height: max(560px, 75dvh); grid-template-columns: 1fr 1fr; }
+}
+@container api (max-width: 760px) {
+  :host { display: block; height: auto; }
+  .request { overflow: visible; }
+  .reference { border: none; }
+  .preview { flex: none; }
+  .preview-body { max-height: 420px; }
+  .ep-intro, .tab-body { padding: 16px; }
+  nav, .preview-tabs { padding: 0 12px; gap: 0 10px; }
+  nav button, .preview-tabs button { font-size: .78rem; }
+}

@@ -6,28 +6,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Project } from '../model';
 import { ProjectService } from '../ProjectService';
 
-const RESERVED_SLUGS = ['admin', 'api', 'login', 'register'];
-const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-/** Mirrors the backend slug generation: non letter/digit -> "-", trim "-" from both ends. */
-export function slugify(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/g, '');
-}
-
-function slugValidator(c: AbstractControl): ValidationErrors | null {
-  const v = (c.value ?? '') as string;
-  if (!v) return null; // "required" handles empty
-  if (v.length < 3) return { slugMin: true };
-  if (v.length > 40) return { slugMax: true };
-  if (RESERVED_SLUGS.includes(v)) return { slugReserved: true };
-  if (!SLUG_REGEX.test(v)) return { slugPattern: true };
-  return null;
-}
 
 /** Syntax rules only (https, no query/userinfo/fragment). IP checks stay on the server. */
 function baseUrlValidator(c: AbstractControl): ValidationErrors | null {
@@ -71,20 +49,16 @@ export class MyProjects {
   readonly count = computed(() => this.projects().length);
 
   /** Once the user edits the slug by hand we stop auto-generating it from the title. */
-  private slugTouched = false;
 
   readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(100) ]],
     shortDescription: ['', [Validators.required, Validators.maxLength(200)]],
-    slug: ['', [Validators.required, slugValidator]],
     externalBaseUrl: ['', [Validators.nullValidator,  Validators.maxLength(100) ]],//baseUrlValidator //////////////////////////////
   });
 
   constructor() {
     this.load();
-    this.form.controls.title.valueChanges.subscribe((t) => {
-      if (!this.slugTouched) this.form.controls.slug.setValue(slugify(t), { emitEvent: false });
-    });
+    
   }
 
   load(): void {
@@ -103,8 +77,6 @@ export class MyProjects {
   }
 
   openModal(): void {
-    this.form.reset({ title: '', shortDescription: '', slug: '', externalBaseUrl: '' });
-    this.slugTouched = false;
     this.serverError.set(null);
     this.modalOpen.set(true);
   }
@@ -112,10 +84,6 @@ export class MyProjects {
   closeModal(): void {
     if (this.saving()) return;
     this.modalOpen.set(false);
-  }
-
-  onSlugInput(): void {
-    this.slugTouched = true;
   }
 
   submit(): void {
@@ -130,7 +98,6 @@ export class MyProjects {
       .initializeProject({
         title: v.title.trim(),
         shortDescription: v.shortDescription.trim(),
-        slug: v.slug,
         externalBaseUrl: v.externalBaseUrl.trim(),
       })
       .subscribe({
@@ -155,16 +122,12 @@ export class MyProjects {
     return (p.state ?? p.status ?? 'draft').toString();
   }
 
-  fieldError(name: 'title' | 'shortDescription' | 'slug' | 'externalBaseUrl'): string | null {
+  fieldError(name: 'title' | 'shortDescription' | 'externalBaseUrl'): string | null {
     const c = this.form.controls[name];
     if (!c.touched || !c.errors) return null;
     const e = c.errors;
     if (e['required']) return 'This field is required.';
     if (e['maxlength']) return `Maximum ${e['maxlength'].requiredLength} characters.`;
-    if (e['slugMin']) return 'Slug must be at least 3 characters.';
-    if (e['slugMax']) return 'Slug must be at most 40 characters.';
-    if (e['slugReserved']) return 'This slug is reserved. Pick another one.';
-    if (e['slugPattern']) return 'Use lowercase letters and digits, separated by single hyphens.';
     if (e['urlInvalid']) return 'Enter a valid URL.';
     if (e['urlHttps']) return 'The URL must start with https://';
     if (e['urlQuery']) return 'Remove the query parameters from the URL.';

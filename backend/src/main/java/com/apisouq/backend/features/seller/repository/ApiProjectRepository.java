@@ -7,6 +7,8 @@ import com.apisouq.backend.features.seller.entity.SellerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -23,6 +25,9 @@ public interface ApiProjectRepository extends JpaRepository<ApiProjectEntity, In
         JpaSpecificationExecutor<ApiProjectEntity> {
 
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ApiProjectEntity> findForUpdateById(Integer id);
+
     Optional<ApiProjectEntity> findBySlug(String slug);
     List<ApiProjectEntity>findAllBySeller(SellerEntity seller);
     List<ApiProjectEntity> findAllBySeller_UserId(Integer userId);
@@ -31,4 +36,6 @@ public interface ApiProjectRepository extends JpaRepository<ApiProjectEntity, In
     @Query(value = "UPDATE api_projects SET total_revenue = COALESCE(total_revenue, 0) + :amount WHERE id = :apiId", nativeQuery = true)
     void addRevenue(@Param("apiId") Integer apiId, @Param("amount") BigDecimal amount);
 
+
+    Optional<ApiProjectEntity> findBySlugIgnoreCase(String slug);
 }

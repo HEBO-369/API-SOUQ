@@ -1,0 +1,398 @@
+<div class="space-y-6">
+  <!-- Top Bar: Result Count + Search Input -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <p class="text-sm text-gray-500">
+      @if (pageData(); as data) {
+        Showing {{ data.content.length }} of {{ data.totalElements }} APIs
+      }
+    </p>
+
+    <input
+      type="text"
+      placeholder="Search for an API..."
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      class="w-full sm:w-72 rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+    />
+  </div>
+
+  <!-- States: Loading / Error / Empty / Grid -->
+  @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="h-48 rounded-xl border border-gray-200 bg-gray-100 animate-pulse"></div>
+      }
+    </div>
+  } @else if (error(); as errorMessage) {
+    <div class="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+      <p class="text-sm text-red-700 mb-3">{{ errorMessage }}</p>
+      <button
+        type="button"
+        (click)="retry()"
+        class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (apis().length === 0) {
+    <div class="rounded-xl border border-dashed border-gray-300 p-12 text-center">
+      @if (searchQuery().trim()) {
+        <p class="text-gray-600 font-medium">No APIs match "{{ searchQuery() }}"</p>
+        <p class="text-sm text-gray-400 mt-1">Try a different keyword.</p>
+      } @else if (mode() === 'published') {
+        <p class="text-gray-600 font-medium">You haven't published any APIs yet.</p>
+      } @else {
+        <p class="text-gray-600 font-medium">You haven't subscribed to any APIs yet.</p>
+      }
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (api of apis(); track api.id) {
+        <div class="sub-card-wrap">
+          <app-api-card [api]="api" (viewDetails)="onViewDetails($event)" />
+
+          @if (mode() === 'subscribed') {
+            @if (subscriptionFor(api.id); as sub) {
+              <div class="sub-key-bar">
+                <span class="sub-plan-label">{{ sub.planName }}</span>
+
+                @if (sub.apiKeyAvailable) {
+                  <button
+                    type="button"
+                    class="api-key-btn"
+                    (click)="openConfirmReveal(sub)"
+                  >
+                    API Key
+                  </button>
+                } @else {
+                  <span
+                    class="api-key-unavailable"
+                    title="This API key may have already been retrieved or expired. Your existing key remains active."
+                  >
+                    Key retrieved / expired
+                  </span>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Pagination -->
+  @if (pageData(); as data) {
+    @if (data.totalPages > 1) {
+      <div class="flex items-center justify-center gap-4 pt-4">
+        <button
+          type="button"
+          [disabled]="currentPage() === 0 || loading()"
+          (click)="goToPage(currentPage() - 1)"
+          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium disabled:opacity-50"
+        >
+          Previous
+        </button>
+
+        <span class="text-sm text-gray-600">
+          Page {{ currentPage() + 1 }} of {{ data.totalPages }}
+        </span>
+
+        <button
+          type="button"
+          [disabled]="currentPage() + 1 >= data.totalPages || loading()"
+          (click)="goToPage(currentPage() + 1)"
+          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
+    }
+  }
+</div>
+
+<!-- Confirmation Modal before one-time API key retrieval -->
+@if (confirmingSubscription(); as sub) {
+  <div class="key-backdrop" (click)="closeConfirmModal()">
+    <div class="key-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-key-title" (click)="$event.stopPropagation()">
+      <h3 class="key-modal-title" id="confirm-key-title">Reveal API Key</h3>
+      <p class="key-modal-sub">{{ sub.apiTitle }} — {{ sub.planName }}</p>
+
+      <div class="key-warning" role="alert">
+        This API key can only be retrieved once. Make sure to copy and save it securely.
+        You will not be able to reveal it again after retrieval.
+      </div>
+
+      @if (retrieveError(); as errMsg) {
+        <p class="key-error" role="alert">{{ errMsg }}</p>
+      }
+
+      <div class="key-actions">
+        <button
+          type="button"
+          class="key-btn secondary"
+          [disabled]="retrievingKey()"
+          (click)="closeConfirmModal()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="key-btn primary"
+          [disabled]="retrievingKey()"
+          (click)="confirmReveal()"
+        >
+          {{ retrievingKey() ? 'Retrieving...' : 'Reveal API Key' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- One-Time Revealed API Key Modal -->
+@if (revealedApiKey(); as rawKey) {
+  <div class="key-backdrop">
+    <div class="key-modal" role="dialog" aria-modal="true" aria-labelledby="revealed-key-title">
+      <h3 class="key-modal-title" id="revealed-key-title">Your API Key</h3>
+      @if (revealedSubscription(); as sub) {
+        <p class="key-modal-sub">{{ sub.apiTitle }} — {{ sub.planName }}</p>
+      }
+
+      <div class="key-warning" role="alert">
+        Save this API key now. It has been permanently deleted from one-time retrieval and cannot be shown again once you close this window.
+      </div>
+
+      <div class="key-field-row">
+        <input
+          type="{{ showApiKey() ? 'text' : 'password' }}"
+          class="key-input"
+          [value]="rawKey"
+          readonly
+          aria-label="API Key"
+        />
+        <button type="button" class="key-btn secondary" (click)="toggleShowApiKey()">
+          {{ showApiKey() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      <div class="key-actions">
+        <button type="button" class="key-btn primary" (click)="copyApiKey()">
+          {{ copied() ? 'Copied!' : 'Copy API Key' }}
+        </button>
+        <button type="button" class="key-btn secondary" (click)="closeRevealModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}
+  <!-- Subscription Details Modal -->
+@if (subscriptionDetailsOpen()) {
+  <div
+    class="key-backdrop"
+    (click)="closeSubscriptionDetails()"
+  >
+    <div
+      class="key-modal subscription-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="subscription-details-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="subscription-header">
+        <h3
+          class="key-modal-title"
+          id="subscription-details-title"
+        >
+          Subscription Details
+        </h3>
+
+        <button
+          type="button"
+          class="subscription-close"
+          aria-label="Close subscription details"
+          (click)="closeSubscriptionDetails()"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      @if (subscriptionDetailsLoading()) {
+        <div class="subscription-loading">
+          Loading subscription details...
+        </div>
+      }
+
+      <!-- Error State -->
+      @else if (subscriptionDetailsError(); as error) {
+        <p class="key-error" role="alert">
+          {{ error }}
+        </p>
+
+        <button
+          type="button"
+          class="key-btn primary"
+          (click)="retrySubscriptionDetails()"
+        >
+          Retry
+        </button>
+      }
+
+      <!-- Subscription Details -->
+      @else if (selectedSubscriptionDetails(); as sub) {
+
+        <div class="subscription-heading">
+          <div>
+            <h4>{{ sub.apiProjectName }}</h4>
+            <p>{{ sub.planName }}</p>
+          </div>
+
+          <span
+            class="subscription-status"
+            [class.active]="sub.status === 'ACTIVE'"
+            [class.expired]="sub.status === 'EXPIRED'"
+            [class.pending]="sub.status === 'PENDING'"
+            [class.cancelled]="sub.status === 'CANCELLED'"
+          >
+            {{ sub.status }}
+          </span>
+        </div>
+
+        <!-- General Information -->
+        <h4 class="subscription-section-title">
+          Plan Information
+        </h4>
+
+        <div class="subscription-grid">
+
+          <div class="subscription-info">
+            <span>Purchased Price</span>
+            <strong>
+              {{ (sub.purchasedPrice | number:'1.2-2') ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Duration</span>
+            <strong>
+              {{ sub.durationDays ?? '—' }} days
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Start Date</span>
+            <strong>
+              {{ (utcDate(sub.startDate) | date:'mediumDate') ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Expiration Date</span>
+            <strong>
+              {{ (utcDate(sub.endDate) | date:'mediumDate') ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Remaining Days</span>
+            <strong>
+              {{ sub.remainingDays ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Rate Limit</span>
+            <strong>
+              @if (sub.rateLimitPerMinute !== null) {
+                {{ sub.rateLimitPerMinute }} req/min
+              } @else {
+                Unlimited
+              }
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Request Usage -->
+        <h4 class="subscription-section-title">
+          Request Usage
+        </h4>
+
+        <div class="subscription-grid">
+
+          <div class="subscription-info">
+            <span>Request Limit</span>
+            <strong>
+              {{ sub.requestLimit ?? 'Unlimited' }}
+            </strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Requests Used</span>
+            <strong>{{ sub.requestsUsed }}</strong>
+          </div>
+
+          <div class="subscription-info">
+            <span>Remaining Requests</span>
+            <strong>
+              {{ sub.remainingRequests ?? 'Unlimited' }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Progress Bar -->
+        @if (sub.usagePercentage !== null) {
+          <div class="quota-section">
+
+            <div class="quota-label">
+              <span>Quota Consumption</span>
+
+              <strong>
+                {{ sub.usagePercentage | number:'1.0-1' }}%
+              </strong>
+            </div>
+
+            <div
+              class="quota-track"
+              role="progressbar"
+              aria-label="Request quota consumption"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="quotaProgress(sub.usagePercentage)"
+            >
+              <div
+                class="quota-fill"
+                [class.quota-danger]="sub.usagePercentage >= 90"
+                [style.width.%]="quotaProgress(sub.usagePercentage)"
+              ></div>
+            </div>
+
+          </div>
+        }
+
+        <!-- Actions -->
+        <div class="key-actions subscription-actions">
+
+          <button
+            type="button"
+            class="key-btn secondary"
+            (click)="closeSubscriptionDetails()"
+          >
+            Close
+          </button>
+
+          <button
+            type="button"
+            class="key-btn primary"
+            (click)="openMarketplaceApi(sub.apiProjectId)"
+          >
+            View API
+          </button>
+
+        </div>
+      }
+    </div>
+  </div>
+}
+

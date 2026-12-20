@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BuyerBounty, BuyerBountyStatus } from '../../models/bounty.model';
+import { BOUNTY_STATUS_LABELS, BountyStatus, BuyerBounty } from '../../models/bounty.model';
 import { BountyService } from '../../services/bounty.service';
 
 @Component({
@@ -23,6 +23,7 @@ export class MyBounties implements OnInit {
   @Output() closed = new EventEmitter<void>();
   @Output() edit = new EventEmitter<BuyerBounty>();
   @Output() post = new EventEmitter<void>();
+  @Output() changed = new EventEmitter<void>();
 
   private readonly service = inject(BountyService);
   private readonly destroyRef = inject(DestroyRef);
@@ -31,14 +32,7 @@ export class MyBounties implements OnInit {
   readonly errorMessage = signal('');
   readonly bounties = signal<BuyerBounty[]>([]);
 
-  readonly statusLabels: Record<BuyerBountyStatus, string> = {
-    OPEN: 'Open',
-    IN_REVIEW: 'In review',
-    FULFILLED: 'Fulfilled',
-    CLOSED: 'Closed',
-    PENDING: 'Pending approval',
-    REJECTED: 'Rejected',
-  };
+  readonly statusLabels = BOUNTY_STATUS_LABELS;
 
   ngOnInit(): void {
     this.load();
@@ -48,31 +42,27 @@ export class MyBounties implements OnInit {
     this.load();
   }
 
-  deleteOrClose(bounty: BuyerBounty): void {
-    if (bounty.status === 'PENDING') {
-      this.isLoading.set(true);
-      this.errorMessage.set('');
-      this.service.deleteBounty(bounty.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => this.load(),
-        error: () => {
-          this.isLoading.set(false);
-          this.errorMessage.set('Could not delete this bounty. Please try again.');
-        },
-      });
+  cancelOrClose(bounty: BuyerBounty): void {
+    if (bounty.status !== 'PENDING' && bounty.status !== 'OPEN') {
       return;
     }
 
-    if (bounty.status === 'OPEN' || bounty.status === 'IN_REVIEW') {
-      this.isLoading.set(true);
-      this.errorMessage.set('');
-      this.service.closeBounty(bounty.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => this.load(),
-        error: () => {
-          this.isLoading.set(false);
-          this.errorMessage.set('Could not close this bounty. Please try again.');
-        },
-      });
-    }
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.service.closeBounty(bounty.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.load();
+        this.changed.emit();
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set(
+          bounty.status === 'PENDING'
+            ? 'Could not cancel this bounty. Please try again.'
+            : 'Could not close this bounty. Please try again.',
+        );
+      },
+    });
   }
 
   postedDate(createdAt: string): string {
@@ -96,10 +86,9 @@ export class MyBounties implements OnInit {
     return `updated ${elapsed} days ago`;
   }
 
-  statusMessage(status: BuyerBountyStatus): string {
+  statusMessage(status: BountyStatus): string {
     if (status === 'PENDING') return 'Waiting for admin review';
     if (status === 'REJECTED') return 'Rejected by admin';
-    if (status === 'IN_REVIEW') return 'Submission under review';
     if (status === 'FULFILLED') return 'Bounty fulfilled';
     if (status === 'CLOSED') return 'Bounty closed';
     return '';

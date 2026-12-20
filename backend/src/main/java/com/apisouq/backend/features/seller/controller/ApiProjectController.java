@@ -30,6 +30,12 @@ public class ApiProjectController {
       return  ResponseEntity.status(HttpStatus.OK).body(apiProjectService.getAllProjectOfUser(seller)) ;
     }
 
+    @PostMapping("/{projectId}/publish")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<ApiProjectDTO> publish(@PathVariable Integer projectId) {
+        return ResponseEntity.ok(apiProjectService.publish(projectId));
+    }
+
     // Initialize a new project
     @PostMapping("/initialize")
     @PreAuthorize("hasRole('USER')")

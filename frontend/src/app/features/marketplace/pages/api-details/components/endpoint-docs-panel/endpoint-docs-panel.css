@@ -1,0 +1,83 @@
+:host { display: block; min-height: 0; flex: 1 1 0; }
+:host(.folded) { flex: none; }
+.docs-panel { height: 100%; display: flex; flex-direction: column; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--subtle);
+  color: var(--lapis);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font: 600 .94rem var(--sans);
+  cursor: pointer;
+  text-align: left;
+}
+.panel-head span { font: 500 1.15rem var(--mono); }
+.panel-head:hover, summary:hover { background: #ffefcf; }
+.panel-head:focus-visible { outline-offset: -3px; }
+.docs-body {
+  overflow: auto;
+  padding: 16px 18px;
+  font-size: .86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ep-title, summary, .responses-title { display: flex; align-items: center; gap: 8px; }
+.ep-path, .field-name { font: 500 .86rem var(--mono); }
+.ep-top { margin-bottom: 14px; }
+details { border-top: 1px solid var(--line); }
+summary, .responses-title {
+  cursor: pointer;
+  padding: 11px 0;
+  font: 600 .89rem var(--sans);
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; margin-left: auto; }
+details[open] > summary::after { content: '−'; }
+.n, .chip, .field-desc code, .badge, .status-code {
+  padding: 2px 6px;
+  font: 400 .76rem var(--mono);
+  background: var(--subtle);
+}
+.n { background: #ffedcd; }
+h6, .responses-title {
+  font: 500 .8rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 12px 0 6px;
+  color: var(--secondary);
+  cursor: auto;
+}
+.field-row, .schema-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+.field-type, .content-type, .body-type { color: var(--secondary); font: .79rem var(--mono); }
+.field-type { margin-left: 6px; }
+.field-desc, .muted { margin-top: 5px; color: var(--secondary); font-size: .83rem; }
+.muted, .response-inner { margin-bottom: 12px; }
+.badge, .status-code { flex: none; color: var(--secondary); }
+.req, .status-code.error { background: #ffe7e3; color: #97281c; }
+.status-code.success { background: #d7f4ee; color: #105f56; }
+.status-code.redirect { background: #ffedcd; }
+.status-code.informational { background: var(--lapis); color: white; }
+.enum-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 6px; }
+.example {
+  margin-bottom: 12px;
+  padding: 12px;
+  font: .8rem/1.6 var(--mono);
+  background: var(--lapis);
+  color: white;
+  white-space: pre-wrap;
+}
+@container api (max-width: 760px) {
+  :host { flex: none; }
+  .docs-panel { height: auto; }
+}

@@ -17,15 +17,15 @@
       <div class="links">
         <a routerLink="/marketplace" routerLinkActive="active">Marketplace</a>
         <a routerLink="/bounties" routerLinkActive="active">Bounties</a>
-        <a routerLink="/docs" routerLinkActive="active">Docs</a>
+        <!-- <a routerLink="/docs" routerLinkActive="active">Docs</a> -->
 
         @if (auth.currentUser(); as u) {
           @if (u.role === 'seller') {
             <a class="btn" routerLink="/publish">Publish an API</a>
           } @else if (u.role === 'buyer') {
-            <a class="btn" routerLink="/bounties/submit">Post a bounty</a>
+            <a class="btn" routerLink="/bounties" routerLinkActive="active">Post a bounty</a>
           } @else if (u.role === 'admin') {
-            <a class="btn" routerLink="/admin/code-review">Admin review</a>
+            <a class="btn" routerLink="/admin/reviews">Admin review</a>
           }
         } @else {
           <a routerLink="/auth/login" routerLinkActive="active">Log in</a>

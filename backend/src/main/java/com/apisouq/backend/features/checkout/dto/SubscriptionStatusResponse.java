@@ -10,5 +10,9 @@ public record SubscriptionStatusResponse(
         String planName,
         String status,
         LocalDateTime startDate,
-        LocalDateTime endDate
+        LocalDateTime endDate,
+        Integer requestsUsed,
+        Integer requestLimit,
+        boolean hasActiveApiKey,
+        boolean apiKeyAvailable
 ) {}
