@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,6 +21,7 @@ type MainTab = 'endpoints' | 'overview' | 'pricing';
   standalone: true,
   imports: [
     RouterLink,
+    DecimalPipe,
     EndpointsSidebarComponent,
     EndpointPlaygroundComponent,
     EndpointDocsPanelComponent,
@@ -29,66 +31,84 @@ type MainTab = 'endpoints' | 'overview' | 'pricing';
   template: `
     <div class="details-shell">
       @if (loading()) {
-        <div class="state-box">Loading API project details...</div>
+        <div class="state-box" role="status">Loading API project details...</div>
       } @else if (notFound()) {
-        <div class="state-box error">
+        <div class="state-box error" role="alert">
           <h2>API Project Not Found</h2>
           <p>The API you requested does not exist or is not currently published.</p>
-          <a routerLink="/marketplace" class="back-btn">Back to Marketplace</a>
+          <a routerLink="/marketplace" class="btn">Back to Marketplace</a>
         </div>
       } @else if (error()) {
-        <div class="state-box error">
+        <div class="state-box error" role="alert">
           <h2>Something went wrong</h2>
           <p>{{ error() }}</p>
-          <a routerLink="/marketplace" class="back-btn">Back to Marketplace</a>
+          <a routerLink="/marketplace" class="btn">Back to Marketplace</a>
         </div>
       } @else if (api(); as project) {
-        <header class="top-bar">
-          <div class="breadcrumb">
-            <a routerLink="/marketplace">Marketplace</a>
-            <span>/</span>
-            <strong>{{ project.title }}</strong>
-            @if (project.hostingType) {
-              <span class="host-badge" [class.hosted]="project.hostingType === 'HOSTED'">
-                {{ project.hostingType }}
-              </span>
+        <header class="project-header">
+          <div class="project-row">
+            <div class="identity">
+              <div class="api-icon" aria-hidden="true">
+                {{ project.title.charAt(0).toUpperCase() }}
+                @if (project.thumbnailUrl) {
+                  <img [src]="project.thumbnailUrl" alt="" (error)="thumbnail.hidden = true" #thumbnail>
+                }
+              </div>
+              <div>
+                <a routerLink="/marketplace">← Marketplace</a>
+                <div class="title-row">
+                  <h1>{{ project.title }}</h1>
+                  @if (project.hostingType) {
+                    <span class="hosting" [class.hosted]="project.hostingType === 'HOSTED'">
+                      {{ project.hostingType }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+            @if (project.analytics; as stats) {
+              <dl>
+                <div><dt>Requests</dt><dd>{{ stats.totalRequests ?? 0 | number }}</dd></div>
+                <div><dt>Success rate</dt><dd>{{ ((stats.successRate ?? 0) * 100) | number: '1.0-1' }}%</dd></div>
+                <div><dt>Avg. latency</dt><dd>{{ stats.averageLatencyMs ?? 0 | number: '1.0-0' }} ms</dd></div>
+              </dl>
             }
-          </div>
-
-          <div class="top-actions">
-            <nav class="view-tabs">
-              <button type="button" [class.active]="activeTab() === 'endpoints'" (click)="activeTab.set('endpoints')">
-                Endpoints ({{ project.endpoints.length }})
-              </button>
-              <button type="button" [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
-                API Overview
-              </button>
-              <button type="button" [class.active]="activeTab() === 'pricing'" (click)="activeTab.set('pricing')">
-                Pricing ({{ project.plans.length }})
-              </button>
-            </nav>
-
-            <button type="button" class="subscribe-cta" (click)="onSubscribe(project.plans.length ? project.plans[0] : null)">
-              Subscribe to run
+            <button type="button" class="btn" [disabled]="!project.plans.length"
+              (click)="onSubscribe(project.plans[0])">
+              {{ project.plans.length ? 'Subscribe to run' : 'No plans available' }}
             </button>
           </div>
+          <nav class="view-tabs" aria-label="API sections">
+            <button type="button" [attr.aria-pressed]="activeTab() === 'endpoints'" (click)="activeTab.set('endpoints')">
+              Endpoints <span>{{ project.endpoints.length }}</span>
+            </button>
+            <button type="button" [attr.aria-pressed]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
+              Overview
+            </button>
+            <button type="button" [attr.aria-pressed]="activeTab() === 'pricing'" (click)="activeTab.set('pricing')">
+              Pricing <span>{{ project.plans.length }}</span>
+            </button>
+          </nav>
         </header>
-
         @if (activeTab() === 'endpoints') {
-          <div class="rapid-layout">
-            <app-endpoints-sidebar
-              [endpoints]="project.endpoints"
-              [selectedId]="selectedEndpoint()?.id ?? null"
-              (selectEndpoint)="selectedEndpoint.set($event)"
-            />
-
-            <app-endpoint-playground
-              [endpoint]="selectedEndpoint()"
-              [apiSlug]="project.slug"
-            />
-
-            <app-endpoint-docs-panel [endpoint]="selectedEndpoint()" />
-          </div>
+          @if (project.endpoints.length) {
+            <div class="workspace">
+              <app-endpoints-sidebar
+                [endpoints]="project.endpoints"
+                [selectedId]="selectedEndpoint()?.id ?? null"
+                (selectEndpoint)="selectedEndpoint.set($event)"
+              />
+              <app-endpoint-playground [endpoint]="selectedEndpoint()" [apiSlug]="project.slug">
+                <app-endpoint-docs-panel
+                  [endpoint]="selectedEndpoint()"
+                  [collapsed]="!docsOpen()"
+                  (toggle)="docsOpen.set(!docsOpen())"
+                />
+              </app-endpoint-playground>
+            </div>
+          } @else {
+            <div class="state-box">No endpoints have been published for this API yet.</div>
+          }
         } @else if (activeTab() === 'overview') {
           <app-api-overview-tab [api]="project" />
         } @else {
@@ -97,26 +117,7 @@ type MainTab = 'endpoints' | 'overview' | 'pricing';
       }
     </div>
   `,
-  styles: [`
-    .details-shell { max-width: 1400px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .top-bar { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: #475569; }
-    .breadcrumb a { color: #1d4ed8; text-decoration: none; font-weight: 500; }
-    .breadcrumb strong { color: #0f172a; }
-    .host-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
-    .host-badge.hosted { background: #dcfce7; color: #15803d; }
-    .top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .view-tabs { display: flex; gap: 6px; }
-    .view-tabs button { padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; color: #334155; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
-    .view-tabs button.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-    .subscribe-cta { padding: 8px 16px; border: none; border-radius: 6px; background: #1d4ed8; color: #fff; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
-    .subscribe-cta:hover { background: #1e40af; }
-    .rapid-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
-    @media (max-width: 1080px) { .rapid-layout { grid-template-columns: 1fr; } }
-    .state-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 40px 24px; text-align: center; color: #334155; }
-    .state-box h2 { margin: 0 0 8px; font-family: var(--sans); font-size: 1.4rem; }
-    .back-btn { display: inline-block; margin-top: 14px; padding: 9px 16px; background: #1d4ed8; color: #fff; border-radius: 6px; text-decoration: none; font-weight: 600; }
-  `]
+  styleUrl: './api-details-page.css',
 })
 export class ApiDetailsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -129,6 +130,8 @@ export class ApiDetailsPage implements OnInit {
   readonly api = signal<ApiDetailsDto | null>(null);
   readonly activeTab = signal<MainTab>('endpoints');
   readonly selectedEndpoint = signal<ApiEndpointDto | null>(null);
+  /** The documentation and code preview can be collapsed independently. */
+  readonly docsOpen = signal(true);
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {

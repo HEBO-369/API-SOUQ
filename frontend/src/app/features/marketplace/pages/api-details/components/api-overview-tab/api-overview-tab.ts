@@ -62,22 +62,24 @@ import { ApiDetailsDto } from '../../../market-place/models/marketplace.models';
     </div>
   `,
   styles: [`
-    .overview-grid { display: flex; flex-direction: column; gap: 16px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; }
-    .card h3, .card h4 { margin: 0 0 10px; font-family: var(--sans); font-weight: 700; color: #0f172a; }
-    .desc { color: #334155; line-height: 1.6; margin-bottom: 14px; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.88rem; color: #475569; margin-bottom: 14px; }
-    .tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
-    .tag.cat { background: #eff6ff; color: #1d4ed8; }
-    .tag.lang { background: #ecfdf5; color: #047857; }
-    .tag.fw { background: #fef3c7; color: #b45309; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
-    .stat-card .label { font-size: 0.8rem; color: #64748b; }
-    .stat-card strong { font-size: 1.4rem; color: #0f172a; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .media-item { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #1d4ed8; font-size: 0.82rem; word-break: break-all; }
+    .overview-grid { display: grid; gap: 24px; padding: 26px 0; overflow-wrap: anywhere; }
+    .card, .stats-grid { background: white; border: 2px solid var(--ink); padding: 24px; }
+    h3, h4 { margin-bottom: 14px; font: 400 1.4rem var(--slab); }
+    .desc { max-width: 80ch; white-space: pre-line; }
+    .meta-row, .tags-wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 16px; font-size: .9rem; }
+    .tags-wrap { gap: 8px; }
+    .tag { font: .84rem var(--mono); background: var(--paper); padding: 4px 9px; }
+    .lang { background: #d7f4ee; }
+    .fw { background: #ffedcd; }
+    .stats-grid, .media-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 18px;
+    }
+    .stats-grid { background: var(--lapis); color: white; }
+    .stat-card, .media-item { display: grid; gap: 4px; font-size: .9rem; }
+    @container api (min-width: 1001px) { .stats-grid { display: none; } }
+    .stat-card strong { color: var(--sun); font: 500 1.45rem var(--mono); }
+    .media-item { padding: 12px; border: 1px solid #a1a7b2; }
+    .media-item:hover { background: var(--paper); }
   `]
 })
 export class ApiOverviewTabComponent {

@@ -4,16 +4,15 @@ dialog {
   box-shadow: 10px 10px 0 var(--sun); overflow-y: auto;
 }
 dialog::backdrop { background: color-mix(in srgb, var(--lapis) 70%, transparent); backdrop-filter: blur(4px); }
-h2 { font: 700 1.6rem/1.2 var(--sans); }
 .hint { margin: 6px 0 20px; color: #4a5568; font-size: .98rem; }
-.close { position: absolute; top: 14px; right: 16px; border: 0; background: none; font-size: 1.3rem; cursor: pointer; }
+.close { width: 36px; height: 36px; color: var(--lapis); position: absolute; top: 14px; right: 16px; border: 0; background: none; font-size: 1.3rem; cursor: pointer; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 .pair { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
 label { font-weight: 600; font-size: .95rem; }
 input:not([type=checkbox]) {
   min-width: 0; width: 100%; padding: 10px 12px; font: inherit; color: var(--ink);
-  background: #fff; border: 3px solid var(--ink); border-radius: 0;
+  background: #fff; border: 2px solid var(--ink); border-radius: 0;
 }
 input:not([type=checkbox]):disabled { background: var(--paper); }
 input.ng-invalid.ng-touched:not([type=checkbox]) { border-color: #c0392b; }
@@ -32,3 +31,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .actions { flex-direction: column-reverse; }
   .actions .btn { width: 100%; }
 }
+h2 { font: 400 1.6rem/1.2 var(--slab); color: var(--lapis); padding-right: 28px; }
+.actions { padding-top: 18px; border-top: 1px dashed #939cab; }
+.close:hover { background: var(--paper); }
+.check { font-size: .88rem; }

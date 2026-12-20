@@ -16,7 +16,7 @@ public class ValidateEndPoint {
             ApiEndPointDTO dto,
             ErrorCollector errorCollector) {
 
-        System.out.println("ffffffffffffffffffffffffffffffffffffffffffff\n"+dto.getDummyInputData());
+//        System.out.println("ffffffffffffffffffffffffffffffffffffffffffff\n"+dto.getDummyInputData());
 
         // 1. Map JSON to IoSchema
         IoSchemaMapper ioSchemaMapper =

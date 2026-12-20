@@ -5,7 +5,9 @@
       <p class="sub">Manage pricing and usage limits for {{ store.project()?.title || 'this API' }}.</p>
     </div>
     @if (store.project() && !locked() && !loading() && !error() && !store.error()) {
-      <button class="btn" type="button" [disabled]="busyId() !== null" (click)="open()">Create Plan</button>
+      <button class="btn" type="button" [disabled]="busyId() !== null" (click)="open()">
+        <span aria-hidden="true">＋</span> Create plan
+      </button>
     }
   </header>
   @if (store.loading() || loading()) {
@@ -20,29 +22,36 @@
     @if (feedback()) { <p role="status" class="notice success">{{ feedback() }}</p> }
     @if (actionError()) { <p role="alert" class="notice error">{{ actionError() }}</p> }
     @if (!plans().length) {
-      <div class="panel">
+      <div class="panel empty-state">
         <h2>No plans yet</h2>
         <p>Create a plan to set a price and usage limits for your subscribers.</p>
       </div>
     } @else {
-      <p class="meta">{{ plans().length }} {{ plans().length === 1 ? 'plan' : 'plans' }}</p>
+      <p class="meta total">{{ plans().length }} {{ plans().length === 1 ? 'plan' : 'plans' }}</p>
       <ul class="plans">
         @for (plan of plans(); track plan.id) {
-          <li class="panel">
-            <div class="title">
+          <li class="plan-card" [class.inactive]="!plan.isActive">
+            <div class="plan-title">
               <h2>{{ plan.name }}</h2>
-              <span class="tag" [class.live]="plan.isActive">{{ plan.isActive ? 'Active' : 'Inactive' }}</span>
+              <span class="status" [class.live]="plan.isActive">{{ plan.isActive ? 'Active' : 'Inactive' }}</span>
+            </div>
+            <div class="plan-price">
+              <strong>{{ plan.price | currency:'USD' }}</strong>
+              <span>/ {{ plan.durationDays | number }} {{ plan.durationDays === 1 ? 'day' : 'days' }}</span>
             </div>
             <dl>
-              <div><dt>Price</dt><dd>{{ plan.price | currency:'USD' }}</dd></div>
-              <div><dt>Duration</dt><dd>{{ plan.durationDays | number }} {{ plan.durationDays === 1 ? 'day' : 'days' }}</dd></div>
               <div><dt>Request limit</dt><dd>{{ plan.requestLimit === null ? 'Unlimited' : (plan.requestLimit | number) }}</dd></div>
               <div><dt>Requests per minute</dt><dd>{{ plan.rateLimitPerMinute === null ? 'Unlimited' : (plan.rateLimitPerMinute | number) }}</dd></div>
             </dl>
             @if (!locked()) {
               <div class="actions">
-                <button class="btn" type="button" [disabled]="busyId() !== null" (click)="open(plan)">Edit</button>
-                <button class="btn secondary" type="button" [disabled]="busyId() !== null" (click)="toggle(plan)">
+                <button class="btn" type="button" [disabled]="busyId() !== null" (click)="open(plan)"
+                        [attr.aria-label]="'Edit ' + plan.name">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12H4zM13 7l4 4"/></svg>
+                  Edit
+                </button>
+                <button class="btn secondary" type="button" [disabled]="busyId() !== null" (click)="toggle(plan)"
+                        [attr.aria-label]="(plan.isActive ? 'Deactivate ' : 'Activate ') + plan.name">
                   {{ busyId() === plan.id ? 'Updating…' : plan.isActive ? 'Deactivate' : 'Activate' }}
                 </button>
               </div>

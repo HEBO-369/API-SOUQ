@@ -1,5 +1,25 @@
-.plans { display: grid; gap: 24px; padding: 0; list-style: none; }
-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); gap: 16px; }
-dt { color: #4a5568; font-size: .9rem; }
-dd { font: 500 1.08rem var(--mono); }
-.actions { border-top: 2px solid var(--paper); padding-top: 16px; }
+@import "../../../shared/plan-cards.css";
+
+.page { max-width: 1400px; margin: auto; }
+.head > div { min-width: 0; }
+.head .btn { box-shadow: 4px 4px var(--ink); }
+.total { display: flex; align-items: center; gap: 16px; color: var(--lapis); }
+.total::after { content: ''; flex: 1; border-top: 1px dashed #9398a3; }
+.empty-state { text-align: center; padding: 48px 20px; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  color: #485165;
+  background: var(--paper);
+  font: 600 .8rem var(--sans);
+}
+.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.live { color: #105f56; background: #d7f4ee; }
+.inactive { box-shadow: 5px 5px #a8afbc; }
+.actions { gap: 10px; }
+.actions .btn { flex: 1 1 auto; border-width: 2px; padding: 10px; font-size: .9rem; }
+.actions .secondary { background: white; }
+.actions .secondary:hover { background: var(--paper); }
+.actions svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: -3px; }

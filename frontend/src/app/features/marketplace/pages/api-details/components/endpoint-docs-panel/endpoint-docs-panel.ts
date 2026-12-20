@@ -1,92 +1,375 @@
-import { Component, computed, input } from '@angular/core';
+import { JsonPipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, output } from '@angular/core';
 import { ApiEndpointDto } from '../../../market-place/models/marketplace.models';
-
-interface SchemaField {
-  name: string;
-  type: string;
-}
+import {
+  hasValue,
+  lookupIgnoreCase,
+  schemaRows,
+  showValue,
+} from '../../../market-place/models/endpoint.schema.util';
 
 @Component({
   selector: 'app-endpoint-docs-panel',
   standalone: true,
+  imports: [JsonPipe, NgTemplateOutlet],
   template: `
     <aside class="docs-panel">
-      <h4 class="panel-title">Endpoint documentation</h4>
-      @if (endpoint(); as ep) {
-        @if (ep.name) {
-          <h3 class="ep-name">{{ ep.name }}</h3>
-        }
-        <div class="ep-title">
-          <span class="method" [attr.data-method]="ep.httpMethod.toUpperCase()">
-            {{ ep.httpMethod.toUpperCase() }}
-          </span>
-          <span>{{ ep.path }}</span>
-        </div>
+      <button type="button" class="panel-head" [attr.aria-expanded]="!collapsed()"
+              [attr.aria-label]="collapsed() ? 'Show endpoint documentation' : 'Hide endpoint documentation'"
+              (click)="toggle.emit()">
+        Endpoint documentation
+        <span aria-hidden="true">{{ collapsed() ? '+' : '−' }}</span>
+      </button>
+      @if (!collapsed()) {
+        <div class="docs-body">
+          @if (endpoint(); as ep) {
 
-        @if (ep.description) {
-          <p class="ep-desc">{{ ep.description }}</p>
-        }
-
-        <div class="doc-section">
-          <h5>Input Parameters</h5>
-          @for (field of inputFields(); track field.name) {
-            <div class="field-row">
-              <div>
-                <span class="field-name">{{ field.name }}</span>
-                <span class="field-type">{{ field.type }}</span>
+            <div class="ep-top">
+              <div class="ep-title">
+                <span class="method" [attr.data-method]="ep.httpMethod.toUpperCase()">
+                  {{ ep.httpMethod.toUpperCase() }}
+                </span>
+                <span class="ep-path">{{ ep.path }}</span>
               </div>
-              <span class="req-badge">Required</span>
             </div>
-          } @empty {
-            <p class="muted">No input parameters documented.</p>
-          }
-        </div>
 
-        <div class="doc-section">
-          <h5>Response Schema</h5>
-          @for (field of outputFields(); track field.name) {
-            <div class="field-row">
-              <span class="field-name">{{ field.name }}</span>
-              <span class="field-type">{{ field.type }}</span>
-            </div>
-          } @empty {
-            <p class="muted">No output schema documented.</p>
+            <!-- ============ Path parameters ============ -->
+            <details class="doc-section" [open]="pathParams().length > 0">
+              <summary>Path parameters <span class="n">{{ pathParams().length }}</span></summary>
+
+              @for (item of pathParams(); track item.param.name) {
+                <div class="field-row">
+                  <div class="field-info">
+                    <div>
+                      <span class="field-name">{{ item.param.name }}</span>
+                      <span class="field-type">{{ item.param.type }}</span>
+                    </div>
+
+                    @if (item.param.description) {
+                      <p class="field-desc">{{ item.param.description }}</p>
+                    }
+
+                    @if (item.param.enumValue?.length) {
+                      <div class="enum-values">
+                        <span class="field-desc">Allowed:</span>
+                        @for (value of item.param.enumValue ?? []; track $index) {
+                          <span class="chip">{{ value | json }}</span>
+                        }
+                      </div>
+                    }
+
+                    @if (has(item.example)) {
+                      <p class="field-desc">Example <code>{{ show(item.example) }}</code></p>
+                    }
+                  </div>
+
+                  <span class="badge req">Required</span>
+                </div>
+              } @empty {
+                <p class="muted">No path parameters.</p>
+              }
+            </details>
+
+            <!-- ============ Query parameters ============ -->
+            <details class="doc-section" [open]="queryParams().length > 0">
+              <summary>Query parameters <span class="n">{{ queryParams().length }}</span></summary>
+
+              @for (item of queryParams(); track item.param.name) {
+                <div class="field-row">
+                  <div class="field-info">
+                    <div>
+                      <span class="field-name">{{ item.param.name }}</span>
+                      <span class="field-type">{{ item.param.type }}</span>
+                    </div>
+
+                    @if (item.param.description) {
+                      <p class="field-desc">{{ item.param.description }}</p>
+                    }
+
+                    @if (item.param.enumValue?.length) {
+                      <div class="enum-values">
+                        <span class="field-desc">Allowed:</span>
+                        @for (value of item.param.enumValue ?? []; track $index) {
+                          <span class="chip">{{ value | json }}</span>
+                        }
+                      </div>
+                    }
+
+                    @if (has(item.param.defaultValue)) {
+                      <p class="field-desc">Default <code>{{ show(item.param.defaultValue) }}</code></p>
+                    }
+
+                    @if (has(item.example)) {
+                      <p class="field-desc">Example <code>{{ show(item.example) }}</code></p>
+                    }
+                  </div>
+
+                  @if (item.param.required) {
+                    <span class="badge req">Required</span>
+                  } @else {
+                    <span class="badge opt">Optional</span>
+                  }
+                </div>
+              } @empty {
+                <p class="muted">No query parameters.</p>
+              }
+            </details>
+
+            <!-- ============ Request headers ============ -->
+            <details class="doc-section" [open]="headers().length > 0">
+              <summary>Request headers <span class="n">{{ headers().length }}</span></summary>
+
+              @for (item of headers(); track item.header.name) {
+                <div class="field-row">
+                  <div class="field-info">
+                    <span class="field-name">{{ item.header.name }}</span>
+
+                    @if (item.header.description) {
+                      <p class="field-desc">{{ item.header.description }}</p>
+                    }
+
+                    @if (has(item.example)) {
+                      <p class="field-desc">Example <code>{{ show(item.example) }}</code></p>
+                    }
+                  </div>
+
+                  @if (item.header.required) {
+                    <span class="badge req">Required</span>
+                  } @else {
+                    <span class="badge opt">Optional</span>
+                  }
+                </div>
+              } @empty {
+                <p class="muted">No custom request headers.</p>
+              }
+            </details>
+
+            <!-- ============ Request body ============ -->
+            <details class="doc-section" [open]="!!requestBody() && requestBody()?.type !== 'NONE'">
+              <summary>Request body</summary>
+
+              @if (requestBody(); as body) {
+                @if (body.type === 'NONE') {
+                  <p class="muted">This endpoint has no request body.</p>
+                } @else {
+                  <div class="field-row">
+                    <div class="field-info">
+                      <span class="body-type">{{ body.type }}</span>
+
+                      @if (body.contentType) {
+                        <p class="content-type">{{ body.contentType }}</p>
+                      }
+                      @if (body.description) {
+                        <p class="field-desc">{{ body.description }}</p>
+                      }
+                    </div>
+
+                    @if (body.required) {
+                      <span class="badge req">Required</span>
+                    } @else {
+                      <span class="badge opt">Optional</span>
+                    }
+                  </div>
+
+                  @if (body.type === 'JSON') {
+                    <h6>Schema</h6>
+                    <ng-container [ngTemplateOutlet]="schemaTable" [ngTemplateOutletContext]="{ rows: requestRows() }" />
+                  }
+
+                  @if (has(requestExample())) {
+                    <h6>Example</h6>
+                    @if (body.type === 'TEXT') {
+                      <pre class="example">{{ show(requestExample()) }}</pre>
+                    } @else {
+                      <pre class="example">{{ requestExample() | json }}</pre>
+                    }
+                  }
+                }
+              } @else {
+                <p class="muted">No request body documented.</p>
+              }
+            </details>
+
+            <!-- ============ Responses ============ -->
+            <div class="responses-title">Responses <span class="n">{{ responses().length }}</span></div>
+
+            @for (item of responses(); track item.response.status) {
+              <details class="response-card" [open]="$first">
+
+                <summary>
+                  <span
+                    class="status-code"
+                    [class.informational]="item.response.status >= 100 && item.response.status < 200"
+                    [class.success]="item.response.status >= 200 && item.response.status < 300"
+                    [class.redirect]="item.response.status >= 300 && item.response.status < 400"
+                    [class.error]="item.response.status >= 400"
+                  >
+                    {{ item.response.status }}
+                  </span>
+                  <span class="response-description">{{ item.response.description }}</span>
+                </summary>
+
+                <div class="response-inner">
+
+                  <h6>Headers</h6>
+                  @for (h of item.headers; track h.header.name) {
+                    <div class="field-row">
+                      <div class="field-info">
+                        <span class="field-name">{{ h.header.name }}</span>
+                        @if (h.header.description) {
+                          <p class="field-desc">{{ h.header.description }}</p>
+                        }
+                        @if (has(h.example)) {
+                          <p class="field-desc">Example <code>{{ show(h.example) }}</code></p>
+                        }
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="muted">No response headers documented.</p>
+                  }
+
+                  <h6>Body</h6>
+                  @if (item.response.body; as body) {
+                    @if (body.type === 'NONE') {
+                      <p class="muted">No response body.</p>
+                    } @else {
+                      <span class="body-type">{{ body.type }}</span>
+
+                      @if (body.contentType) {
+                        <p class="content-type">{{ body.contentType }}</p>
+                      }
+                      @if (body.description) {
+                        <p class="field-desc">{{ body.description }}</p>
+                      }
+
+                      @if (body.type === 'JSON') {
+                        <h6>Schema</h6>
+                        <ng-container [ngTemplateOutlet]="schemaTable" [ngTemplateOutletContext]="{ rows: item.rows }" />
+                      }
+
+                      @if (has(item.example)) {
+                        <h6>Example</h6>
+                        @if (body.type === 'TEXT') {
+                          <pre class="example">{{ show(item.example) }}</pre>
+                        } @else {
+                          <pre class="example">{{ item.example | json }}</pre>
+                        }
+                      }
+                    }
+                  } @else {
+                    <p class="muted">No response body documented.</p>
+                  }
+
+                </div>
+              </details>
+            } @empty {
+              <p class="muted">No responses documented.</p>
+            }
+
+          } @else {
+            <p class="muted pad">Select an endpoint to view its documentation.</p>
           }
+
         </div>
-      } @else {
-        <p class="muted">Select an endpoint to view its documentation.</p>
       }
     </aside>
+
+    <!-- Readable table for a body schema -->
+    <ng-template #schemaTable let-rows="rows">
+      @for (row of rows; track $index) {
+        <div class="schema-row" [style.padding-left.px]="row.depth * 14">
+          <div class="field-info">
+            <div>
+              <span class="field-name">{{ row.name }}</span>
+              <span class="field-type">{{ row.type }}</span>
+              @if (row.format) {
+                <span class="field-type">({{ row.format }})</span>
+              }
+            </div>
+
+            @if (row.description) {
+              <p class="field-desc">{{ row.description }}</p>
+            }
+
+            @if (row.allowed) {
+              <div class="enum-values">
+                @for (value of row.allowed; track $index) {
+                  <span class="chip">{{ value | json }}</span>
+                }
+              </div>
+            }
+          </div>
+
+          @if (!row.isRoot) {
+            @if (row.required) {
+              <span class="badge req">Required</span>
+            } @else {
+              <span class="badge opt">Optional</span>
+            }
+          }
+        </div>
+      } @empty {
+        <p class="muted">No schema provided.</p>
+      }
+    </ng-template>
   `,
-  styles: [`
-    .docs-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
-    .panel-title { margin: 0 0 14px; font-size: 0.95rem; font-weight: 700; font-family: var(--sans); color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-    .ep-name { margin: 0 0 8px; font-size: 1rem; font-weight: 700; font-family: var(--sans); color: #0f172a; }
-    .ep-title { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; word-break: break-all; }
-    .ep-desc { color: #475569; font-size: 0.85rem; line-height: 1.55; margin: 0 0 16px; }
-    .method { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #dbeafe; color: #1d4ed8; }
-    .method[data-method="POST"] { background: #dcfce7; color: #15803d; }
-    .doc-section { margin-bottom: 18px; }
-    .doc-section h5 { margin: 0 0 10px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-family: var(--sans); }
-    .field-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.84rem; }
-    .field-name { font-family: var(--mono); font-weight: 600; color: #0f172a; margin-right: 8px; }
-    .field-type { font-family: var(--mono); color: #64748b; font-size: 0.78rem; }
-    .req-badge { font-size: 0.72rem; font-weight: 600; color: #b91c1c; background: #fee2e2; padding: 2px 6px; border-radius: 4px; }
-    .muted { color: #64748b; font-size: 0.85rem; }
-  `]
+  host: { '[class.folded]': 'collapsed()' },
+  styleUrls: ['../../method.css', './endpoint-docs-panel.css'],
 })
 export class EndpointDocsPanelComponent {
-  endpoint = input<ApiEndpointDto | null>(null);
 
-  readonly inputFields = computed(() => this.parseSection('input'));
-  readonly outputFields = computed(() => this.parseSection('output'));
+  readonly endpoint = input<ApiEndpointDto | null>(null);
+  /** When true only the documentation header is shown. The page owns this value. */
+  readonly collapsed = input(false);
+  /** The user pressed the hide / show button. */
+  readonly toggle = output<void>();
 
-  private parseSection(key: 'input' | 'output'): SchemaField[] {
-    const schema = this.endpoint()?.ioSchema;
-    if (!schema || typeof schema[key] !== 'object' || schema[key] === null) return [];
-    return Object.entries(schema[key] as Record<string, unknown>).map(([name, type]) => ({
-      name,
-      type: String(type),
-    }));
-  }
+  // template helpers
+  readonly has = hasValue;
+  readonly show = showValue;
+
+  private readonly schema = computed(() => this.endpoint()?.ioSchema ?? null);
+  private readonly inputs = computed(() => this.endpoint()?.dummyInputData ?? null);
+
+  /** Each path parameter together with its example from dummyInputData.pathParams */
+  readonly pathParams = computed(() =>
+    (this.schema()?.pathParams ?? []).map((param) => ({
+      param,
+      example: this.inputs()?.pathParams?.[param.name],
+    })),
+  );
+
+  readonly queryParams = computed(() =>
+    (this.schema()?.queryParams ?? []).map((param) => ({
+      param,
+      example: this.inputs()?.queryParams?.[param.name],
+    })),
+  );
+
+  readonly headers = computed(() =>
+    (this.schema()?.headers ?? []).map((header) => ({
+      header,
+      example: lookupIgnoreCase(this.inputs()?.headers, header.name),
+    })),
+  );
+
+  readonly requestBody = computed(() => this.schema()?.body ?? null);
+  readonly requestRows = computed(() => schemaRows(this.requestBody()?.schema));
+  readonly requestExample = computed(() => this.inputs()?.body);
+
+  /** Each response together with its examples from dummyOutputData[status] */
+  readonly responses = computed(() =>
+    (this.schema()?.responses ?? []).map((response) => {
+      const example = this.endpoint()?.dummyOutputData?.[String(response.status)];
+      return {
+        response,
+        rows: schemaRows(response.body?.schema),
+        example: example?.body,
+        headers: (response.headers ?? []).map((header) => ({
+          header,
+          example: lookupIgnoreCase(example?.headers, header.name),
+        })),
+      };
+    }),
+  );
 }

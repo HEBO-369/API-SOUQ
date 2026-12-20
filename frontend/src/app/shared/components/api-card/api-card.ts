@@ -12,7 +12,7 @@ interface Tag {
   standalone: true,
   imports: [CurrencyPipe],
   templateUrl: './api-card.html',
-  styleUrl: './api-card.css',
+  styleUrls: ['./api-card.css', './catalog-card.css'],
 })
 export class ApiCard {
   api = input.required<ApiCardDto>();
