@@ -11,10 +11,11 @@ import {
   BountySubmissionFormData,
   BountySubmissionResponse,
 } from '../models/bounty.model';
+import { environment } from '../../../../enviroments/enviroment';
 
 // ENDPOINT: GET /api/bounties?status=<OPEN|FULFILLED|CLOSED>  (status optional)
-const ENDPOINT = '/api/bounties';
-
+// const ENDPOINT = '/api/bounties';
+const ENDPOINT = `${environment.apiBaseUrl}/bounties`;
 @Injectable({
   providedIn: 'root',
 })
